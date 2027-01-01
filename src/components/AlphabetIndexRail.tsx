@@ -6,18 +6,34 @@ export const ALPHABET_RAIL_MIN_LETTERS = 4;
 
 interface AlphabetIndexRailProps {
   letters: string[];
+  currentLetter: string | null;
+  isVisible: boolean;
   onSelectLetter: (letter: string) => void;
+  onScrubChange?: (isScrubbing: boolean) => void;
 }
 
 /**
- * Slim iOS/ManaBox-style right-edge A-Z quick-jump rail.
- * - Supports both tapping a letter and press-and-drag scrubbing with a floating letter indicator.
- * - Uses touch-none + pointer capture so scrubbing never fights vertical scrolling or horizontal swiping.
+ * Integrated auto-hiding A-Z quick-scroll rail.
+ * - Hidden at rest so token rows use 100% full width without visual clutter
+ * - Smoothly fades in when scrolling is active (or when touched on the right edge)
+ * - Highlights and magnifies the current visible letter in real time as you scroll,
+ *   with a subtle wave scale on adjacent letters and a floating callout while scrubbing
  */
-export function AlphabetIndexRail({ letters, onSelectLetter }: AlphabetIndexRailProps) {
+export function AlphabetIndexRail({
+  letters,
+  currentLetter,
+  isVisible,
+  onSelectLetter,
+  onScrubChange,
+}: AlphabetIndexRailProps) {
   const railRef = useRef<HTMLDivElement>(null);
-  const lastLetterRef = useRef<string | null>(null);
-  const [activeLetter, setActiveLetter] = useState<string | null>(null);
+  const lastScrubLetterRef = useRef<string | null>(null);
+  const [scrubLetter, setScrubLetter] = useState<string | null>(null);
+
+  const isScrubbing = scrubLetter !== null;
+  const highlightedLetter = scrubLetter ?? currentLetter;
+  const highlightedIdx = highlightedLetter ? letters.indexOf(highlightedLetter) : -1;
+  const shown = isVisible || isScrubbing;
 
   const resolveLetterAtClientY = useCallback(
     (clientY: number): string | null => {
@@ -35,9 +51,9 @@ export function AlphabetIndexRail({ letters, onSelectLetter }: AlphabetIndexRail
   const selectAtY = useCallback(
     (clientY: number) => {
       const letter = resolveLetterAtClientY(clientY);
-      if (!letter || letter === lastLetterRef.current) return;
-      lastLetterRef.current = letter;
-      setActiveLetter(letter);
+      if (!letter || letter === lastScrubLetterRef.current) return;
+      lastScrubLetterRef.current = letter;
+      setScrubLetter(letter);
       triggerHaptic('light');
       onSelectLetter(letter);
     },
@@ -47,7 +63,8 @@ export function AlphabetIndexRail({ letters, onSelectLetter }: AlphabetIndexRail
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
-    lastLetterRef.current = null;
+    lastScrubLetterRef.current = null;
+    onScrubChange?.(true);
     selectAtY(e.clientY);
   };
 
@@ -62,25 +79,28 @@ export function AlphabetIndexRail({ letters, onSelectLetter }: AlphabetIndexRail
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     e.stopPropagation();
-    lastLetterRef.current = null;
-    setActiveLetter(null);
+    lastScrubLetterRef.current = null;
+    setScrubLetter(null);
+    onScrubChange?.(false);
   };
 
   if (letters.length === 0) return null;
 
   return (
     <div
-      className="absolute right-1 top-1/2 -translate-y-1/2 z-20 flex items-center pointer-events-none"
+      className={`absolute right-1.5 top-1/2 -translate-y-1/2 z-20 flex items-center pointer-events-none transition-all duration-300 ease-out ${
+        shown ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
+      }`}
       data-no-pager="true"
     >
-      {/* Floating letter preview bubble while scrubbing */}
-      {activeLetter && (
-        <div className="mr-2 w-11 h-11 rounded-2xl bg-[#C8A253] text-[#0A0C10] font-display font-bold text-xl flex items-center justify-center shadow-brass animate-scale-in">
-          {activeLetter}
+      {/* Floating magnified callout bubble while actively scrubbing */}
+      {scrubLetter && (
+        <div className="mr-2.5 w-12 h-12 rounded-2xl bg-[#C8A253] text-[#0A0C10] font-display font-bold text-2xl flex items-center justify-center shadow-brass animate-scale-in">
+          {scrubLetter}
         </div>
       )}
 
-      {/* Slim vertical letter rail */}
+      {/* Sleek translucent letter rail */}
       <div
         ref={railRef}
         role="navigation"
@@ -89,16 +109,27 @@ export function AlphabetIndexRail({ letters, onSelectLetter }: AlphabetIndexRail
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="pointer-events-auto touch-none select-none py-1.5 px-1 rounded-full bg-app-surface/85 backdrop-blur-md border border-white/[0.1] shadow-lg flex flex-col items-center justify-center max-h-[82%] cursor-pointer"
+        className={`touch-none select-none py-2 px-1 rounded-full bg-[#0E121B]/80 backdrop-blur-md border border-white/[0.1] shadow-2xl flex flex-col items-center justify-center max-h-[82%] cursor-pointer ${
+          shown ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
       >
-        {letters.map((letter) => {
-          const isCurrent = activeLetter === letter;
+        {letters.map((letter, idx) => {
+          const distance = highlightedIdx >= 0 ? Math.abs(idx - highlightedIdx) : 99;
+          const isCurrent = distance === 0;
+          const isNeighbor = distance === 1;
+
           return (
             <span
               key={letter}
-              className={`w-5 flex items-center justify-center text-[10px] font-bold leading-none transition-colors ${
-                letters.length > 18 ? 'h-[15px]' : 'h-[18px]'
-              } ${isCurrent ? 'text-[#F4DFA6] scale-125' : 'text-app-muted hover:text-app-ink'}`}
+              className={`w-6 flex items-center justify-center font-bold leading-none transition-all duration-150 ${
+                letters.length > 18 ? 'h-[16px]' : 'h-[19px]'
+              } ${
+                isCurrent
+                  ? 'text-[14px] text-[#F4DFA6] scale-125 drop-shadow-[0_0_8px_rgba(200,162,83,0.65)]'
+                  : isNeighbor
+                  ? 'text-[11px] text-app-ink/90 scale-105'
+                  : 'text-[9px] text-app-muted/75'
+              }`}
             >
               {letter}
             </span>

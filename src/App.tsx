@@ -81,6 +81,10 @@ export default function App() {
   const [boardColumnsOverride, setBoardColumnsOverride] = useState<2 | 3 | null>(null);
   const [isBoardFlipped, setIsBoardFlipped] = useState(false);
   const [confirmClearBoard, setConfirmClearBoard] = useState(false);
+  const [catalogRailVisible, setCatalogRailVisible] = useState(false);
+  const [catalogCurrentLetter, setCatalogCurrentLetter] = useState<string | null>(null);
+  const [fieldRailVisible, setFieldRailVisible] = useState(false);
+  const [fieldCurrentLetter, setFieldCurrentLetter] = useState<string | null>(null);
   const [sharedImport, setSharedImport] = useState<{
     text?: string;
     url?: string;
@@ -92,6 +96,10 @@ export default function App() {
   const catalogListRef = useRef<HTMLDivElement>(null);
   const fieldListRef = useRef<HTMLDivElement>(null);
   const scrollRafRef = useRef<number | null>(null);
+  const catalogHideTimerRef = useRef<number | null>(null);
+  const fieldHideTimerRef = useRef<number | null>(null);
+  const catalogScrubbingRef = useRef(false);
+  const fieldScrubbingRef = useRef(false);
   const mouseDragRef = useRef<{
     active: boolean;
     startX: number;
@@ -247,11 +255,17 @@ export default function App() {
     }
   };
 
-  // Cleanup RAF on unmount
+  // Cleanup RAF & scroll-hide timers on unmount
   useEffect(() => {
     return () => {
       if (scrollRafRef.current !== null) {
         window.cancelAnimationFrame(scrollRafRef.current);
+      }
+      if (catalogHideTimerRef.current !== null) {
+        window.clearTimeout(catalogHideTimerRef.current);
+      }
+      if (fieldHideTimerRef.current !== null) {
+        window.clearTimeout(fieldHideTimerRef.current);
       }
     };
   }, []);
@@ -850,12 +864,61 @@ export default function App() {
         `[data-letter-anchor="${prefix}-${letter}"]`
       );
       if (!anchor) return;
+      if (prefix === 'catalog') setCatalogCurrentLetter(letter);
+      else setFieldCurrentLetter(letter);
       container.scrollTo({
         top: Math.max(0, anchor.offsetTop - 8),
         behavior: 'auto',
       });
     },
     []
+  );
+
+  const scheduleRailHide = useCallback((prefix: 'catalog' | 'field') => {
+    const timerRef = prefix === 'catalog' ? catalogHideTimerRef : fieldHideTimerRef;
+    const scrubbingRef = prefix === 'catalog' ? catalogScrubbingRef : fieldScrubbingRef;
+    const setVisible = prefix === 'catalog' ? setCatalogRailVisible : setFieldRailVisible;
+
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      if (!scrubbingRef.current) {
+        setVisible(false);
+      }
+    }, 1400);
+  }, []);
+
+  const handleListScroll = useCallback(
+    (container: HTMLDivElement | null, prefix: 'catalog' | 'field', enabled: boolean) => {
+      if (!container || !enabled) return;
+
+      const setVisible = prefix === 'catalog' ? setCatalogRailVisible : setFieldRailVisible;
+      const setLetter = prefix === 'catalog' ? setCatalogCurrentLetter : setFieldCurrentLetter;
+
+      setVisible(true);
+      scheduleRailHide(prefix);
+
+      // Determine which letter anchor is currently at the top of the scroll viewport
+      const anchors = container.querySelectorAll<HTMLElement>(
+        `[data-letter-anchor^="${prefix}-"]`
+      );
+      const scrollThreshold = container.scrollTop + 28;
+      let active: string | null = null;
+      for (const el of anchors) {
+        if (el.offsetTop <= scrollThreshold) {
+          active = el.dataset.letterAnchor?.slice(prefix.length + 1) || null;
+        } else {
+          break;
+        }
+      }
+      if (!active && anchors.length > 0) {
+        active = anchors[0].dataset.letterAnchor?.slice(prefix.length + 1) || null;
+      }
+      if (active) setLetter(active);
+    },
+    [scheduleRailHide]
   );
 
   return (
@@ -1144,9 +1207,10 @@ export default function App() {
             <div className="relative flex-1 overflow-hidden">
               <div
                 ref={catalogListRef}
-                className={`relative h-full overflow-y-auto px-3 py-3 space-y-2 no-scrollbar ${
-                  showCatalogAlphabetRail ? 'pr-9' : ''
-                }`}
+                onScroll={() =>
+                  handleListScroll(catalogListRef.current, 'catalog', showCatalogAlphabetRail)
+                }
+                className="relative h-full overflow-y-auto px-3 py-3 space-y-2 no-scrollbar"
               >
                 {!activeDeck ? (
                   <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
@@ -1213,9 +1277,22 @@ export default function App() {
               {showCatalogAlphabetRail && (
                 <AlphabetIndexRail
                   letters={catalogLetters}
+                  currentLetter={catalogCurrentLetter ?? catalogLetters[0] ?? null}
+                  isVisible={catalogRailVisible}
                   onSelectLetter={(letter) =>
                     scrollListToLetter(catalogListRef.current, 'catalog', letter)
                   }
+                  onScrubChange={(scrubbing) => {
+                    catalogScrubbingRef.current = scrubbing;
+                    if (scrubbing) {
+                      setCatalogRailVisible(true);
+                      if (catalogHideTimerRef.current !== null) {
+                        window.clearTimeout(catalogHideTimerRef.current);
+                      }
+                    } else {
+                      scheduleRailHide('catalog');
+                    }
+                  }}
                 />
               )}
             </div>
@@ -1406,9 +1483,10 @@ export default function App() {
               <div className="relative flex-1 overflow-hidden">
                 <div
                   ref={fieldListRef}
-                  className={`relative h-full overflow-y-auto px-3 py-3 space-y-2.5 no-scrollbar ${
-                    showFieldAlphabetRail ? 'pr-9' : ''
-                  }`}
+                  onScroll={() =>
+                    handleListScroll(fieldListRef.current, 'field', showFieldAlphabetRail)
+                  }
+                  className="relative h-full overflow-y-auto px-3 py-3 space-y-2.5 no-scrollbar"
                 >
                   {activeBattlefieldEntries.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
@@ -1486,9 +1564,22 @@ export default function App() {
                 {showFieldAlphabetRail && (
                   <AlphabetIndexRail
                     letters={fieldLetters}
+                    currentLetter={fieldCurrentLetter ?? fieldLetters[0] ?? null}
+                    isVisible={fieldRailVisible}
                     onSelectLetter={(letter) =>
                       scrollListToLetter(fieldListRef.current, 'field', letter)
                     }
+                    onScrubChange={(scrubbing) => {
+                      fieldScrubbingRef.current = scrubbing;
+                      if (scrubbing) {
+                        setFieldRailVisible(true);
+                        if (fieldHideTimerRef.current !== null) {
+                          window.clearTimeout(fieldHideTimerRef.current);
+                        }
+                      } else {
+                        scheduleRailHide('field');
+                      }
+                    }}
                   />
                 )}
               </div>
