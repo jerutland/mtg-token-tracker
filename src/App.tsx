@@ -1701,6 +1701,11 @@ export default function App() {
         fullCardUri={activeTokenForPreview?.fullCardUri || ''}
         name={activeTokenForPreview?.name}
         artist={activeTokenForPreview?.artist}
+        token={activeTokenForPreview}
+        tokenState={
+          activeTokenForPreview ? activeBoard[activeTokenForPreview.scryfallId] : undefined
+        }
+        modifiers={activeModifiers}
       />
 
       <AboutModal
