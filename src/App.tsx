@@ -38,6 +38,12 @@ import { CatalogTokenRow } from './components/CatalogTokenRow';
 import { BattlefieldTokenRow } from './components/BattlefieldTokenRow';
 import { BoardSummaryGrid } from './components/BoardSummaryGrid';
 import { BoardModifiersModal } from './components/BoardModifiersModal';
+import {
+  AlphabetIndexRail,
+  ALPHABET_RAIL_MIN_ITEMS,
+  ALPHABET_RAIL_MIN_LETTERS,
+  getTokenIndexLetter,
+} from './components/AlphabetIndexRail';
 import { TokenPreviewModal } from './components/TokenPreviewModal';
 import { ImportDeckModal } from './components/ImportDeckModal';
 import { AboutModal } from './components/AboutModal';
@@ -81,8 +87,10 @@ export default function App() {
     title?: string;
   } | null>(null);
 
-  // Horizontal swipe pager refs
+  // Horizontal swipe pager & list scroll refs
   const pagerRef = useRef<HTMLDivElement>(null);
+  const catalogListRef = useRef<HTMLDivElement>(null);
+  const fieldListRef = useRef<HTMLDivElement>(null);
   const scrollRafRef = useRef<number | null>(null);
   const mouseDragRef = useRef<{
     active: boolean;
@@ -191,7 +199,7 @@ export default function App() {
   const handleMousePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     const target = e.target as HTMLElement;
-    if (target.closest('button, input, textarea, a, select')) return;
+    if (target.closest('button, input, textarea, a, select, [data-no-pager="true"]')) return;
 
     const pager = pagerRef.current;
     if (!pager) return;
@@ -714,7 +722,8 @@ export default function App() {
       state,
       token: activeDeck?.tokens.find((t) => t.scryfallId === scryfallId),
     }))
-    .filter((entry): entry is { state: TokenState; token: TokenDefinition } => Boolean(entry.token));
+    .filter((entry): entry is { state: TokenState; token: TokenDefinition } => Boolean(entry.token))
+    .sort((a, b) => a.token.name.localeCompare(b.token.name));
 
   const totalTokensOnField = activeBattlefieldEntries.reduce(
     (sum, e) =>
@@ -819,6 +828,35 @@ export default function App() {
       token.oracleText.toLowerCase().includes(normalizedQuery)
     );
   });
+
+  // Compute A-Z quick-jump letters (only shown when a list has 12+ tokens & 4+ starting letters)
+  const catalogLetters = [...new Set(filteredTokens.map((t) => getTokenIndexLetter(t.name)))];
+  const showCatalogAlphabetRail =
+    filteredTokens.length >= ALPHABET_RAIL_MIN_ITEMS &&
+    catalogLetters.length >= ALPHABET_RAIL_MIN_LETTERS;
+
+  const fieldLetters = [
+    ...new Set(activeBattlefieldEntries.map(({ token }) => getTokenIndexLetter(token.name))),
+  ];
+  const showFieldAlphabetRail =
+    fieldViewMode === 'controls' &&
+    activeBattlefieldEntries.length >= ALPHABET_RAIL_MIN_ITEMS &&
+    fieldLetters.length >= ALPHABET_RAIL_MIN_LETTERS;
+
+  const scrollListToLetter = useCallback(
+    (container: HTMLDivElement | null, prefix: 'catalog' | 'field', letter: string) => {
+      if (!container) return;
+      const anchor = container.querySelector<HTMLElement>(
+        `[data-letter-anchor="${prefix}-${letter}"]`
+      );
+      if (!anchor) return;
+      container.scrollTo({
+        top: Math.max(0, anchor.offsetTop - 8),
+        behavior: 'auto',
+      });
+    },
+    []
+  );
 
   return (
     <div className="h-[100dvh] w-full tabletop-bg text-app-ink flex justify-center overflow-hidden">
@@ -1103,53 +1141,82 @@ export default function App() {
               </div>
             </header>
 
-            <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2 no-scrollbar">
-              {!activeDeck ? (
-                <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
-                  <p className="text-sm text-app-muted">Select or import a deck to view its tokens.</p>
-                  <button
-                    type="button"
-                    onClick={() => navigateToScreen('decks')}
-                    className="mt-4 px-4 py-2 rounded-xl bg-app-surface border border-white/10 text-xs font-semibold text-app-ink"
-                  >
-                    Go to Decks
-                  </button>
-                </div>
-              ) : filteredTokens.length === 0 ? (
-                <div className="py-12 text-center">
-                  <p className="text-sm text-app-muted">
-                    {activeDeck.tokens.length
-                      ? 'No tokens match this filter.'
-                      : 'No tokens found for this deck.'}
-                  </p>
-                  {(catalogSearch || catalogFilter !== 'all') && (
+            <div className="relative flex-1 overflow-hidden">
+              <div
+                ref={catalogListRef}
+                className={`relative h-full overflow-y-auto px-3 py-3 space-y-2 no-scrollbar ${
+                  showCatalogAlphabetRail ? 'pr-9' : ''
+                }`}
+              >
+                {!activeDeck ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
+                    <p className="text-sm text-app-muted">Select or import a deck to view its tokens.</p>
                     <button
                       type="button"
-                      onClick={() => {
-                        setCatalogSearch('');
-                        setCatalogFilter('all');
-                      }}
-                      className="mt-3 px-3.5 py-1.5 rounded-lg bg-app-surface border border-white/10 text-xs font-medium text-[#E6CB88]"
+                      onClick={() => navigateToScreen('decks')}
+                      className="mt-4 px-4 py-2 rounded-xl bg-app-surface border border-white/10 text-xs font-semibold text-app-ink"
                     >
-                      Reset filter
+                      Go to Decks
                     </button>
-                  )}
-                </div>
-              ) : (
-                filteredTokens.map((token) => (
-                  <CatalogTokenRow
-                    key={token.scryfallId}
-                    token={token}
-                    activeCount={activeBoard[token.scryfallId]?.activeCount || 0}
-                    engagedCount={activeBoard[token.scryfallId]?.engagedCount || 0}
-                    tappedCount={activeBoard[token.scryfallId]?.tappedCount || 0}
-                    sickCount={activeBoard[token.scryfallId]?.sickCount || 0}
-                    tokenMultiplier={activeModifiers.tokenMultiplier}
-                    onActivate={() => handleActivate(token)}
-                    onDeactivate={() => handleDeactivate(token)}
-                    onPreview={() => handleTokenPreview(token)}
-                  />
-                ))
+                  </div>
+                ) : filteredTokens.length === 0 ? (
+                  <div className="py-12 text-center">
+                    <p className="text-sm text-app-muted">
+                      {activeDeck.tokens.length
+                        ? 'No tokens match this filter.'
+                        : 'No tokens found for this deck.'}
+                    </p>
+                    {(catalogSearch || catalogFilter !== 'all') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCatalogSearch('');
+                          setCatalogFilter('all');
+                        }}
+                        className="mt-3 px-3.5 py-1.5 rounded-lg bg-app-surface border border-white/10 text-xs font-medium text-[#E6CB88]"
+                      >
+                        Reset filter
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  (() => {
+                    const seenLetters = new Set<string>();
+                    return filteredTokens.map((token) => {
+                      const letter = getTokenIndexLetter(token.name);
+                      const isFirstForLetter = !seenLetters.has(letter);
+                      if (isFirstForLetter) seenLetters.add(letter);
+
+                      return (
+                        <div
+                          key={token.scryfallId}
+                          data-letter-anchor={isFirstForLetter ? `catalog-${letter}` : undefined}
+                        >
+                          <CatalogTokenRow
+                            token={token}
+                            activeCount={activeBoard[token.scryfallId]?.activeCount || 0}
+                            engagedCount={activeBoard[token.scryfallId]?.engagedCount || 0}
+                            tappedCount={activeBoard[token.scryfallId]?.tappedCount || 0}
+                            sickCount={activeBoard[token.scryfallId]?.sickCount || 0}
+                            tokenMultiplier={activeModifiers.tokenMultiplier}
+                            onActivate={() => handleActivate(token)}
+                            onDeactivate={() => handleDeactivate(token)}
+                            onPreview={() => handleTokenPreview(token)}
+                          />
+                        </div>
+                      );
+                    });
+                  })()
+                )}
+              </div>
+
+              {showCatalogAlphabetRail && (
+                <AlphabetIndexRail
+                  letters={catalogLetters}
+                  onSelectLetter={(letter) =>
+                    scrollListToLetter(catalogListRef.current, 'catalog', letter)
+                  }
+                />
               )}
             </div>
           </section>
@@ -1336,64 +1403,93 @@ export default function App() {
                 )}
               </header>
 
-              <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5 no-scrollbar">
-                {activeBattlefieldEntries.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
-                    <div className="w-12 h-12 rounded-2xl bg-app-surface border border-white/[0.08] flex items-center justify-center text-app-muted mb-3">
-                      {fieldViewMode === 'board' ? <Grid2x2 size={22} /> : <Swords size={22} />}
+              <div className="relative flex-1 overflow-hidden">
+                <div
+                  ref={fieldListRef}
+                  className={`relative h-full overflow-y-auto px-3 py-3 space-y-2.5 no-scrollbar ${
+                    showFieldAlphabetRail ? 'pr-9' : ''
+                  }`}
+                >
+                  {activeBattlefieldEntries.length === 0 ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
+                      <div className="w-12 h-12 rounded-2xl bg-app-surface border border-white/[0.08] flex items-center justify-center text-app-muted mb-3">
+                        {fieldViewMode === 'board' ? <Grid2x2 size={22} /> : <Swords size={22} />}
+                      </div>
+                      <h2 className="font-display text-base font-semibold text-app-ink">
+                        Battlefield is empty
+                      </h2>
+                      <p className="text-xs text-app-muted mt-1.5 max-w-[240px] leading-relaxed">
+                        Swipe right to the Catalog to add tokens onto the battlefield.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => navigateToScreen('catalog')}
+                        className="mt-4 px-4 py-2 rounded-xl bg-[#C8A253]/15 border border-[#C8A253]/35 text-xs font-semibold text-[#E6CB88] hover:bg-[#C8A253]/25 active:scale-95 transition-all"
+                      >
+                        Open Catalog
+                      </button>
                     </div>
-                    <h2 className="font-display text-base font-semibold text-app-ink">
-                      Battlefield is empty
-                    </h2>
-                    <p className="text-xs text-app-muted mt-1.5 max-w-[240px] leading-relaxed">
-                      Swipe right to the Catalog to add tokens onto the battlefield.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => navigateToScreen('catalog')}
-                      className="mt-4 px-4 py-2 rounded-xl bg-[#C8A253]/15 border border-[#C8A253]/35 text-xs font-semibold text-[#E6CB88] hover:bg-[#C8A253]/25 active:scale-95 transition-all"
+                  ) : fieldViewMode === 'board' ? (
+                    <div
+                      className={`transition-transform duration-300 ${
+                        isBoardFlipped ? 'rotate-180' : ''
+                      }`}
                     >
-                      Open Catalog
-                    </button>
-                  </div>
-                ) : fieldViewMode === 'board' ? (
-                  <div
-                    className={`transition-transform duration-300 ${
-                      isBoardFlipped ? 'rotate-180' : ''
-                    }`}
-                  >
-                    <BoardSummaryGrid
-                      entries={activeBattlefieldEntries}
-                      columns={effectiveBoardColumns}
-                      modifiers={activeModifiers}
-                      onPreview={handleTokenPreview}
-                    />
-                  </div>
-                ) : (
-                  activeBattlefieldEntries.map(({ token, state }) => (
-                    <BattlefieldTokenRow
-                      key={token.scryfallId}
-                      token={token}
-                      activeCount={state.activeCount}
-                      engagedCount={state.engagedCount}
-                      tappedCount={state.tappedCount || 0}
-                      sickCount={state.sickCount || 0}
-                      powerMod={activeModifiers.powerMod}
-                      toughnessMod={activeModifiers.toughnessMod}
-                      tokenMultiplier={activeModifiers.tokenMultiplier}
-                      onActivate={() => handleActivate(token)}
-                      onDeactivate={() => handleDeactivate(token)}
-                      onAttack={() => handleEngageOne(token)}
-                      onAttackAll={() => handleEngageAll(token)}
-                      onUnengage={() => handleUnengageOne(token)}
-                      onKillEngaged={() => handleKillEngaged(token)}
-                      onTap={() => handleTapOne(token)}
-                      onTapAll={() => handleTapAll(token)}
-                      onUntap={() => handleUntapOne(token)}
-                      onSacrifice={() => handleSacrifice(token)}
-                      onPreview={() => handleTokenPreview(token)}
-                    />
-                  ))
+                      <BoardSummaryGrid
+                        entries={activeBattlefieldEntries}
+                        columns={effectiveBoardColumns}
+                        modifiers={activeModifiers}
+                        onPreview={handleTokenPreview}
+                      />
+                    </div>
+                  ) : (
+                    (() => {
+                      const seenLetters = new Set<string>();
+                      return activeBattlefieldEntries.map(({ token, state }) => {
+                        const letter = getTokenIndexLetter(token.name);
+                        const isFirstForLetter = !seenLetters.has(letter);
+                        if (isFirstForLetter) seenLetters.add(letter);
+
+                        return (
+                          <div
+                            key={token.scryfallId}
+                            data-letter-anchor={isFirstForLetter ? `field-${letter}` : undefined}
+                          >
+                            <BattlefieldTokenRow
+                              token={token}
+                              activeCount={state.activeCount}
+                              engagedCount={state.engagedCount}
+                              tappedCount={state.tappedCount || 0}
+                              sickCount={state.sickCount || 0}
+                              powerMod={activeModifiers.powerMod}
+                              toughnessMod={activeModifiers.toughnessMod}
+                              tokenMultiplier={activeModifiers.tokenMultiplier}
+                              onActivate={() => handleActivate(token)}
+                              onDeactivate={() => handleDeactivate(token)}
+                              onAttack={() => handleEngageOne(token)}
+                              onAttackAll={() => handleEngageAll(token)}
+                              onUnengage={() => handleUnengageOne(token)}
+                              onKillEngaged={() => handleKillEngaged(token)}
+                              onTap={() => handleTapOne(token)}
+                              onTapAll={() => handleTapAll(token)}
+                              onUntap={() => handleUntapOne(token)}
+                              onSacrifice={() => handleSacrifice(token)}
+                              onPreview={() => handleTokenPreview(token)}
+                            />
+                          </div>
+                        );
+                      });
+                    })()
+                  )}
+                </div>
+
+                {showFieldAlphabetRail && (
+                  <AlphabetIndexRail
+                    letters={fieldLetters}
+                    onSelectLetter={(letter) =>
+                      scrollListToLetter(fieldListRef.current, 'field', letter)
+                    }
+                  />
                 )}
               </div>
             </div>
