@@ -92,7 +92,7 @@ export function BoardModifiersModal({
               <button
                 type="button"
                 onClick={() => onChange({ ...DEFAULT_BOARD_MODIFIERS })}
-                className="h-8 px-2.5 rounded-lg bg-app-elevated border border-[#D4AF66]/18 text-xs font-medium text-app-muted hover:text-[#F4ABA6] active:scale-95 transition-all flex items-center gap-1"
+                className="h-8 px-2.5 rounded-lg mtg-btn text-xs font-semibold text-app-muted hover:text-[#FFD2CE] active:scale-95 transition-all flex items-center gap-1"
               >
                 <RotateCcw size={12} />
                 Reset all
@@ -101,7 +101,7 @@ export function BoardModifiersModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/18 text-app-muted hover:text-app-ink active:scale-95 transition-all"
+              className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all"
               aria-label="Close board modifiers"
             >
               <X size={18} />
@@ -113,10 +113,14 @@ export function BoardModifiersModal({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5 no-scrollbar">
           {/* 1. Token Multipliers / Doublers */}
-          <section className="space-y-2">
-            <div className="flex items-baseline justify-between">
-              <h3 className="text-xs font-semibold text-app-ink">Token multiplier</h3>
-              <span className="text-[11px] text-app-muted">Doubling Season, Mondrak, Ojer Taq</span>
+          <section className="space-y-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="font-display text-xs font-bold tracking-wider uppercase text-[#E6CFA0]">
+                Token multiplier
+              </h3>
+              <span className="font-rules italic text-[12px] text-app-muted">
+                Doubling Season, Mondrak, Ojer Taq
+              </span>
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {MULTIPLIERS.map((mult) => {
@@ -126,10 +130,10 @@ export function BoardModifiersModal({
                     key={mult}
                     type="button"
                     onClick={() => onChange({ ...modifiers, tokenMultiplier: mult })}
-                    className={`h-10 rounded-xl font-bold text-sm tabular-nums border transition-all active:scale-95 ${
+                    className={`h-10 rounded-xl font-display font-bold text-sm tabular-nums transition-all active:scale-95 ${
                       selected
-                        ? 'bg-[#C8A253]/20 border-[#C8A253]/55 text-[#F4DFA6] shadow-brass'
-                        : 'bg-app-background border-white/[0.08] text-app-muted hover:text-app-ink'
+                        ? 'mtg-btn-active'
+                        : 'mtg-btn text-app-muted hover:text-app-ink'
                     }`}
                   >
                     ×{mult}
@@ -140,12 +144,14 @@ export function BoardModifiersModal({
           </section>
 
           {/* 2. Global Anthems & Temporary Buffs */}
-          <section className="space-y-3 pt-4 border-t border-white/[0.07]">
+          <section className="space-y-3 pt-4 border-t border-[#D4AF66]/14">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-xs font-semibold text-app-ink">Creature anthem &amp; buffs</h3>
-                <p className="text-[11px] text-app-muted mt-0.5">
-                  Jetmir, Craterhoof, Elesh Norn — auto-updates all creature P/T
+                <h3 className="font-display text-xs font-bold tracking-wider uppercase text-[#E6CFA0]">
+                  Creature anthem &amp; buffs
+                </h3>
+                <p className="font-rules italic text-[13px] text-app-muted mt-0.5 leading-tight">
+                  Jetmir, Craterhoof, Elesh Norn — updates all creature P/T
                 </p>
               </div>
               {hasBuffs && (
@@ -160,7 +166,7 @@ export function BoardModifiersModal({
                       buffUntilEndOfTurn: false,
                     })
                   }
-                  className="text-[11px] font-medium text-app-muted hover:text-[#F3A0A0] flex-shrink-0"
+                  className="text-xs font-semibold text-app-muted hover:text-[#FFD2CE] flex-shrink-0"
                 >
                   Clear
                 </button>
@@ -169,12 +175,16 @@ export function BoardModifiersModal({
 
             {/* Power / Toughness steppers */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3 rounded-xl bg-app-background border border-white/[0.08] space-y-2">
+              <div className="p-3 rounded-xl mtg-well space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-app-muted">Power</span>
+                  <span className="font-display text-[11px] font-bold tracking-wider uppercase text-app-muted">
+                    Power
+                  </span>
                   <span
-                    className={`text-sm font-bold tabular-nums ${
-                      modifiers.powerMod !== 0 ? 'text-[#F4DFA6]' : 'text-app-muted'
+                    className={`px-1.5 py-0.5 rounded text-xs font-bold tabular-nums ${
+                      modifiers.powerMod !== 0
+                        ? 'mtg-pt-box-buffed text-[#F7E5B4]'
+                        : 'mtg-pt-box text-app-muted'
                     }`}
                   >
                     {formatSigned(modifiers.powerMod)}
@@ -184,7 +194,7 @@ export function BoardModifiersModal({
                   <button
                     type="button"
                     onClick={() => onChange({ ...modifiers, powerMod: modifiers.powerMod - 1 })}
-                    className="flex-1 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95"
+                    className="flex-1 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all"
                     aria-label="Decrease power modifier"
                   >
                     <Minus size={14} />
@@ -192,7 +202,7 @@ export function BoardModifiersModal({
                   <button
                     type="button"
                     onClick={() => onChange({ ...modifiers, powerMod: modifiers.powerMod + 1 })}
-                    className="flex-1 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95"
+                    className="flex-1 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all"
                     aria-label="Increase power modifier"
                   >
                     <Plus size={14} />
@@ -200,12 +210,16 @@ export function BoardModifiersModal({
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-app-background border border-white/[0.08] space-y-2">
+              <div className="p-3 rounded-xl mtg-well space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-app-muted">Toughness</span>
+                  <span className="font-display text-[11px] font-bold tracking-wider uppercase text-app-muted">
+                    Toughness
+                  </span>
                   <span
-                    className={`text-sm font-bold tabular-nums ${
-                      modifiers.toughnessMod !== 0 ? 'text-[#F4DFA6]' : 'text-app-muted'
+                    className={`px-1.5 py-0.5 rounded text-xs font-bold tabular-nums ${
+                      modifiers.toughnessMod !== 0
+                        ? 'mtg-pt-box-buffed text-[#F7E5B4]'
+                        : 'mtg-pt-box text-app-muted'
                     }`}
                   >
                     {formatSigned(modifiers.toughnessMod)}
@@ -217,7 +231,7 @@ export function BoardModifiersModal({
                     onClick={() =>
                       onChange({ ...modifiers, toughnessMod: modifiers.toughnessMod - 1 })
                     }
-                    className="flex-1 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95"
+                    className="flex-1 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all"
                     aria-label="Decrease toughness modifier"
                   >
                     <Minus size={14} />
@@ -227,7 +241,7 @@ export function BoardModifiersModal({
                     onClick={() =>
                       onChange({ ...modifiers, toughnessMod: modifiers.toughnessMod + 1 })
                     }
-                    className="flex-1 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95"
+                    className="flex-1 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all"
                     aria-label="Increase toughness modifier"
                   >
                     <Plus size={14} />
@@ -254,7 +268,7 @@ export function BoardModifiersModal({
                       toughnessMod: modifiers.toughnessMod + preset.t,
                     })
                   }
-                  className="flex-1 h-8 rounded-lg bg-app-background border border-white/[0.08] text-xs font-semibold text-app-muted hover:text-[#F4DFA6] hover:border-[#C8A253]/40 active:scale-95 transition-all tabular-nums"
+                  className="flex-1 h-8 rounded-lg mtg-btn text-xs font-bold text-app-muted hover:text-[#F7E5B4] active:scale-95 transition-all tabular-nums"
                 >
                   {preset.label}
                 </button>
@@ -262,8 +276,10 @@ export function BoardModifiersModal({
             </div>
 
             {/* Granted Keywords */}
-            <div className="space-y-1.5">
-              <span className="text-[11px] font-medium text-app-muted">Granted abilities</span>
+            <div className="space-y-2">
+              <span className="font-display text-[11px] font-bold tracking-wider uppercase text-app-muted">
+                Granted abilities
+              </span>
               <div className="flex flex-wrap gap-1.5">
                 {GRANTABLE_KEYWORDS.map((kw) => {
                   const active = modifiers.grantedKeywords.includes(kw);
@@ -272,10 +288,10 @@ export function BoardModifiersModal({
                       key={kw}
                       type="button"
                       onClick={() => toggleKeyword(kw)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all active:scale-95 ${
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-95 ${
                         active
-                          ? 'bg-[#C8A253]/20 border-[#C8A253]/50 text-[#F4DFA6]'
-                          : 'bg-app-background border-white/[0.07] text-app-muted hover:text-app-ink'
+                          ? 'mtg-btn-active'
+                          : 'mtg-btn text-app-muted hover:text-app-ink'
                       }`}
                     >
                       {kw}
@@ -286,9 +302,9 @@ export function BoardModifiersModal({
             </div>
 
             {/* Duration toggle: Static vs Until End of Turn */}
-            <label className="flex items-center justify-between p-3 rounded-xl bg-app-background border border-white/[0.07] cursor-pointer select-none">
-              <span className="flex items-center gap-2 text-xs text-app-ink">
-                <Clock size={14} className="text-app-muted" />
+            <label className="flex items-center justify-between gap-3 p-3 rounded-xl mtg-well cursor-pointer select-none">
+              <span className="flex items-center gap-2 text-xs font-medium text-app-ink">
+                <Clock size={14} className="text-[#D4AF66]/80" />
                 Clear buffs automatically on End turn
               </span>
               <input
@@ -297,19 +313,19 @@ export function BoardModifiersModal({
                 onChange={(e) =>
                   onChange({ ...modifiers, buffUntilEndOfTurn: e.target.checked })
                 }
-                className="w-4 h-4 accent-[#C8A253] rounded"
+                className="w-4 h-4 accent-[#D4AF66] rounded"
               />
             </label>
           </section>
 
           {/* 3. Opt-in Summoning Sickness */}
-          <section className="pt-4 border-t border-white/[0.07]">
-            <label className="flex items-start justify-between gap-3 p-3.5 rounded-xl bg-app-background border border-white/[0.08] cursor-pointer select-none">
+          <section className="pt-4 border-t border-[#D4AF66]/14">
+            <label className="flex items-start justify-between gap-3 p-3.5 rounded-xl mtg-well cursor-pointer select-none">
               <div className="space-y-0.5">
-                <span className="text-xs font-semibold text-app-ink block">
+                <span className="font-display text-xs font-bold tracking-wider uppercase text-[#E6CFA0] block">
                   Track summoning sickness
                 </span>
-                <span className="text-[11px] text-app-muted block leading-relaxed">
+                <span className="font-rules italic text-[13px] text-app-muted block leading-snug">
                   New creature tokens without Haste enter summoning sick and wake up when you tap
                   End turn.
                 </span>
@@ -320,7 +336,7 @@ export function BoardModifiersModal({
                 onChange={(e) =>
                   onChange({ ...modifiers, trackSummoningSickness: e.target.checked })
                 }
-                className="w-4 h-4 mt-0.5 accent-[#C8A253] rounded flex-shrink-0"
+                className="w-4 h-4 mt-0.5 accent-[#D4AF66] rounded flex-shrink-0"
               />
             </label>
           </section>

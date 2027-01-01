@@ -138,7 +138,7 @@ export function BattlefieldTokenRow({
               onClick={onDeactivate}
               disabled={totalCount === 0}
               aria-label={`Remove one ${token.name}`}
-              className="w-10 h-10 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/15 text-app-ink hover:border-[#D4AF66]/35 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-10 h-10 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <Minus size={16} />
             </button>
@@ -149,10 +149,10 @@ export function BattlefieldTokenRow({
               type="button"
               onClick={onActivate}
               aria-label={`Add ${tokenMultiplier} ${token.name}`}
-              className={`w-10 h-10 rounded-lg flex items-center justify-center border active:scale-95 transition-all ${
+              className={`w-10 h-10 rounded-lg flex items-center justify-center active:scale-95 transition-all ${
                 tokenMultiplier > 1
-                  ? 'bg-[#D4AF66]/25 border-[#D4AF66]/55 text-[#F7E5B4] font-bold text-xs tabular-nums'
-                  : 'bg-app-elevated border-[#D4AF66]/15 text-app-ink hover:border-[#D4AF66]/35'
+                  ? 'mtg-btn-active font-bold text-xs tabular-nums'
+                  : 'mtg-btn text-app-ink'
               }`}
             >
               {tokenMultiplier > 1 ? `+${tokenMultiplier}` : <Plus size={16} />}
@@ -168,7 +168,7 @@ export function BattlefieldTokenRow({
                 <button
                   type="button"
                   onClick={onAttack}
-                  className="flex-1 h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold bg-[#C83E37]/18 border border-[#C83E37]/40 text-[#F4ABA6] hover:bg-[#C83E37]/28 active:scale-[0.98] transition-all"
+                  className="flex-1 h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold mtg-btn-combat active:scale-[0.98] transition-all"
                 >
                   <Swords size={14} />
                   Add attackers
@@ -177,7 +177,7 @@ export function BattlefieldTokenRow({
                   <button
                     type="button"
                     onClick={onAttackAll}
-                    className="h-9 px-2.5 rounded-lg text-xs font-semibold bg-app-elevated border border-[#D4AF66]/15 text-app-muted hover:text-app-ink active:scale-[0.98] transition-all tabular-nums"
+                    className="h-9 px-2.5 rounded-lg text-xs font-semibold mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-[0.98] transition-all tabular-nums"
                   >
                     All ({activeCount})
                   </button>
@@ -186,7 +186,7 @@ export function BattlefieldTokenRow({
                   type="button"
                   onClick={onTap}
                   title="Tap for ability (Baylen, Convoke, Earthcraft, Crew...)"
-                  className="h-9 px-2.5 rounded-lg flex items-center justify-center gap-1 text-xs font-semibold bg-[#4B83B8]/18 border border-[#4B83B8]/40 text-[#A8CDF0] hover:bg-[#4B83B8]/28 active:scale-[0.98] transition-all flex-shrink-0"
+                  className="h-9 px-2.5 rounded-lg flex items-center justify-center gap-1 text-xs font-semibold mtg-btn-aether active:scale-[0.98] transition-all flex-shrink-0"
                 >
                   <RotateCw size={13} />
                   Tap
@@ -194,7 +194,7 @@ export function BattlefieldTokenRow({
                 {sickCount > 0 && (
                   <span
                     title={`${sickCount} summoning sick (can still be tapped for Baylen/Convoke)`}
-                    className="h-9 px-2 rounded-lg inline-flex items-center gap-1 text-xs font-semibold bg-[#221C17] border border-[#D4AF66]/18 text-[#B5A896] tabular-nums flex-shrink-0"
+                    className="h-9 px-2 rounded-lg inline-flex items-center gap-1 text-xs font-semibold mtg-well text-[#B5A896] tabular-nums flex-shrink-0"
                   >
                     <Moon size={12} />
                     {sickCount}
@@ -205,7 +205,7 @@ export function BattlefieldTokenRow({
 
             {isCreature && activeCount === 0 && sickCount > 0 && (
               <>
-                <div className="flex-1 h-9 px-2.5 rounded-lg flex items-center justify-center gap-1.5 text-xs font-medium bg-[#1C1713] border border-[#D4AF66]/12 text-[#B5A896] tabular-nums truncate">
+                <div className="flex-1 h-9 px-2.5 rounded-lg flex items-center justify-center gap-1.5 text-xs font-medium mtg-well text-[#B5A896] tabular-nums truncate">
                   <Moon size={13} className="flex-shrink-0 text-app-brass/75" />
                   <span className="truncate">{sickCount} summoning sick</span>
                 </div>
@@ -213,7 +213,7 @@ export function BattlefieldTokenRow({
                   type="button"
                   onClick={onTap}
                   title="Tap summoning-sick token for ability (Baylen, Convoke, Earthcraft, Crew...)"
-                  className="h-9 px-3 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold bg-[#4B83B8]/18 border border-[#4B83B8]/40 text-[#A8CDF0] hover:bg-[#4B83B8]/28 active:scale-[0.98] transition-all flex-shrink-0"
+                  className="h-9 px-3 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold mtg-btn-aether active:scale-[0.98] transition-all flex-shrink-0"
                 >
                   <RotateCw size={13} />
                   Tap
@@ -226,7 +226,7 @@ export function BattlefieldTokenRow({
                 <button
                   type="button"
                   onClick={onTap}
-                  className="flex-1 h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold bg-[#4B83B8]/18 border border-[#4B83B8]/40 text-[#A8CDF0] hover:bg-[#4B83B8]/28 active:scale-[0.98] transition-all"
+                  className="flex-1 h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold mtg-btn-aether active:scale-[0.98] transition-all"
                 >
                   <RotateCw size={14} />
                   Tap
@@ -235,7 +235,7 @@ export function BattlefieldTokenRow({
                   <button
                     type="button"
                     onClick={onTapAll}
-                    className="h-9 px-3 rounded-lg text-xs font-semibold bg-app-elevated border border-[#D4AF66]/15 text-app-muted hover:text-app-ink active:scale-[0.98] transition-all"
+                    className="h-9 px-3 rounded-lg text-xs font-semibold mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-[0.98] transition-all"
                   >
                     Tap all
                   </button>
@@ -248,7 +248,7 @@ export function BattlefieldTokenRow({
                 <button
                   type="button"
                   onClick={onSacrifice}
-                  className="flex-1 h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold bg-[#D4AF66]/16 border border-[#D4AF66]/38 text-[#F4DFA6] hover:bg-[#D4AF66]/26 active:scale-[0.98] transition-all"
+                  className="flex-1 h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold mtg-btn-active active:scale-[0.98] transition-all"
                 >
                   <Flame size={14} />
                   Sacrifice
@@ -257,7 +257,7 @@ export function BattlefieldTokenRow({
                   type="button"
                   onClick={onTap}
                   title="Tap without sacrificing (Baylen, Jaheira, Urza, Improvise...)"
-                  className="h-9 px-3 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold bg-[#4B83B8]/18 border border-[#4B83B8]/40 text-[#A8CDF0] hover:bg-[#4B83B8]/28 active:scale-[0.98] transition-all flex-shrink-0"
+                  className="h-9 px-3 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold mtg-btn-aether active:scale-[0.98] transition-all flex-shrink-0"
                 >
                   <RotateCw size={13} />
                   Tap
@@ -313,23 +313,23 @@ export function BattlefieldTokenRow({
           )}
         </div>
 
-        <span className="px-2 py-0.5 rounded-md bg-app-elevated border border-[#D4AF66]/20 text-xs font-semibold text-[#F4DFA6] tabular-nums flex-shrink-0">
+        <span className="px-2 py-0.5 rounded-md mtg-well text-xs font-bold text-[#F4DFA6] tabular-nums flex-shrink-0">
           ×{totalCount}
         </span>
       </div>
 
       {/* Stacked single-column state rows with uniform inline controls */}
-      <div className="divide-y divide-[#D4AF66]/[0.1]">
+      <div className="divide-y divide-[#D4AF66]/[0.12]">
         {/* Row 1: Ready / Untapped */}
         <div className="px-3 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs font-semibold text-app-muted">
+            <span className="font-display text-[11px] font-bold tracking-wider uppercase text-app-muted">
               {isCreature ? 'Ready' : 'Untapped'}
             </span>
             {isCreature && sickCount > 0 && (
               <span
                 title={`${sickCount} summoning sick`}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#221C17] border border-[#D4AF66]/18 text-[11px] font-semibold text-[#B5A896] tabular-nums"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded mtg-well text-[11px] font-semibold text-[#B5A896] tabular-nums"
               >
                 <Moon size={10} />
                 {sickCount} sick
@@ -343,7 +343,7 @@ export function BattlefieldTokenRow({
               onClick={onDeactivate}
               disabled={untappedTotal === 0}
               aria-label={`Decrease untapped ${token.name}`}
-              className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/15 text-app-ink hover:border-[#D4AF66]/35 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <Minus size={15} />
             </button>
@@ -354,10 +354,10 @@ export function BattlefieldTokenRow({
               type="button"
               onClick={onActivate}
               aria-label={`Add ${tokenMultiplier} ${token.name}`}
-              className={`w-9 h-9 rounded-lg flex items-center justify-center border active:scale-95 transition-all ${
+              className={`w-9 h-9 rounded-lg flex items-center justify-center active:scale-95 transition-all ${
                 tokenMultiplier > 1
-                  ? 'bg-[#D4AF66]/25 border-[#D4AF66]/55 text-[#F7E5B4] font-bold text-xs tabular-nums'
-                  : 'bg-app-elevated border-[#D4AF66]/15 text-app-ink hover:border-[#D4AF66]/35'
+                  ? 'mtg-btn-active font-bold text-xs tabular-nums'
+                  : 'mtg-btn text-app-ink'
               }`}
             >
               {tokenMultiplier > 1 ? `+${tokenMultiplier}` : <Plus size={15} />}
@@ -368,7 +368,7 @@ export function BattlefieldTokenRow({
         {/* Row 2: Attacking (only shown when attacking) */}
         {isAttacking && (
           <div className="px-3 py-2 flex items-center justify-between gap-2 bg-[#C83E37]/[0.11]">
-            <span className="text-xs font-semibold flex items-center gap-1.5 text-[#F4ABA6]">
+            <span className="font-display text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 text-[#F4ABA6]">
               <Swords size={13} />
               Attacking
             </span>
@@ -379,7 +379,7 @@ export function BattlefieldTokenRow({
                 onClick={onKillEngaged}
                 title="Remove dead attacker"
                 aria-label={`Remove dead attacking ${token.name}`}
-                className="w-9 h-9 rounded-lg flex items-center justify-center bg-black/30 border border-white/[0.1] text-app-muted hover:text-[#FFD2CE] hover:border-[#C83E37]/50 active:scale-95 transition-all"
+                className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#FFD2CE] hover:border-[#C83E37]/55 active:scale-95 transition-all"
               >
                 <Skull size={14} />
               </button>
@@ -388,7 +388,7 @@ export function BattlefieldTokenRow({
                 onClick={onUnengage}
                 title="Pull back to ready"
                 aria-label={`Pull one ${token.name} out of combat`}
-                className="w-9 h-9 rounded-lg flex items-center justify-center bg-black/30 border border-white/[0.12] text-app-ink hover:bg-black/45 active:scale-95 transition-all"
+                className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all"
               >
                 <Minus size={15} />
               </button>
@@ -401,7 +401,7 @@ export function BattlefieldTokenRow({
                 disabled={activeCount === 0}
                 title="Add another attacker"
                 aria-label={`Add another attacking ${token.name}`}
-                className="w-9 h-9 rounded-lg flex items-center justify-center border bg-[#C83E37]/28 border-[#C83E37]/50 text-[#FFD2CE] hover:bg-[#C83E37]/40 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn-combat active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <Plus size={15} />
               </button>
@@ -412,7 +412,7 @@ export function BattlefieldTokenRow({
         {/* Row 3: Tapped (only shown when tapped) */}
         {isTapped && (
           <div className="px-3 py-2 flex items-center justify-between gap-2 bg-[#4B83B8]/[0.11]">
-            <span className="text-xs font-semibold flex items-center gap-1.5 text-[#A8CDF0]">
+            <span className="font-display text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 text-[#A8CDF0]">
               <RotateCw size={13} />
               Tapped
             </span>
@@ -423,7 +423,7 @@ export function BattlefieldTokenRow({
                 onClick={onUntap}
                 title="Untap one"
                 aria-label={`Untap one ${token.name}`}
-                className="w-9 h-9 rounded-lg flex items-center justify-center bg-black/30 border border-white/[0.12] text-app-ink hover:bg-black/45 active:scale-95 transition-all"
+                className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all"
               >
                 <Minus size={15} />
               </button>
@@ -436,7 +436,7 @@ export function BattlefieldTokenRow({
                 disabled={untappedTotal === 0}
                 title="Tap another"
                 aria-label={`Tap another ${token.name}`}
-                className="w-9 h-9 rounded-lg flex items-center justify-center border bg-[#4B83B8]/28 border-[#4B83B8]/50 text-[#CDE3F8] hover:bg-[#4B83B8]/40 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn-aether active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <Plus size={15} />
               </button>
@@ -453,7 +453,7 @@ export function BattlefieldTokenRow({
               <button
                 type="button"
                 onClick={onTap}
-                className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-xs font-semibold bg-[#4B83B8]/18 border border-[#4B83B8]/40 text-[#A8CDF0] hover:bg-[#4B83B8]/28 active:scale-95 transition-all"
+                className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-xs font-semibold mtg-btn-aether active:scale-95 transition-all"
               >
                 <RotateCw size={12} />
                 Tap ({untappedTotal})
@@ -464,7 +464,7 @@ export function BattlefieldTokenRow({
               <button
                 type="button"
                 onClick={onAttack}
-                className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-xs font-semibold bg-[#C83E37]/18 border border-[#C83E37]/40 text-[#F4ABA6] hover:bg-[#C83E37]/28 active:scale-95 transition-all"
+                className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-xs font-semibold mtg-btn-combat active:scale-95 transition-all"
               >
                 <Swords size={12} />
                 Add attackers ({activeCount})
@@ -475,7 +475,7 @@ export function BattlefieldTokenRow({
               <button
                 type="button"
                 onClick={onSacrifice}
-                className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-xs font-semibold bg-[#D4AF66]/16 border border-[#D4AF66]/38 text-[#F4DFA6] hover:bg-[#D4AF66]/26 active:scale-95 transition-all"
+                className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-xs font-semibold mtg-btn-active active:scale-95 transition-all"
               >
                 <Flame size={12} />
                 Sacrifice untapped

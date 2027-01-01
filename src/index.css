@@ -74,6 +74,82 @@
     0 0 10px rgba(212, 175, 102, 0.28);
 }
 
+/* Recessed obsidian-leather well for segmented toggles, search bars, and inset trays */
+.mtg-well {
+  background: linear-gradient(180deg, #0E0B09 0%, #14100C 100%);
+  border: 1px solid rgba(212, 175, 102, 0.2);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(240, 230, 210, 0.04);
+}
+
+/* Carved basalt relic button (uniform secondary control surface) */
+.mtg-btn {
+  background: linear-gradient(180deg, #241D17 0%, #18130F 100%);
+  border: 1px solid rgba(212, 175, 102, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 230, 210, 0.08),
+    0 2px 6px -2px rgba(0, 0, 0, 0.72);
+}
+
+.mtg-btn:hover:not(:disabled) {
+  border-color: rgba(212, 175, 102, 0.44);
+  background: linear-gradient(180deg, #2B231B 0%, #1D1712 100%);
+}
+
+/* Illuminated brass-inlaid active state (toggles, chips, tabs, active modifiers) */
+.mtg-btn-active {
+  background: linear-gradient(180deg, rgba(212, 175, 102, 0.28) 0%, rgba(155, 121, 64, 0.16) 100%);
+  border: 1px solid rgba(212, 175, 102, 0.62);
+  color: #F7E5B4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 218, 0.24),
+    0 4px 12px -4px rgba(212, 175, 102, 0.34);
+}
+
+/* Hammered mythic gold primary CTA */
+.mtg-btn-gold {
+  background: linear-gradient(180deg, #E2C17A 0%, #B48A40 100%);
+  border: 1px solid rgba(247, 229, 180, 0.52);
+  color: #140F0A;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 225, 0.42),
+    0 0 0 1px rgba(212, 175, 102, 0.35),
+    0 8px 20px -10px rgba(212, 175, 102, 0.42);
+}
+
+.mtg-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+/* Crimson wax combat action button */
+.mtg-btn-combat {
+  background: linear-gradient(180deg, rgba(200, 62, 55, 0.28) 0%, rgba(145, 36, 31, 0.2) 100%);
+  border: 1px solid rgba(200, 62, 55, 0.54);
+  color: #FFD2CE;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 205, 200, 0.16),
+    0 2px 8px -3px rgba(200, 62, 55, 0.3);
+}
+
+.mtg-btn-combat:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(200, 62, 55, 0.38) 0%, rgba(155, 40, 35, 0.28) 100%);
+}
+
+/* Aether blue tap / ability action button */
+.mtg-btn-aether {
+  background: linear-gradient(180deg, rgba(75, 131, 184, 0.28) 0%, rgba(48, 88, 130, 0.2) 100%);
+  border: 1px solid rgba(75, 131, 184, 0.54);
+  color: #C4E0FA;
+  box-shadow:
+    inset 0 1px 0 rgba(190, 224, 255, 0.16),
+    0 2px 8px -3px rgba(75, 131, 184, 0.3);
+}
+
+.mtg-btn-aether:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(75, 131, 184, 0.38) 0%, rgba(56, 102, 148, 0.28) 100%);
+}
+
 /* Five-color WUBRG filigree divider */
 .wubrg-divider {
   height: 1px;

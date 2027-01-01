@@ -232,7 +232,7 @@ export function ImportDeckModal({
             type="button"
             onClick={resetAndClose}
             disabled={isFetching}
-            className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/18 text-app-muted hover:text-app-ink active:scale-95 transition-all disabled:opacity-40"
+            className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all disabled:opacity-40"
             aria-label="Close import dialog"
           >
             <X size={18} />
@@ -242,20 +242,20 @@ export function ImportDeckModal({
 
         {/* Mode tabs */}
         <div className="px-5 pt-3.5">
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-app-background border border-white/[0.07]">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl mtg-well">
             <button
               type="button"
               onClick={() => {
                 setMode('paste');
                 setError(null);
               }}
-              className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+              className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
                 mode === 'paste'
-                  ? 'bg-[#C8A253]/20 text-[#F0D99E] border border-[#C8A253]/35'
-                  : 'text-app-muted hover:text-app-ink'
+                  ? 'mtg-btn-active'
+                  : 'text-app-muted hover:text-app-ink border border-transparent'
               }`}
             >
-              <ClipboardPaste size={14} />
+              <ClipboardPaste size={13} />
               ManaBox / Text
             </button>
             <button
@@ -264,13 +264,13 @@ export function ImportDeckModal({
                 setMode('url');
                 setError(null);
               }}
-              className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+              className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
                 mode === 'url'
-                  ? 'bg-[#C8A253]/20 text-[#F0D99E] border border-[#C8A253]/35'
-                  : 'text-app-muted hover:text-app-ink'
+                  ? 'mtg-btn-active'
+                  : 'text-app-muted hover:text-app-ink border border-transparent'
               }`}
             >
-              <Link2 size={14} />
+              <Link2 size={13} />
               Deck URL
             </button>
             <button
@@ -279,13 +279,13 @@ export function ImportDeckModal({
                 setMode('file');
                 setError(null);
               }}
-              className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+              className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
                 mode === 'file'
-                  ? 'bg-[#C8A253]/20 text-[#F0D99E] border border-[#C8A253]/35'
-                  : 'text-app-muted hover:text-app-ink'
+                  ? 'mtg-btn-active'
+                  : 'text-app-muted hover:text-app-ink border border-transparent'
               }`}
             >
-              <Upload size={14} />
+              <Upload size={13} />
               CSV / File
             </button>
           </div>
@@ -295,9 +295,11 @@ export function ImportDeckModal({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4 no-scrollbar">
           {/* Deck name (optional on URL / file / ManaBox commander export) */}
           <div>
-            <label htmlFor="deckName" className="block text-xs font-medium text-app-muted mb-1.5">
+            <label htmlFor="deckName" className="block font-display text-[11px] font-bold tracking-wider uppercase text-[#E6CFA0] mb-1.5">
               Deck name{' '}
-              <span className="text-[#5E6778]">(optional — auto-fills when detected)</span>
+              <span className="font-rules italic normal-case font-normal text-[12px] text-app-muted">
+                (optional — auto-fills when detected)
+              </span>
             </label>
             <input
               id="deckName"
@@ -305,7 +307,7 @@ export function ImportDeckModal({
               value={deckName}
               onChange={(e) => setDeckName(e.target.value)}
               placeholder="e.g., Baylen, the Haymaker"
-              className="w-full px-3.5 py-2.5 bg-app-background border border-white/[0.1] rounded-xl text-sm text-app-ink placeholder-[#555E70] focus:outline-none focus:border-[#C8A253]/60 transition-colors"
+              className="w-full px-3.5 py-2.5 mtg-well rounded-xl text-sm text-app-ink placeholder-[#746A5B] focus:outline-none focus:border-[#D4AF66]/65 transition-colors"
             />
           </div>
 
@@ -313,13 +315,13 @@ export function ImportDeckModal({
           {mode === 'paste' && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="decklist" className="text-xs font-medium text-app-muted">
+                <label htmlFor="decklist" className="font-display text-[11px] font-bold tracking-wider uppercase text-[#E6CFA0]">
                   Decklist text
                 </label>
                 <button
                   type="button"
                   onClick={handlePasteFromClipboard}
-                  className="px-2.5 py-1 rounded-lg bg-[#C8A253]/15 border border-[#C8A253]/30 text-[#E6CB88] text-xs font-semibold flex items-center gap-1.5 hover:bg-[#C8A253]/25 active:scale-95 transition-all"
+                  className="px-2.5 py-1 rounded-lg mtg-btn-active text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all"
                 >
                   <ClipboardPaste size={13} />
                   Paste clipboard
@@ -339,7 +341,7 @@ export function ImportDeckModal({
                 }}
                 placeholder={`Works with ManaBox, Moxfield, Archidekt, Arena & MTGO:\n\n[COMMANDER]\n1 Baylen, the Haymaker (BLB) 205\n\n[CREATURES]\n1 Cadira, Caller of the Small (CLB) 269`}
                 rows={8}
-                className="w-full px-3.5 py-2.5 bg-app-background border border-white/[0.1] rounded-xl text-xs text-app-ink placeholder-[#555E70] focus:outline-none focus:border-[#C8A253]/60 resize-none transition-colors font-mono leading-relaxed"
+                className="w-full px-3.5 py-2.5 mtg-well rounded-xl text-xs text-app-ink placeholder-[#746A5B] focus:outline-none focus:border-[#D4AF66]/65 resize-none transition-colors font-mono leading-relaxed"
               />
 
               <div className="flex items-center justify-between gap-2 text-[11px] text-app-muted">
@@ -348,23 +350,23 @@ export function ImportDeckModal({
                     type="checkbox"
                     checked={excludeSideboard}
                     onChange={(e) => setExcludeSideboard(e.target.checked)}
-                    className="rounded border-white/20 bg-app-background accent-[#C8A253]"
+                    className="rounded accent-[#D4AF66]"
                   />
                   Ignore sideboard &amp; maybeboard
                 </label>
 
                 {pastedPreview && pastedPreview.cardNames.length + pastedPreview.scryfallIds.length > 0 && (
-                  <span className="text-[#E6CB88] font-medium tabular-nums">
+                  <span className="text-[#F4DFA6] font-semibold tabular-nums">
                     {pastedPreview.source === 'manabox' ? 'ManaBox · ' : ''}
                     {pastedPreview.cardNames.length + pastedPreview.scryfallIds.length} cards
                   </span>
                 )}
               </div>
 
-              <div className="p-3 rounded-xl bg-app-background/70 border border-white/[0.06] text-[11px] text-app-muted leading-relaxed">
+              <div className="p-3 rounded-xl mtg-well text-[12px] text-app-muted leading-relaxed">
                 <span className="text-app-ink font-semibold">Using ManaBox?</span> Open your deck →{' '}
                 <span className="text-app-ink">⋯ → Share → Text</span>, then tap{' '}
-                <span className="text-[#E6CB88]">Paste clipboard</span> above.
+                <span className="text-[#F4DFA6] font-medium">Paste clipboard</span> above.
               </div>
             </div>
           )}
@@ -374,13 +376,13 @@ export function ImportDeckModal({
             <div className="space-y-3">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="deckUrl" className="text-xs font-medium text-app-muted">
+                  <label htmlFor="deckUrl" className="font-display text-[11px] font-bold tracking-wider uppercase text-[#E6CFA0]">
                     Public deck URL
                   </label>
                   <button
                     type="button"
                     onClick={handlePasteFromClipboard}
-                    className="px-2.5 py-1 rounded-lg bg-[#C8A253]/15 border border-[#C8A253]/30 text-[#E6CB88] text-xs font-semibold flex items-center gap-1.5 hover:bg-[#C8A253]/25 active:scale-95 transition-all"
+                    className="px-2.5 py-1 rounded-lg mtg-btn-active text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all"
                   >
                     <ClipboardPaste size={13} />
                     Paste link
@@ -392,23 +394,23 @@ export function ImportDeckModal({
                   value={deckUrl}
                   onChange={(e) => setDeckUrl(e.target.value)}
                   placeholder="https://archidekt.com/decks/..."
-                  className="w-full px-3.5 py-2.5 bg-app-background border border-white/[0.1] rounded-xl text-sm text-app-ink placeholder-[#555E70] focus:outline-none focus:border-[#C8A253]/60 transition-colors"
+                  className="w-full px-3.5 py-2.5 mtg-well rounded-xl text-sm text-app-ink placeholder-[#746A5B] focus:outline-none focus:border-[#D4AF66]/65 transition-colors"
                 />
               </div>
 
               {/* Supported URL providers */}
               <div className="space-y-1.5">
-                <p className="text-[11px] text-app-muted">Supported direct links:</p>
+                <p className="font-rules italic text-[13px] text-app-muted">Supported direct links:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {URL_PROVIDERS.map((p) => {
                     const matched = detectedUrlProvider === p.id;
                     return (
                       <span
                         key={p.id}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
                           matched
-                            ? 'bg-[#C8A253]/20 border-[#C8A253]/45 text-[#F0D99E]'
-                            : 'bg-app-background border-white/[0.07] text-app-muted'
+                            ? 'mtg-btn-active'
+                            : 'mtg-well text-app-muted'
                         }`}
                       >
                         {p.label}
@@ -418,9 +420,9 @@ export function ImportDeckModal({
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-app-background/70 border border-white/[0.06] text-[11px] text-app-muted leading-relaxed">
+              <div className="p-3 rounded-xl mtg-well text-[12px] text-app-muted leading-relaxed">
                 Decks imported by URL can be re-synced anytime by tapping the refresh icon on the
-                deck card. Make sure the deck is set to <span className="text-app-ink">Public</span>.
+                deck card. Make sure the deck is set to <span className="text-app-ink font-medium">Public</span>.
               </div>
             </div>
           )}
@@ -439,27 +441,29 @@ export function ImportDeckModal({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full py-7 px-4 rounded-xl border border-dashed border-white/[0.18] bg-app-background/60 hover:border-[#C8A253]/50 transition-all flex flex-col items-center justify-center gap-2 text-center"
+                className="w-full py-7 px-4 rounded-xl border border-dashed border-[#D4AF66]/30 bg-[#100D0A]/75 hover:border-[#D4AF66]/60 transition-all flex flex-col items-center justify-center gap-2 text-center"
               >
                 {uploadedFileName ? (
                   <>
-                    <CheckCircle2 size={24} className="text-[#34A863]" />
+                    <CheckCircle2 size={24} className="text-[#4B9460]" />
                     <span className="text-sm font-semibold text-app-ink">{uploadedFileName}</span>
                     {filePreview && (
-                      <span className="text-xs text-[#E6CB88] tabular-nums">
+                      <span className="text-xs text-[#F4DFA6] font-semibold tabular-nums">
                         {filePreview.source === 'manabox' ? 'ManaBox CSV · ' : ''}
                         {filePreview.scryfallIds.length + filePreview.cardNames.length} cards ready
                       </span>
                     )}
-                    <span className="text-[11px] text-app-muted">Tap to choose a different file</span>
+                    <span className="font-rules italic text-[12px] text-app-muted">
+                      Tap to choose a different file
+                    </span>
                   </>
                 ) : (
                   <>
-                    <FileText size={24} className="text-app-muted" />
-                    <span className="text-sm font-semibold text-app-ink">
+                    <FileText size={24} className="text-[#D4AF66]/70" />
+                    <span className="font-display text-sm font-semibold tracking-wide text-[#F6EEDD]">
                       Choose exported deck file
                     </span>
-                    <span className="text-xs text-app-muted">
+                    <span className="font-rules italic text-[13px] text-app-muted">
                       ManaBox CSV, Moxfield, Archidekt, Deckbox, Dragon Shield, Cockatrice (.csv,
                       .txt, .dec, .cod)
                     </span>
@@ -472,7 +476,7 @@ export function ImportDeckModal({
                   type="checkbox"
                   checked={excludeSideboard}
                   onChange={(e) => setExcludeSideboard(e.target.checked)}
-                  className="rounded border-white/20 bg-app-background accent-[#C8A253]"
+                  className="rounded accent-[#D4AF66]"
                 />
                 Ignore sideboard &amp; maybeboard rows
               </label>
@@ -481,7 +485,7 @@ export function ImportDeckModal({
 
           {/* Error display */}
           {error && (
-            <div className="p-3 bg-[#D94848]/12 border border-[#D94848]/35 rounded-xl text-[#F3A0A0] text-xs leading-relaxed">
+            <div className="p-3 bg-[#C83E37]/15 border border-[#C83E37]/45 rounded-xl text-[#FFD2CE] text-xs leading-relaxed">
               {error}
             </div>
           )}
@@ -490,10 +494,10 @@ export function ImportDeckModal({
           <button
             type="submit"
             disabled={!canSubmit}
-            className={`w-full h-12 rounded-xl font-bold text-sm transition-all active:scale-[0.98] ${
+            className={`w-full h-12 rounded-xl font-display font-bold text-sm tracking-wider transition-all active:scale-[0.98] ${
               !canSubmit
-                ? 'bg-app-elevated text-app-muted/50 cursor-not-allowed border border-[#D4AF66]/10'
-                : 'bg-gradient-to-b from-[#DFBD76] to-[#B68D44] text-[#140F0A] border border-[#F7E5B4]/45 hover:brightness-110 shadow-brass'
+                ? 'mtg-well text-app-muted/45 cursor-not-allowed'
+                : 'mtg-btn-gold'
             }`}
           >
             {isFetching ? (

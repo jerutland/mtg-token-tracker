@@ -129,7 +129,7 @@ export function CatalogTokenRow({
           }}
           disabled={totalCount === 0}
           aria-label={`Remove ${token.name}`}
-          className="w-10 h-10 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/15 text-app-ink hover:border-[#D4AF66]/35 active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+          className="w-10 h-10 rounded-lg flex items-center justify-center mtg-btn text-app-ink active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
         >
           <Minus size={16} />
         </button>
@@ -149,12 +149,12 @@ export function CatalogTokenRow({
             onActivate();
           }}
           aria-label={`Add ${tokenMultiplier} ${token.name}`}
-          className={`w-10 h-10 rounded-lg flex items-center justify-center border active:scale-95 transition-all ${
+          className={`w-10 h-10 rounded-lg flex items-center justify-center active:scale-95 transition-all ${
             tokenMultiplier > 1
-              ? 'bg-[#D4AF66]/25 border-[#D4AF66]/60 text-[#F7E5B4] font-bold text-xs tabular-nums hover:bg-[#D4AF66]/35'
+              ? 'mtg-btn-active font-bold text-xs tabular-nums'
               : isOnField
-              ? 'bg-[#D4AF66]/20 border-[#D4AF66]/45 text-[#F4DFA6] hover:bg-[#D4AF66]/30'
-              : 'bg-app-elevated border-[#D4AF66]/15 text-app-ink hover:border-[#D4AF66]/35'
+              ? 'mtg-btn-active'
+              : 'mtg-btn text-app-ink'
           }`}
         >
           {tokenMultiplier > 1 ? `+${tokenMultiplier}` : <Plus size={16} />}

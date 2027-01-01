@@ -947,7 +947,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsAboutModalOpen(true)}
-                  className="w-9 h-9 rounded-xl bg-app-surface border border-[#D4AF66]/18 text-app-muted hover:text-app-ink hover:border-[#D4AF66]/40 active:scale-95 transition-all flex items-center justify-center"
+                  className="w-9 h-9 rounded-xl mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all flex items-center justify-center"
                   aria-label="About and legal notices"
                   title="About"
                 >
@@ -956,7 +956,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsImportModalOpen(true)}
-                  className="h-9 px-3.5 rounded-xl bg-gradient-to-b from-[#DFBD76] to-[#B68D44] text-[#140F0A] border border-[#F7E5B4]/45 font-bold text-xs flex items-center gap-1.5 hover:brightness-110 active:scale-95 transition-all shadow-brass"
+                  className="h-9 px-3.5 rounded-xl mtg-btn-gold font-display font-bold text-xs tracking-wide flex items-center gap-1.5 active:scale-95 transition-all"
                 >
                   <Plus size={15} strokeWidth={2.5} />
                   Import
@@ -980,7 +980,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setIsImportModalOpen(true)}
-                    className="mt-5 h-11 px-5 rounded-xl bg-gradient-to-b from-[#DFBD76] to-[#B68D44] text-[#140F0A] border border-[#F7E5B4]/45 font-bold text-sm flex items-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-brass"
+                    className="mt-5 h-11 px-5 rounded-xl mtg-btn-gold font-display font-bold text-sm tracking-wide flex items-center gap-2 active:scale-95 transition-all"
                   >
                     <Plus size={16} strokeWidth={2.5} />
                     Import your first deck
@@ -1072,7 +1072,7 @@ export default function App() {
                                   handleRefreshDeck(deck);
                                 }}
                                 disabled={refreshingDeckId === deck.id}
-                                className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/18 text-app-muted hover:text-[#F4DFA6] hover:border-[#D4AF66]/45 active:scale-95 transition-all disabled:opacity-40"
+                                className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all disabled:opacity-40"
                                 aria-label={`Refresh tokens for ${deck.name}`}
                                 title="Re-fetch tokens from Scryfall"
                               >
@@ -1088,7 +1088,7 @@ export default function App() {
                                 e.stopPropagation();
                                 handleDeleteDeck(deck.id);
                               }}
-                              className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/18 text-app-muted hover:text-[#F4ABA6] hover:border-[#C83E37]/45 active:scale-95 transition-all"
+                              className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#FFD2CE] hover:border-[#C83E37]/50 active:scale-95 transition-all"
                               aria-label={`Delete ${deck.name}`}
                             >
                               <Trash2 size={15} />
@@ -1124,7 +1124,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setIsModifiersModalOpen(true)}
-                      className="px-2 py-0.5 rounded-md bg-[#D4AF66]/20 border border-[#D4AF66]/50 text-[11px] font-bold text-[#F7E5B4] tabular-nums active:scale-95"
+                      className="h-7 px-2 rounded-lg mtg-btn-active text-[11px] font-bold tabular-nums active:scale-95 transition-all"
                       title="Token multiplier active — tap to change"
                     >
                       ×{activeModifiers.tokenMultiplier}
@@ -1134,10 +1134,10 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleClearBoard}
-                      className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold border active:scale-95 transition-all ${
+                      className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold active:scale-95 transition-all ${
                         confirmClearBoard
-                          ? 'bg-[#C83E37]/28 border-[#C83E37]/65 text-[#FFD8D4]'
-                          : 'bg-app-surface border-[#D4AF66]/18 text-app-muted hover:text-[#F4ABA6] hover:border-[#C83E37]/40'
+                          ? 'mtg-btn-combat'
+                          : 'mtg-btn text-app-muted hover:text-[#FFD2CE]'
                       }`}
                       title="Reset all token quantities for a new game"
                     >
@@ -1158,21 +1158,21 @@ export default function App() {
               <div className="relative">
                 <Search
                   size={15}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted pointer-events-none"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-brass/65 pointer-events-none"
                 />
                 <input
                   type="text"
                   value={catalogSearch}
                   onChange={(e) => setCatalogSearch(e.target.value)}
                   placeholder="Search tokens, types, keywords..."
-                  className="w-full pl-9 pr-9 py-2 text-sm bg-app-surface border border-[#D4AF66]/20 rounded-xl text-app-ink placeholder-[#746A5B] focus:outline-none focus:border-[#D4AF66]/60 transition-colors"
+                  className="w-full pl-9 pr-9 py-2 text-sm mtg-well rounded-xl text-app-ink placeholder-[#746A5B] focus:outline-none focus:border-[#D4AF66]/60 transition-colors"
                 />
                 {catalogSearch && (
                   <button
                     type="button"
                     onClick={() => setCatalogSearch('')}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-app-muted hover:text-app-ink"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-app-muted hover:text-[#F4DFA6]"
                   >
                     <X size={14} />
                   </button>
@@ -1195,10 +1195,10 @@ export default function App() {
                       key={chip.id}
                       type="button"
                       onClick={() => setCatalogFilter(chip.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
                         active
-                          ? 'bg-[#D4AF66]/20 text-[#F7E5B4] border border-[#D4AF66]/45'
-                          : 'bg-app-surface text-app-muted border border-[#D4AF66]/12 hover:text-app-ink'
+                          ? 'mtg-btn-active'
+                          : 'mtg-btn text-app-muted hover:text-app-ink'
                       }`}
                     >
                       {chip.label}
@@ -1219,18 +1219,20 @@ export default function App() {
               >
                 {!activeDeck ? (
                   <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
-                    <p className="text-sm text-app-muted">Select or import a deck to view its tokens.</p>
+                    <p className="font-rules italic text-[14px] text-app-muted">
+                      Select or import a deck to view its tokens.
+                    </p>
                     <button
                       type="button"
                       onClick={() => navigateToScreen('decks')}
-                      className="mt-4 px-4 py-2 rounded-xl bg-app-surface border border-white/10 text-xs font-semibold text-app-ink"
+                      className="mt-4 px-4 py-2 rounded-xl mtg-btn-active font-display text-xs font-semibold tracking-wide active:scale-95 transition-all"
                     >
-                      Go to Decks
+                      Go to Deck List
                     </button>
                   </div>
                 ) : filteredTokens.length === 0 ? (
                   <div className="py-12 text-center">
-                    <p className="text-sm text-app-muted">
+                    <p className="font-rules italic text-[14px] text-app-muted">
                       {activeDeck.tokens.length
                         ? 'No tokens match this filter.'
                         : 'No tokens found for this deck.'}
@@ -1242,7 +1244,7 @@ export default function App() {
                           setCatalogSearch('');
                           setCatalogFilter('all');
                         }}
-                        className="mt-3 px-3.5 py-1.5 rounded-lg bg-app-surface border border-white/10 text-xs font-medium text-[#E6CB88]"
+                        className="mt-3 px-3.5 py-1.5 rounded-lg mtg-btn-active text-xs font-semibold active:scale-95 transition-all"
                       >
                         Reset filter
                       </button>
@@ -1333,7 +1335,7 @@ export default function App() {
                   </div>
 
                   {/* Segmented View Mode Toggle: List Controls <-> Avatar Board */}
-                  <div className="flex items-center p-1 rounded-xl bg-app-surface border border-[#D4AF66]/20 flex-shrink-0">
+                  <div className="flex items-center p-1 rounded-xl mtg-well flex-shrink-0 gap-0.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -1342,13 +1344,13 @@ export default function App() {
                         setIsBoardFlipped(false);
                       }}
                       aria-label="Control list view"
-                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                      className={`h-8 px-2.5 rounded-lg font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 transition-all active:scale-95 ${
                         fieldViewMode === 'controls'
-                          ? 'bg-[#D4AF66]/20 text-[#F7E5B4] border border-[#D4AF66]/45'
+                          ? 'mtg-btn-active'
                           : 'text-app-muted hover:text-app-ink border border-transparent'
                       }`}
                     >
-                      <List size={14} />
+                      <List size={13} />
                       <span>List</span>
                     </button>
                     <button
@@ -1358,13 +1360,13 @@ export default function App() {
                         setFieldViewMode('board');
                       }}
                       aria-label="Opponent board avatar view"
-                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                      className={`h-8 px-2.5 rounded-lg font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 transition-all active:scale-95 ${
                         fieldViewMode === 'board'
-                          ? 'bg-[#D4AF66]/20 text-[#F7E5B4] border border-[#D4AF66]/45'
+                          ? 'mtg-btn-active'
                           : 'text-app-muted hover:text-app-ink border border-transparent'
                       }`}
                     >
-                      <Grid2x2 size={14} />
+                      <Grid2x2 size={13} />
                       <span>Board</span>
                     </button>
                   </div>
@@ -1377,10 +1379,10 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setIsModifiersModalOpen(true)}
-                        className="h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border bg-app-surface border-[#D4AF66]/20 text-app-muted hover:text-app-ink active:scale-95 transition-all flex-shrink-0"
+                        className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold tracking-wider text-app-ink flex items-center gap-1.5 active:scale-95 transition-all flex-shrink-0"
                         title="Token multipliers, anthems, and summoning sickness"
                       >
-                        <Sparkles size={13} className={hasAnyModifier ? 'text-[#F4DFA6]' : ''} />
+                        <Sparkles size={13} className="text-[#D4AF66]" />
                         <span>Modifiers</span>
                       </button>
 
@@ -1388,7 +1390,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setIsModifiersModalOpen(true)}
-                          className="h-7 px-2 rounded-lg text-[11px] font-semibold bg-[#D4AF66]/20 border border-[#D4AF66]/45 text-[#F7E5B4] truncate active:scale-95 transition-all tabular-nums"
+                          className="h-8 px-2.5 rounded-lg mtg-btn-active text-[11px] font-bold truncate active:scale-95 transition-all tabular-nums"
                           title={`Active modifiers: ${activeModifierSummary}`}
                         >
                           {activeModifierSummary}
@@ -1401,10 +1403,10 @@ export default function App() {
                         <button
                           type="button"
                           onClick={handleClearBoard}
-                          className={`h-8 px-2.5 rounded-lg text-xs font-medium border active:scale-95 transition-all ${
+                          className={`h-8 px-2.5 rounded-lg text-xs font-semibold active:scale-95 transition-all ${
                             confirmClearBoard
-                              ? 'bg-[#C83E37]/28 border-[#C83E37]/65 text-[#FFD8D4] font-semibold'
-                              : 'bg-app-surface border-[#D4AF66]/18 text-app-muted hover:text-[#F4ABA6] hover:border-[#C83E37]/40'
+                              ? 'mtg-btn-combat'
+                              : 'mtg-btn text-app-muted hover:text-[#FFD2CE]'
                           }`}
                           title="Clear all tokens from battlefield"
                         >
@@ -1416,13 +1418,13 @@ export default function App() {
                         type="button"
                         onClick={handleEndTurn}
                         disabled={!canEndTurn}
-                        className={`h-8 px-3 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-all ${
+                        className={`h-8 px-3 rounded-lg font-display font-bold text-[11px] tracking-wider flex items-center gap-1.5 transition-all ${
                           canEndTurn
-                            ? 'bg-gradient-to-b from-[#DFBD76] to-[#B68D44] text-[#140F0A] border border-[#F7E5B4]/45 hover:brightness-110 active:scale-95 shadow-brass'
-                            : 'bg-app-surface border border-[#D4AF66]/10 text-app-muted/45 cursor-not-allowed'
+                            ? 'mtg-btn-gold active:scale-95'
+                            : 'mtg-well text-app-muted/45 cursor-not-allowed'
                         }`}
                       >
-                        <RotateCcw size={13} />
+                        <RotateCcw size={12} />
                         End turn
                       </button>
                     </div>
@@ -1433,9 +1435,9 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setIsModifiersModalOpen(true)}
-                        className="h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border bg-app-surface border-[#D4AF66]/20 text-app-muted hover:text-app-ink active:scale-95 transition-all flex-shrink-0"
+                        className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold tracking-wider text-app-ink flex items-center gap-1.5 active:scale-95 transition-all flex-shrink-0"
                       >
-                        <Sparkles size={13} className={hasAnyModifier ? 'text-[#F4DFA6]' : ''} />
+                        <Sparkles size={13} className="text-[#D4AF66]" />
                         <span>Modifiers</span>
                       </button>
 
@@ -1443,7 +1445,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setIsModifiersModalOpen(true)}
-                          className="h-7 px-2 rounded-lg text-[11px] font-semibold bg-[#D4AF66]/20 border border-[#D4AF66]/45 text-[#F7E5B4] truncate active:scale-95 transition-all tabular-nums"
+                          className="h-8 px-2.5 rounded-lg mtg-btn-active text-[11px] font-bold truncate active:scale-95 transition-all tabular-nums"
                           title={`Active modifiers: ${activeModifierSummary}`}
                         >
                           {activeModifierSummary}
@@ -1458,7 +1460,7 @@ export default function App() {
                             triggerHaptic('light');
                             setBoardColumnsOverride(effectiveBoardColumns === 2 ? 3 : 2);
                           }}
-                          className="h-8 px-2.5 rounded-lg bg-app-surface border border-[#D4AF66]/20 text-xs font-semibold text-app-muted hover:text-app-ink active:scale-95 transition-all tabular-nums"
+                          className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold text-app-ink hover:text-[#F7E5B4] active:scale-95 transition-all tabular-nums"
                           title="Toggle tile size"
                         >
                           {effectiveBoardColumns}×
@@ -1470,14 +1472,14 @@ export default function App() {
                           triggerHaptic('light');
                           setIsBoardFlipped((prev) => !prev);
                         }}
-                        className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border active:scale-95 transition-all ${
+                        className={`h-8 px-2.5 rounded-lg font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 active:scale-95 transition-all ${
                           isBoardFlipped
-                            ? 'bg-[#D4AF66]/20 border-[#D4AF66]/50 text-[#F7E5B4]'
-                            : 'bg-app-surface border-[#D4AF66]/20 text-app-muted hover:text-app-ink'
+                            ? 'mtg-btn-active'
+                            : 'mtg-btn text-app-ink hover:text-[#F7E5B4]'
                         }`}
                         title="Flip 180° for opponents across the table"
                       >
-                        <FlipVertical2 size={13} />
+                        <FlipVertical2 size={13} className={isBoardFlipped ? 'text-[#F7E5B4]' : 'text-[#D4AF66]'} />
                         Flip
                       </button>
                     </div>
@@ -1496,19 +1498,19 @@ export default function App() {
                 >
                   {activeBattlefieldEntries.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
-                      <div className="w-12 h-12 rounded-2xl bg-app-surface border border-white/[0.08] flex items-center justify-center text-app-muted mb-3">
+                      <div className="w-12 h-12 rounded-2xl mtg-panel border border-[#D4AF66]/25 flex items-center justify-center text-[#D4AF66]/75 mb-3">
                         {fieldViewMode === 'board' ? <Grid2x2 size={22} /> : <Swords size={22} />}
                       </div>
-                      <h2 className="font-display text-base font-semibold text-app-ink">
+                      <h2 className="font-display text-base font-bold tracking-wide text-[#F6EEDD]">
                         Battlefield is empty
                       </h2>
-                      <p className="text-xs text-app-muted mt-1.5 max-w-[240px] leading-relaxed">
-                        Swipe right to the Catalog to add tokens onto the battlefield.
+                      <p className="font-rules italic text-[14px] text-app-muted mt-1.5 max-w-[240px] leading-relaxed">
+                        Swipe right to the Catalog to summon tokens onto the battlefield.
                       </p>
                       <button
                         type="button"
                         onClick={() => navigateToScreen('catalog')}
-                        className="mt-4 px-4 py-2 rounded-xl bg-[#C8A253]/15 border border-[#C8A253]/35 text-xs font-semibold text-[#E6CB88] hover:bg-[#C8A253]/25 active:scale-95 transition-all"
+                        className="mt-4 px-4 py-2 rounded-xl mtg-btn-active font-display text-xs font-bold tracking-wide active:scale-95 transition-all"
                       >
                         Open Catalog
                       </button>
@@ -1603,45 +1605,45 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateToScreen('decks')}
-              className={`h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold transition-all active:scale-[0.97] ${
+              className={`h-11 rounded-xl flex items-center justify-center gap-2 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
                 currentScreen === 'decks'
-                  ? 'bg-[#D4AF66]/18 text-[#F7E5B4] border border-[#D4AF66]/40'
+                  ? 'mtg-btn-active'
                   : 'text-app-muted hover:text-app-ink border border-transparent'
               }`}
             >
-              <Layers size={16} />
+              <Layers size={15} />
               <span>Deck List</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigateToScreen('catalog')}
-              className={`h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold transition-all active:scale-[0.97] ${
+              className={`h-11 rounded-xl flex items-center justify-center gap-2 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
                 currentScreen === 'catalog'
-                  ? 'bg-[#D4AF66]/18 text-[#F7E5B4] border border-[#D4AF66]/40'
+                  ? 'mtg-btn-active'
                   : 'text-app-muted hover:text-app-ink border border-transparent'
               }`}
             >
-              <LayoutGrid size={16} />
+              <LayoutGrid size={15} />
               <span>Catalog</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigateToScreen('battlefield')}
-              className={`h-11 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-all active:scale-[0.97] ${
+              className={`h-11 rounded-xl flex items-center justify-center gap-1.5 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
                 currentScreen === 'battlefield'
                   ? hasEngagedTokens
-                    ? 'bg-[#C83E37]/24 text-[#FFD2CE] border border-[#C83E37]/50'
-                    : 'bg-[#D4AF66]/18 text-[#F7E5B4] border border-[#D4AF66]/40'
+                    ? 'mtg-btn-combat'
+                    : 'mtg-btn-active'
                   : 'text-app-muted hover:text-app-ink border border-transparent'
               }`}
             >
-              <Swords size={16} />
+              <Swords size={15} />
               <span>Field</span>
               {totalTokensOnField > 0 && (
                 <span
-                  className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none ${
+                  className={`ml-0.5 px-1.5 py-0.5 rounded-full font-sans text-[10px] font-bold tabular-nums leading-none ${
                     hasEngagedTokens
                       ? 'bg-[#C83E37] text-white'
                       : 'bg-[#D4AF66] text-[#140F0A]'

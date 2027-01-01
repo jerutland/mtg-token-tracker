@@ -40,11 +40,11 @@ export function TokenPreviewModal({ isOpen, onClose, fullCardUri, name, artist }
         aria-modal="true"
         aria-label={name ? `${name} card preview` : 'Card preview'}
       >
-        <div className="relative w-full aspect-card rounded-[18px] overflow-hidden bg-app-surface border border-white/15 shadow-2xl">
+        <div className="relative w-full aspect-card rounded-[18px] overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center bg-black/70 border border-white/15 text-app-ink hover:bg-black/90 transition-colors z-10"
+            className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center bg-[#14100C]/85 border border-[#D4AF66]/40 text-[#F4DFA6] hover:bg-[#1E1812] active:scale-95 transition-all z-10 shadow-lg"
             aria-label="Close card preview"
           >
             <X size={18} />
@@ -53,12 +53,12 @@ export function TokenPreviewModal({ isOpen, onClose, fullCardUri, name, artist }
           <img
             src={fullCardUri}
             alt={name || 'Full card preview'}
-            className="w-full h-full object-contain bg-[#0A0C10]"
+            className="w-full h-full object-contain bg-[#0D0B09]"
           />
         </div>
 
         {artist && (
-          <p className="text-xs text-app-muted">
+          <p className="font-rules italic text-[13px] text-[#C5B9A5]">
             Illustrated by {artist}
           </p>
         )}

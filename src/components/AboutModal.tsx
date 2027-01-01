@@ -49,7 +49,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/18 text-app-muted hover:text-app-ink active:scale-95 transition-all"
+            className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all"
             aria-label="Close about dialog"
           >
             <X size={18} />
@@ -57,27 +57,33 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
         </div>
         <div className="wubrg-divider" />
 
-        <div className="p-5 space-y-4 text-xs text-app-muted leading-relaxed">
-          <div className="p-3.5 rounded-xl bg-app-background border border-white/[0.07] space-y-2">
-            <h3 className="text-app-ink font-semibold">Privacy</h3>
-            <p>
+        <div className="p-5 space-y-3.5 text-xs text-app-muted leading-relaxed">
+          <div className="p-3.5 rounded-xl mtg-well space-y-1.5">
+            <h3 className="font-display text-[11px] font-bold tracking-wider uppercase text-[#E6CFA0]">
+              Privacy
+            </h3>
+            <p className="font-rules text-[14px] text-app-muted leading-snug">
               All decks and battlefield states are stored locally on your device. No accounts,
               analytics, or personal data are collected.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-app-background border border-white/[0.07] space-y-2">
-            <h3 className="text-app-ink font-semibold">Fan Content Policy</h3>
-            <p>
+          <div className="p-3.5 rounded-xl mtg-well space-y-1.5">
+            <h3 className="font-display text-[11px] font-bold tracking-wider uppercase text-[#E6CFA0]">
+              Fan Content Policy
+            </h3>
+            <p className="font-rules text-[14px] text-app-muted leading-snug">
               MTG Token Tracker is unofficial Fan Content permitted under the Wizards of the Coast
               Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used
               are property of Wizards of the Coast. ©Wizards of the Coast LLC.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-app-background border border-white/[0.07] space-y-2">
-            <h3 className="text-app-ink font-semibold">Card Data &amp; Artwork</h3>
-            <p>
+          <div className="p-3.5 rounded-xl mtg-well space-y-1.5">
+            <h3 className="font-display text-[11px] font-bold tracking-wider uppercase text-[#E6CFA0]">
+              Card Data &amp; Artwork
+            </h3>
+            <p className="font-rules text-[14px] text-app-muted leading-snug">
               Token metadata and card artwork are provided by the Scryfall API. Individual card
               artwork remains the copyright of its respective illustrators and Wizards of the Coast.
             </p>
