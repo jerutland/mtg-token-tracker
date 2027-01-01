@@ -24,46 +24,48 @@
   <img src="docs/wubrg-divider.svg" alt="" width="100%" />
 </p>
 
-## Install on Android (30 Seconds)
+## Install on Android
 
 1. Tap **[Download Android APK](https://github.com/jerutland/mtg-token-tracker/releases/latest/download/MTG-Token-Tracker.apk)** on your Android phone.
-2. Tap **Open** once the download completes *(if prompted, allow **Install unknown apps** for your browser)*.
-3. Tap **Install** and launch **MTG Token Tracker** from your home screen.
+2. When the download finishes, tap **Open**.
+3. If Android asks for permission, allow **Install unknown apps** for your browser.
+4. Tap **Install**.
+5. Start **MTG Token Tracker** from your home screen.
 
-> **100% Free & Offline-Ready** — No accounts, ads, or tracking. Once a deck is imported on Wi-Fi, all token metadata and Scryfall artwork stay cached locally on your phone for game night.
+> **Free and Offline-Ready:** You do not need an account. After you import a deck on Wi-Fi, the app saves all token data and Scryfall artwork on your phone for offline play.
 
 <p align="center">
   <img src="docs/wubrg-divider.svg" alt="" width="100%" />
 </p>
 
-## Tabletop Features
+## Features
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>Deck List &amp; Instant Scryfall Import</h3>
+      <h3>Deck List and Scryfall Import</h3>
       <p>
-        Paste a decklist, share straight from <strong>ManaBox</strong>, upload a file, or link a public deck from <strong>Archidekt</strong>, <strong>Moxfield</strong>, <strong>Deckstats</strong>, or <strong>MTGGoldfish</strong>. Automatically discovers every unique token your deck creates with Scryfall artwork, rules text, and a 2×2 art mosaic on each deck card.
+        Import decks from <strong>ManaBox</strong>, <strong>Archidekt</strong>, <strong>Moxfield</strong>, <strong>Deckstats</strong>, <strong>MTGGoldfish</strong>, or local deck files. The app finds every unique token in your deck through Scryfall and downloads its artwork and rules text. Each deck card shows a 2×2 art preview and your active token count.
       </p>
     </td>
     <td width="50%" valign="top">
-      <h3>Fast, Clutter-Free Catalog</h3>
+      <h3>Token Catalog</h3>
       <p>
-        Large full-width token titles, frosted-glass P/T badges over each cover art preview, full WUBRG multi-color gradient borders, hidden-zero steppers that prevent misclicks, instant search &amp; filter pills, a 2-tap <strong>Clear all</strong> reset, and an auto-hiding magnifying <strong>A–Z quick-scroll rail</strong> on larger token libraries.
+        Each row shows a large token name, a translucent power/toughness badge on the art preview, and a color-identity gradient bar. Zero counts stay hidden while the <code>-</code> and <code>+</code> buttons keep fixed spacing to prevent wrong taps. Use search, filter buttons, <strong>Clear all</strong>, or the A–Z scroll bar to find tokens fast.
       </p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Single-Column Combat &amp; Universal Tapping</h3>
+      <h3>Field Combat and Tapping</h3>
       <p>
-        Engaged rows expand into aligned <strong>Ready</strong>, <strong>Attacking</strong>, and <strong>Tapped</strong> rows so every counter lines up cleanly. Tap creatures, Treasures, or Food for <em>Baylen</em>, <em>Convoke</em>, <em>Improvise</em>, <em>Jaheira</em>, or <em>Earthcraft</em> without sacrificing them — prioritizing summoning-sick tokens first — with 1-tap <strong>End turn</strong> cleanup.
+        When tokens attack or become tapped, the row opens into aligned <strong>Ready</strong>, <strong>Attacking</strong>, and <strong>Tapped</strong> lines. You can tap creatures, Treasures, or Food for abilities such as <em>Baylen</em>, <em>Convoke</em>, <em>Improvise</em>, or <em>Jaheira</em> without sacrificing them. The app taps summoning-sick tokens first and clears combat when you tap <strong>End turn</strong>.
       </p>
     </td>
     <td width="50%" valign="top">
-      <h3>Opponent-Facing Board View &amp; Modifiers</h3>
+      <h3>Board View and Modifiers</h3>
       <p>
-        Toggle <strong><code>List | Board</code></strong> for a compact 3×3 (or 2×) artwork grid sorted by combat ability (<em>Flying</em>, <em>Haste</em>, <em>Vigilance</em>, <em>Lifelink</em>, etc.) with a 1-tap <strong>Flip 180°</strong> that rotates only the board while keeping controls upright. Optional <strong>Modifiers</strong> cover <code>×2</code>–<code>×4</code> token multipliers, global <code>+P/+T</code> anthems &amp; granted keywords, and opt-in summoning sickness.
+        Switch <strong><code>List | Board</code></strong> to show a 3×3 or 2× token grid sorted by combat keyword (<em>Flying</em>, <em>Haste</em>, <em>Vigilance</em>, <em>Lifelink</em>, and more). Tap <strong>Flip</strong> to turn the grid 180° for opponents while all controls stay upright at the top. Open <strong>Modifiers</strong> to set <code>×2</code>–<code>×4</code> token multipliers, global <code>+P/+T</code> buffs, granted keywords, or summoning sickness tracking.
       </p>
     </td>
   </tr>
@@ -73,24 +75,26 @@
   <img src="docs/wubrg-divider.svg" alt="" width="100%" />
 </p>
 
-## Quick Import from ManaBox
+## Import a Deck from ManaBox
 
 1. Open your deck in **ManaBox**.
-2. Tap **`⋯` → Share → Text** and choose **MTG Token Tracker** from Android's Share Sheet *(or copy the text and tap **Paste clipboard** inside the app's Import drawer)*.
-3. Tap **Import & Fetch Tokens** — all tokens load automatically with Scryfall artwork.
+2. Tap **`⋯` → Share → Text**.
+3. Select **MTG Token Tracker** from the Android Share Sheet.
+   - If you copy the text instead, open the app, tap **Import**, and tap **Paste clipboard**.
+4. Tap **Import & Fetch Tokens**. The app loads all tokens and artwork automatically.
 
-**Also supported:** ManaBox `.csv` (uses Scryfall IDs directly), Archidekt, Moxfield, Deckstats, MTGGoldfish URLs, Deckbox, Dragon Shield, Cockatrice `.cod`, `.txt`, `.dec`, and `.mwDeck`.
+**Other supported formats:** ManaBox `.csv` (uses Scryfall IDs), public deck URLs from Archidekt, Moxfield, Deckstats, and MTGGoldfish, and `.csv`, `.txt`, `.dec`, `.cod` (Cockatrice), and `.mwDeck` files.
 
 <p align="center">
   <img src="docs/wubrg-divider.svg" alt="" width="100%" />
 </p>
 
 <details>
-<summary><strong>Developer Setup &amp; Building From Source</strong></summary>
+<summary><strong>Developer Setup and Build Instructions</strong></summary>
 
-### Prerequisites
-- Node.js 18+
-- Android Studio (for building Android APKs via Capacitor)
+### Requirements
+- Node.js 18 or newer
+- Android Studio (to build Android APKs with Capacitor)
 
 ### Run Locally
 ```bash
@@ -98,26 +102,26 @@ npm install
 npm run dev
 ```
 
-### Build & Sync Android
+### Build and Sync Android
 ```bash
 npm run build
 npx cap sync android
 ```
 
-Open `android/` in Android Studio or build directly with Gradle:
+Open the `android/` folder in Android Studio, or run Gradle from a terminal:
 ```bash
 cd android
 ./gradlew assembleDebug
 ```
 
-To build a signed release APK, create `android/keystore.properties` (gitignored) pointing to your `.jks` keystore and run `./gradlew assembleRelease`.
+To build a signed release APK, make an `android/keystore.properties` file (gitignored) that points to your `.jks` keystore. Then run `./gradlew assembleRelease`.
 
 </details>
 
 <br />
 
-## Privacy & Legal
+## Privacy and Legal
 
-- **Privacy:** All decks and battlefield states are stored locally on your device. No accounts, analytics, or personal data are collected.
+- **Privacy:** The app saves all decks and board states locally on your device. It does not collect accounts, analytics, or personal data.
 - **Wizards of the Coast Fan Content Policy:** MTG Token Tracker is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
-- **Card Data & Artwork:** Powered by the [Scryfall API](https://scryfall.com/).
+- **Card Data and Artwork:** This app uses the [Scryfall API](https://scryfall.com/).
