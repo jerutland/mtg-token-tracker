@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTG Token Tracker — Commander Token Companion for Android</title>
+  <meta
+    name="description"
+    content="Free, offline-ready Android companion for Magic: The Gathering Commander players. Fetch every token in your deck via Scryfall, track attackers and tapped tokens, and flip an opponent-facing Board View."
+  />
+  <meta name="theme-color" content="#0D0B09" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #0D0B09;
+      --surface: #171310;
+      --elevated: #221C17;
+      --ink: #F0E6D2;
+      --ink-bright: #F6EEDD;
+      --muted: #9E9280;
+      --brass: #D4AF66;
+      --brass-light: #F7E5B4;
+      --bronze: #9B7940;
+      --combat: #C83E37;
+      --aether: #4B83B8;
+      --w: #E8DEC4;
+      --u: #4A89C7;
+      --b: #8A6BA8;
+      --r: #CF5343;
+      --g: #4B9460;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 42% at 50% 0%, rgba(212, 175, 102, 0.1) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 35% at 50% 100%, rgba(155, 121, 64, 0.07) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23D4AF66' stroke-opacity='0.032' stroke-width='0.75'%3E%3Ccircle cx='60' cy='60' r='44'/%3E%3Ccircle cx='60' cy='60' r='22'/%3E%3Cpath d='M60 8 L64 56 L112 60 L64 64 L60 112 L56 64 L8 60 L56 56 Z'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 100% 100%, 100% 100%, 120px 120px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brass);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .wubrg-divider {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(232, 222, 196, 0.45) 18%,
+        rgba(74, 137, 199, 0.5) 34%,
+        rgba(138, 107, 168, 0.5) 50%,
+        rgba(207, 83, 67, 0.5) 66%,
+        rgba(75, 148, 96, 0.45) 82%,
+        transparent 100%
+      );
+    }
+
+    .mtg-panel {
+      background: linear-gradient(180deg, #1B1612 0%, #14100D 100%);
+      border: 1px solid rgba(212, 175, 102, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(240, 230, 210, 0.07),
+        0 18px 36px -18px rgba(0, 0, 0, 0.92);
+    }
+
+    .mtg-well {
+      background: linear-gradient(180deg, #0E0B09 0%, #14100C 100%);
+      border: 1px solid rgba(212, 175, 102, 0.2);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #140F0A;
+      background: linear-gradient(180deg, #E2C17A 0%, #B48A40 100%);
+      border: 1px solid rgba(247, 229, 180, 0.55);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 225, 0.45),
+        0 0 0 1px rgba(212, 175, 102, 0.35),
+        0 12px 28px -12px rgba(212, 175, 102, 0.48);
+      transition: filter 0.16s ease, transform 0.14s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-stone {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      background: linear-gradient(180deg, #241D17 0%, #18130F 100%);
+      border: 1px solid rgba(212, 175, 102, 0.28);
+      box-shadow: inset 0 1px 0 rgba(240, 230, 210, 0.08), 0 4px 12px -4px rgba(0, 0, 0, 0.75);
+      transition: border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn-stone:hover {
+      border-color: rgba(212, 175, 102, 0.52);
+      color: var(--brass-light);
+    }
+
+    /* Top navigation */
+    nav.topbar {
+      padding: 20px 0;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 102, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand-name {
+      font-family: "Cinzel", Georgia, serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      color: var(--ink-bright);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--brass-light);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 64px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(34px, 4.8vw, 52px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: 0.03em;
+      color: var(--ink-bright);
+      margin-bottom: 18px;
+    }
+
+    .hero-lead {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 21px;
+      line-height: 1.5;
+      color: #D5C8B3;
+      max-width: 52ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hero-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Phone device showcase */
+    .phone-frame {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      border-radius: 26px;
+      padding: 14px;
+      background: linear-gradient(180deg, #1E1813 0%, #110E0B 100%);
+      border: 1px solid rgba(212, 175, 102, 0.34);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 218, 0.14),
+        0 28px 60px -20px rgba(0, 0, 0, 0.95);
+    }
+
+    .phone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .phone-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-bright);
+      letter-spacing: 0.05em;
+    }
+
+    .phone-sub {
+      font-size: 11px;
+      color: #FFD2CE;
+      font-weight: 600;
+    }
+
+    .phone-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
+    .phone-toggle span {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+
+    .phone-toggle span.active {
+      background: linear-gradient(180deg, rgba(212, 175, 102, 0.28) 0%, rgba(155, 121, 64, 0.16) 100%);
+      border: 1px solid rgba(212, 175, 102, 0.55);
+      color: var(--brass-light);
+    }
+
+    .mock-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .mock-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #1B1612 0%, #14100D 100%);
+      border: 1px solid rgba(212, 175, 102, 0.18);
+    }
+
+    .mock-card.attacking {
+      border-color: rgba(200, 62, 55, 0.55);
+    }
+
+    .mock-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+    }
+
+    .mock-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px 10px 14px;
+    }
+
+    .mock-avatar {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 102, 0.3);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .mock-pt {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      background: rgba(16, 12, 9, 0.58);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(212, 175, 102, 0.55);
+      color: var(--ink-bright);
+    }
+
+    .mock-name {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-bright);
+      flex: 1;
+    }
+
+    .mock-total {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brass-light);
+    }
+
+    .mock-state-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px 7px 14px;
+      border-top: 1px solid rgba(212, 175, 102, 0.12);
+      font-size: 10px;
+      font-family: "Cinzel", Georgia, serif;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .mock-state-row.combat {
+      background: rgba(200, 62, 55, 0.12);
+      color: #F4ABA6;
+    }
+
+    .mock-state-row.aether {
+      background: rgba(75, 131, 184, 0.12);
+      color: #A8CDF0;
+    }
+
+    .mock-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-bright);
+    }
+
+    .mock-stepper i {
+      font-style: normal;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #241D17;
+      border: 1px solid rgba(212, 175, 102, 0.24);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    /* Sections */
+    section.block {
+      padding: 56px 0;
+    }
+
+    .section-heading {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      color: var(--ink-bright);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .section-intro {
+      font-family: "EB Garamond", Georgia, serif;
+      font-size: 19px;
+      color: var(--muted);
+      max-width: 60ch;
+      margin-bottom: 32px;
+    }
+
+    /* Feature list */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feature-item {
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .feature-item h3 {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brass-light);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .feature-item p {
+      font-size: 14.5px;
+      color: #C8BCA8;
+      line-height: 1.62;
+    }
+
+    /* Install sequence */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .step {
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brass-light);
+      background: rgba(212, 175, 102, 0.18);
+      border: 1px solid rgba(212, 175, 102, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .step h3 {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-bright);
+      margin-bottom: 6px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 72ch;
+    }
+
+    footer a {
+      color: var(--brass);
+    }
+
+    footer a:hover {
+      color: var(--brass-light);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 840px) {
+      .hero-grid,
+      .feature-grid,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 36px 0 44px;
+      }
+
+      .nav-links {
+        gap: 14px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand">
+        <img src="./icon.png" alt="MTG Token Tracker icon" />
+        <span class="brand-name">MTG Token Tracker</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/jerutland/mtg-token-tracker">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wubrg-divider"></div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Track every token on your Commander board.</h1>
+          <p class="hero-lead">
+            Import your deck from ManaBox, Archidekt, or Moxfield and pull every token it creates
+            straight from Scryfall — with crisp combat tracking, universal token tapping, and an
+            opponent-facing Board View you can flip across the table.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn-gold"
+              href="https://github.com/jerutland/mtg-token-tracker/releases/latest/download/MTG-Token-Tracker.apk"
+            >
+              Download Android APK
+            </a>
+            <a
+              class="btn-stone"
+              href="https://github.com/jerutland/mtg-token-tracker/releases/latest"
+            >
+              Release Notes
+            </a>
+          </div>
+          <p class="hero-meta">
+            100% free &amp; offline-ready after deck import. No accounts, ads, or tracking.
+          </p>
+        </div>
+
+        <!-- Styled preview of the Field screen -->
+        <div class="phone-frame" aria-hidden="true">
+          <div class="phone-header">
+            <div>
+              <div class="phone-title">Battlefield</div>
+              <div class="phone-sub">6 attacking · 12 dmg · 3 tapped</div>
+            </div>
+            <div class="phone-toggle mtg-well">
+              <span class="active">List</span>
+              <span>Board</span>
+            </div>
+          </div>
+
+          <div class="wubrg-divider"></div>
+
+          <div class="mock-rows">
+            <!-- Multicolor engaged creature -->
+            <div class="mock-card attacking">
+              <div
+                class="mock-bar"
+                style="background: linear-gradient(180deg, #E8DEC4 12%, #4B9460 88%);"
+              ></div>
+              <div class="mock-head">
+                <div
+                  class="mock-avatar"
+                  style="background: radial-gradient(circle at 30% 30%, #4B946055, #18130F);"
+                >
+                  <span class="mock-pt">2/2</span>
+                </div>
+                <div class="mock-name">Rabbit</div>
+                <div class="mock-total mtg-well">×11</div>
+              </div>
+              <div class="mock-state-row">
+                <span style="color: var(--muted);">READY</span>
+                <span class="mock-stepper"><i>−</i> 2 <i>+</i></span>
+              </div>
+              <div class="mock-state-row combat">
+                <span>ATTACKING</span>
+                <span class="mock-stepper"><i>−</i> 6 <i>+</i></span>
+              </div>
+              <div class="mock-state-row aether">
+                <span>TAPPED</span>
+                <span class="mock-stepper"><i>−</i> 3 <i>+</i></span>
+              </div>
+            </div>
+
+            <!-- Treasure row -->
+            <div class="mock-card">
+              <div class="mock-bar" style="background: #8E9BA6;"></div>
+              <div class="mock-head">
+                <div
+                  class="mock-avatar"
+                  style="background: radial-gradient(circle at 30% 30%, #D4AF6655, #18130F);"
+                ></div>
+                <div class="mock-name">Treasure</div>
+                <div class="mock-total mtg-well">×5</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wubrg-divider"></div>
+
+    <section id="features" class="block">
+      <div class="container">
+        <h2 class="section-heading">Built for real Commander tables</h2>
+        <p class="section-intro">
+          Designed around three horizontal swipe screens — Deck List, Catalog, and Field — so
+          spawning fifty tokens mid-turn never slows down the table.
+        </p>
+
+        <div class="feature-grid">
+          <article class="feature-item mtg-panel">
+            <h3>Automatic Scryfall Token Library</h3>
+            <p>
+              Share directly from ManaBox via Android's Share Sheet, paste a public Archidekt,
+              Moxfield, Deckstats, or MTGGoldfish link, or upload a CSV or Cockatrice export. Every
+              token's artwork, stats, rules text, and WUBRG color identity loads automatically and
+              caches locally for offline play.
+            </p>
+          </article>
+
+          <article class="feature-item mtg-panel">
+            <h3>Single-Column Combat &amp; Tapping</h3>
+            <p>
+              Track attackers and tapped tokens independently in cleanly aligned Ready, Attacking,
+              and Tapped rows. Tap creatures, Treasures, or Food for Baylen, Convoke, Improvise, or
+              Jaheira without sacrificing them, with smart summoning-sick-first priority and 1-tap
+              End turn cleanup.
+            </p>
+          </article>
+
+          <article class="feature-item mtg-panel">
+            <h3>Opponent-Facing Board View</h3>
+            <p>
+              Switch from List to Board for a compact 3×3 (or 2×) artwork grid sorted by combat
+              ability — Flying, Haste, Vigilance, Lifelink, and more. Tap Flip to rotate the board
+              180° for opponents across the table while keeping all controls upright at the top.
+            </p>
+          </article>
+
+          <article class="feature-item mtg-panel">
+            <h3>Tucked-Away Board Modifiers</h3>
+            <p>
+              Keep the main board clean while keeping power tools one tap away: Token Multipliers
+              (×2, ×3, ×4 for Doubling Season, Mondrak, and Ojer Taq), global +P/+T anthems and
+              granted keywords with optional auto-clear on End turn, and opt-in Summoning Sickness.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="wubrg-divider"></div>
+
+    <section id="install" class="block">
+      <div class="container">
+        <h2 class="section-heading">Install on Android in 30 seconds</h2>
+        <p class="section-intro">
+          Direct signed APK — no app store account or sign-in needed.
+        </p>
+
+        <div class="steps">
+          <div class="step mtg-panel">
+            <div class="step-num">1</div>
+            <h3>Download the APK</h3>
+            <p>
+              Tap <strong>Download Android APK</strong> above on your phone to grab the latest
+              signed release.
+            </p>
+          </div>
+
+          <div class="step mtg-panel">
+            <div class="step-num">2</div>
+            <h3>Open &amp; Install</h3>
+            <p>
+              Open the downloaded file (enable <em>Install unknown apps</em> for your browser if
+              Android asks) and tap Install.
+            </p>
+          </div>
+
+          <div class="step mtg-panel">
+            <div class="step-num">3</div>
+            <h3>Import Your Deck</h3>
+            <p>
+              In ManaBox, tap <em>⋯ → Share → Text</em> and pick MTG Token Tracker, or paste any
+              public deck URL.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="wubrg-divider"></div>
+
+  <footer>
+    <div class="container footer-inner">
+      <p>
+        <strong>Privacy:</strong> All decks and battlefield states stay locally on your device. No
+        accounts, analytics, or personal data are collected.
+      </p>
+      <p>
+        MTG Token Tracker is unofficial Fan Content permitted under the Wizards of the Coast Fan
+        Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are
+        property of Wizards of the Coast. ©Wizards of the Coast LLC.
+      </p>
+      <p>
+        Card data and token artwork powered by the
+        <a href="https://scryfall.com/">Scryfall API</a>. Source code available on
+        <a href="https://github.com/jerutland/mtg-token-tracker">GitHub</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
