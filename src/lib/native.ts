@@ -11,7 +11,7 @@ export async function initNativeShell(): Promise<void> {
   try {
     await StatusBar.setOverlaysWebView({ overlay: false });
     await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: '#0A0C10' });
+    await StatusBar.setBackgroundColor({ color: '#0D0B09' });
   } catch {
     // Ignore on platforms where StatusBar API is unavailable
   }

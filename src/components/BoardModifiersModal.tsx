@@ -74,14 +74,14 @@ export function BoardModifiersModal({
     >
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative w-full max-w-[440px] bg-app-surface border border-white/[0.1] rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in max-h-[90dvh] overflow-hidden flex flex-col">
+      <div className="relative w-full max-w-[440px] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in max-h-[90dvh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+        <div className="flex items-center justify-between px-5 py-4">
           <div className="flex items-center gap-2">
-            <Sparkles size={17} className="text-[#E6CB88]" />
+            <Sparkles size={17} className="text-[#F4DFA6]" />
             <h2
               id="modifiers-modal-title"
-              className="font-display text-lg font-bold text-app-ink tracking-wide"
+              className="font-display text-lg font-bold text-[#F6EEDD] tracking-wider"
             >
               Board Modifiers
             </h2>
@@ -92,7 +92,7 @@ export function BoardModifiersModal({
               <button
                 type="button"
                 onClick={() => onChange({ ...DEFAULT_BOARD_MODIFIERS })}
-                className="h-8 px-2.5 rounded-lg bg-app-elevated border border-white/[0.08] text-xs font-medium text-app-muted hover:text-[#F3A0A0] active:scale-95 transition-all flex items-center gap-1"
+                className="h-8 px-2.5 rounded-lg bg-app-elevated border border-[#D4AF66]/18 text-xs font-medium text-app-muted hover:text-[#F4ABA6] active:scale-95 transition-all flex items-center gap-1"
               >
                 <RotateCcw size={12} />
                 Reset all
@@ -101,13 +101,14 @@ export function BoardModifiersModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-app-ink active:scale-95 transition-all"
+              className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/18 text-app-muted hover:text-app-ink active:scale-95 transition-all"
               aria-label="Close board modifiers"
             >
               <X size={18} />
             </button>
           </div>
         </div>
+        <div className="wubrg-divider flex-shrink-0" />
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5 no-scrollbar">

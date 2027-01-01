@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'MTG Token Tracker',
   webDir: 'dist',
   android: {
-    backgroundColor: '#0A0C10',
+    backgroundColor: '#0D0B09',
   },
   plugins: {
     CapacitorHttp: {
@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
     StatusBar: {
       overlaysWebView: false,
       style: 'DARK',
-      backgroundColor: '#0A0C10',
+      backgroundColor: '#0D0B09',
     },
   },
 };

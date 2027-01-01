@@ -198,18 +198,18 @@ export function BoardSummaryGrid({
             key={token.scryfallId}
             type="button"
             onClick={() => onPreview(token)}
-            className={`group relative rounded-2xl overflow-hidden text-left transition-all active:scale-[0.97] border ${
+            className={`group relative rounded-xl overflow-hidden text-left transition-all active:scale-[0.97] border ${
               isCompact ? 'aspect-[4/5]' : 'aspect-square'
             } ${
               isAttacking
-                ? 'border-[#D94848] shadow-combat'
+                ? 'border-[#C83E37] shadow-combat'
                 : isTapped
-                ? 'border-[#4A90E2]/70 shadow-card'
-                : 'border-white/[0.12] shadow-card'
+                ? 'border-[#4B83B8]/80 shadow-aether'
+                : 'border-[#D4AF66]/35 shadow-card'
             }`}
             style={
               !isAttacking && !isTapped
-                ? { borderColor: `${accentColor}70` }
+                ? { borderColor: `${accentColor}88` }
                 : undefined
             }
           >
@@ -223,35 +223,35 @@ export function BoardSummaryGrid({
               />
             ) : (
               <div
-                className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1B2230] to-[#0B0E14]"
+                className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#231D17] to-[#0D0B09]"
                 style={{
-                  backgroundImage: `radial-gradient(circle at 50% 45%, ${accentColor}28, #0A0C10 75%)`,
+                  backgroundImage: `radial-gradient(circle at 50% 45%, ${accentColor}28, #0D0B09 75%)`,
                 }}
               >
-                <Sparkles size={isCompact ? 26 : 36} className="text-white/20" />
+                <Sparkles size={isCompact ? 26 : 36} className="text-[#D4AF66]/25" />
               </div>
             )}
 
             {/* Top & bottom readability scrims leaving the central artwork clear */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#07090D]/80 via-transparent to-[#07090D]/90" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0D0B09]/80 via-transparent to-[#0D0B09]/92" />
 
-            {/* TOP: Large prominent Token Name (+ all keywords) pinned flush to the very top */}
+            {/* TOP: Carved MTG title banner pinned flush to the very top */}
             <div
-              className={`absolute inset-x-0 top-0 z-10 bg-[#0A0C10]/75 backdrop-blur-md border-b border-white/15 shadow-lg ${
+              className={`absolute inset-x-0 top-0 z-10 bg-[#120E0B]/80 backdrop-blur-md border-b border-[#D4AF66]/25 shadow-lg ${
                 isCompact ? 'px-2 py-1' : 'px-3 py-2'
               }`}
             >
               <p
-                className={`font-bold text-white leading-tight truncate ${
-                  isCompact ? 'text-sm' : 'text-lg'
+                className={`font-display font-bold text-[#F6EEDD] leading-tight truncate tracking-wide ${
+                  isCompact ? 'text-[12px]' : 'text-[16px]'
                 }`}
               >
                 {token.name}
               </p>
               {displayKeywords.length > 0 && (
                 <p
-                  className={`text-[#E6D5B8] font-medium truncate mt-0.5 leading-tight ${
-                    isCompact ? 'text-[10px]' : 'text-xs'
+                  className={`font-rules italic text-[#E6CFA0] font-medium truncate mt-0.5 leading-tight ${
+                    isCompact ? 'text-[11px]' : 'text-[13px]'
                   }`}
                 >
                   {displayKeywords.join(' · ')}
@@ -270,8 +270,8 @@ export function BoardSummaryGrid({
                 <span
                   className={`${badgeSizeClass} ${
                     isAttacking
-                      ? 'bg-[#260D0F]/92 border-[#D94848]/75 text-[#FFD6D6]'
-                      : 'bg-[#0A0C10]/88 border-[#C8A253]/70 text-[#F4DFA6]'
+                      ? 'bg-[#2B100E]/92 border-[#C83E37]/80 text-[#FFD8D4]'
+                      : 'bg-[#14100C]/90 border-[#D4AF66]/75 text-[#F7E5B4]'
                   }`}
                 >
                   ×{total}
@@ -279,7 +279,7 @@ export function BoardSummaryGrid({
 
                 {isAttacking && (
                   <span
-                    className={`${badgeSizeClass} bg-[#D94848]/95 border-[#F3A0A0]/40 text-white`}
+                    className={`${badgeSizeClass} bg-[#C83E37]/95 border-[#F4ABA6]/45 text-white`}
                   >
                     <Swords size={isCompact ? 10 : 12} />
                     {state.engagedCount}
@@ -288,7 +288,7 @@ export function BoardSummaryGrid({
 
                 {isTapped && (
                   <span
-                    className={`${badgeSizeClass} bg-[#4A90E2]/95 border-[#9EC5F5]/40 text-white`}
+                    className={`${badgeSizeClass} bg-[#4B83B8]/95 border-[#A8CDF0]/45 text-white`}
                   >
                     <RotateCw size={isCompact ? 10 : 12} />
                     {tapped}
@@ -298,20 +298,20 @@ export function BoardSummaryGrid({
                 {allSick && (
                   <span
                     title="Summoning sick"
-                    className={`${badgeSizeClass} bg-[#181D29]/90 border-white/20 text-[#9BA8BE]`}
+                    className={`${badgeSizeClass} bg-[#221C17]/92 border-[#D4AF66]/25 text-[#B5A896]`}
                   >
                     <Moon size={isCompact ? 10 : 12} />
                   </span>
                 )}
               </div>
 
-              {/* Bottom-right: Power / Toughness (just like an MTG card) */}
+              {/* Bottom-right: Carved MTG Power / Toughness box */}
               {ptDisplay && (
                 <span
                   className={`self-end ${badgeSizeClass} ${
                     isBuffed
-                      ? 'bg-[#261E0D]/90 border-[#C8A253]/75 text-[#F4DFA6]'
-                      : 'bg-black/85 border-white/25 text-white'
+                      ? 'mtg-pt-box-buffed text-[#F7E5B4]'
+                      : 'mtg-pt-box text-[#F6EEDD]'
                   }`}
                 >
                   {ptDisplay}
@@ -322,7 +322,7 @@ export function BoardSummaryGrid({
             {/* Subtle color-identity bottom accent bar */}
             <div
               className="absolute inset-x-0 bottom-0 h-[3px] z-20"
-              style={{ backgroundColor: isAttacking ? '#D94848' : accentColor }}
+              style={{ backgroundColor: isAttacking ? '#C83E37' : accentColor }}
             />
           </button>
         );

@@ -95,12 +95,12 @@ export function AlphabetIndexRail({
     >
       {/* Floating magnified callout bubble while actively scrubbing */}
       {scrubLetter && (
-        <div className="mr-2.5 w-12 h-12 rounded-2xl bg-[#C8A253] text-[#0A0C10] font-display font-bold text-2xl flex items-center justify-center shadow-brass animate-scale-in">
+        <div className="mr-2.5 w-12 h-12 rounded-2xl bg-gradient-to-b from-[#DFBD76] to-[#B68D44] text-[#140F0A] border border-[#F7E5B4]/50 font-display font-bold text-2xl flex items-center justify-center shadow-brass animate-scale-in">
           {scrubLetter}
         </div>
       )}
 
-      {/* Sleek translucent letter rail */}
+      {/* Sleek translucent grimoire letter rail */}
       <div
         ref={railRef}
         role="navigation"
@@ -109,7 +109,7 @@ export function AlphabetIndexRail({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`touch-none select-none py-2 px-1 rounded-full bg-[#0E121B]/80 backdrop-blur-md border border-white/[0.1] shadow-2xl flex flex-col items-center justify-center max-h-[82%] cursor-pointer ${
+        className={`touch-none select-none py-2 px-1 rounded-full bg-[#17120E]/88 backdrop-blur-md border border-[#D4AF66]/25 shadow-2xl flex flex-col items-center justify-center max-h-[82%] cursor-pointer ${
           shown ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
@@ -121,11 +121,11 @@ export function AlphabetIndexRail({
           return (
             <span
               key={letter}
-              className={`w-6 flex items-center justify-center font-bold leading-none transition-all duration-150 ${
+              className={`w-6 flex items-center justify-center font-display font-bold leading-none transition-all duration-150 ${
                 letters.length > 18 ? 'h-[16px]' : 'h-[19px]'
               } ${
                 isCurrent
-                  ? 'text-[14px] text-[#F4DFA6] scale-125 drop-shadow-[0_0_8px_rgba(200,162,83,0.65)]'
+                  ? 'text-[14px] text-[#F7E5B4] scale-125 drop-shadow-[0_0_8px_rgba(212,175,102,0.75)]'
                   : isNeighbor
                   ? 'text-[11px] text-app-ink/90 scale-105'
                   : 'text-[9px] text-app-muted/75'

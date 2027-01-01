@@ -1,5 +1,6 @@
 import { Plus, Minus, Swords, RotateCw } from 'lucide-react';
 import { TokenDefinition } from '../types';
+import { ManaPips } from './ManaPips';
 
 interface CatalogTokenRowProps {
   token: TokenDefinition;
@@ -14,7 +15,7 @@ interface CatalogTokenRowProps {
 }
 
 /**
- * Single-column token row for Screen 2 (Catalog)
+ * Carved MTG card-frame token row for Screen 2 (Catalog)
  */
 export function CatalogTokenRow({
   token,
@@ -31,14 +32,14 @@ export function CatalogTokenRow({
   const isOnField = totalCount > 0;
   const isAttacking = engagedCount > 0;
   const isTapped = tappedCount > 0;
-  const accentColor = token.accentHex || '#7C98B3';
+  const accentColor = token.accentHex || '#8E9BA6';
 
   return (
     <div
-      className={`flex items-center p-3 rounded-xl border transition-all gap-3 ${
+      className={`flex items-center p-2.5 rounded-xl border transition-all gap-3 ${
         isOnField
-          ? 'bg-[#161B26] border-[#C8A253]/35 shadow-brass'
-          : 'bg-app-surface border-white/[0.07] shadow-card hover:bg-[#151A24]'
+          ? 'mtg-panel-active border-[#D4AF66]/45'
+          : 'mtg-panel border-[#D4AF66]/[0.14] hover:border-[#D4AF66]/30'
       }`}
       style={{ borderLeftWidth: '3px', borderLeftColor: accentColor }}
     >
@@ -46,7 +47,7 @@ export function CatalogTokenRow({
       <button
         type="button"
         onClick={onPreview}
-        className="w-14 h-14 rounded-lg overflow-hidden bg-app-elevated border border-white/10 flex-shrink-0 relative active:scale-95 transition-transform"
+        className="w-14 h-14 rounded-lg overflow-hidden bg-[#100D0A] border border-[#D4AF66]/25 flex-shrink-0 relative active:scale-95 transition-transform shadow-md"
         aria-label={`Preview ${token.name}`}
       >
         {token.artUri ? (
@@ -57,8 +58,8 @@ export function CatalogTokenRow({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1B2230] to-[#11151E]">
-            <span className="text-app-muted text-sm font-semibold">
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#241E18] to-[#120E0B]">
+            <span className="font-display text-app-brass/60 text-sm font-bold">
               {token.name?.charAt(0) || '?'}
             </span>
           </div>
@@ -67,14 +68,15 @@ export function CatalogTokenRow({
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-[15px] text-app-ink truncate">{token.name}</h3>
+        <div className="flex items-center gap-1.5">
+          <ManaPips colors={token.colors} />
+          <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
+            {token.name}
+          </h3>
           {token.power && token.toughness && (
             <span
-              className={`px-1.5 py-0.5 rounded text-[11px] font-semibold tabular-nums flex-shrink-0 ${
-                isOnField
-                  ? 'bg-[#C8A253]/15 text-[#E6CB88] border border-[#C8A253]/30'
-                  : 'bg-white/[0.06] text-app-muted border border-white/[0.06]'
+              className={`px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums flex-shrink-0 ${
+                isOnField ? 'mtg-pt-box-buffed text-[#F7E5B4]' : 'mtg-pt-box text-app-ink'
               }`}
             >
               {token.power}/{token.toughness}
@@ -82,12 +84,18 @@ export function CatalogTokenRow({
           )}
         </div>
 
-        <p className="text-xs text-app-muted truncate mt-0.5" title={token.typeLine}>
+        <p
+          className="font-rules text-[13px] text-app-muted truncate mt-0.5 leading-tight"
+          title={token.typeLine}
+        >
           {token.typeLine.replace(/^Token\s+/i, '') || token.name}
         </p>
 
         {token.oracleText && (
-          <p className="text-[11px] text-[#6F788A] truncate mt-0.5" title={token.oracleText}>
+          <p
+            className="font-rules italic text-[12px] text-[#837868] truncate leading-tight"
+            title={token.oracleText}
+          >
             {token.oracleText}
           </p>
         )}
@@ -96,13 +104,13 @@ export function CatalogTokenRow({
         {(isAttacking || isTapped) && (
           <div className="flex items-center gap-2.5 mt-1">
             {isAttacking && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F3A0A0]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F09A95]">
                 <Swords size={11} />
                 {engagedCount} attacking
               </span>
             )}
             {isTapped && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9EC5F5]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9BC3E8]">
                 <RotateCw size={11} />
                 {tappedCount} tapped
               </span>
@@ -121,14 +129,14 @@ export function CatalogTokenRow({
           }}
           disabled={totalCount === 0}
           aria-label={`Remove ${token.name}`}
-          className="w-10 h-10 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+          className="w-10 h-10 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/15 text-app-ink hover:border-[#D4AF66]/35 active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
         >
           <Minus size={16} />
         </button>
 
         <div
-          className={`w-8 text-center font-semibold text-base tabular-nums ${
-            isOnField ? 'text-[#E6CB88]' : 'text-app-muted'
+          className={`w-8 text-center font-bold text-base tabular-nums ${
+            isOnField ? 'text-[#F4DFA6]' : 'text-app-muted/70'
           }`}
         >
           {totalCount}
@@ -143,10 +151,10 @@ export function CatalogTokenRow({
           aria-label={`Add ${tokenMultiplier} ${token.name}`}
           className={`w-10 h-10 rounded-lg flex items-center justify-center border active:scale-95 transition-all ${
             tokenMultiplier > 1
-              ? 'bg-[#C8A253]/25 border-[#C8A253]/55 text-[#F4DFA6] font-bold text-xs tabular-nums hover:bg-[#C8A253]/35'
+              ? 'bg-[#D4AF66]/25 border-[#D4AF66]/60 text-[#F7E5B4] font-bold text-xs tabular-nums hover:bg-[#D4AF66]/35'
               : isOnField
-              ? 'bg-[#C8A253]/20 border-[#C8A253]/40 text-[#F0D99E] hover:bg-[#C8A253]/30'
-              : 'bg-app-elevated border-white/[0.08] text-app-ink hover:bg-white/[0.08]'
+              ? 'bg-[#D4AF66]/20 border-[#D4AF66]/45 text-[#F4DFA6] hover:bg-[#D4AF66]/30'
+              : 'bg-app-elevated border-[#D4AF66]/15 text-app-ink hover:border-[#D4AF66]/35'
           }`}
         >
           {tokenMultiplier > 1 ? `+${tokenMultiplier}` : <Plus size={16} />}

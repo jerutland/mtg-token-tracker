@@ -33,26 +33,29 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-[440px] bg-app-surface border border-white/[0.1] rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+      <div className="relative w-full max-w-[440px] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4">
           <div>
             <h2
               id="about-modal-title"
-              className="font-display text-lg font-bold text-app-ink tracking-wide"
+              className="font-display text-lg font-bold text-[#F6EEDD] tracking-wider"
             >
               MTG Token Tracker
             </h2>
-            <p className="text-xs text-app-muted mt-0.5">Version 1.0.0 · Unofficial Companion</p>
+            <p className="font-rules italic text-[13px] text-app-muted mt-0.5">
+              Version 1.0.0 · Unofficial Companion
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-app-ink active:scale-95 transition-all"
+            className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/18 text-app-muted hover:text-app-ink active:scale-95 transition-all"
             aria-label="Close about dialog"
           >
             <X size={18} />
           </button>
         </div>
+        <div className="wubrg-divider" />
 
         <div className="p-5 space-y-4 text-xs text-app-muted leading-relaxed">
           <div className="p-3.5 rounded-xl bg-app-background border border-white/[0.07] space-y-2">

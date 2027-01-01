@@ -9,33 +9,37 @@ export default {
     extend: {
       colors: {
         app: {
-          background: '#0A0C10',
-          surface: '#12161F',
-          elevated: '#181D29',
-          border: 'rgba(255, 255, 255, 0.08)',
-          ink: '#ECE7DC',
-          muted: '#8A93A5',
-          brass: '#C8A253',
-          combat: '#D94848',
+          background: '#0D0B09',   // Aged leather tome obsidian
+          surface: '#171310',      // Carved basalt card tray
+          elevated: '#221C17',     // Raised relic stone
+          border: 'rgba(212, 175, 102, 0.16)',
+          ink: '#F0E6D2',          // Warm vellum parchment ink
+          muted: '#9E9280',        // Weathered stone ash
+          brass: '#D4AF66',        // Hammered mythic gold foil
+          bronze: '#9B7940',       // Burnished bronze filigree
+          combat: '#C83E37',       // Crimson combat wax
+          aether: '#4B83B8',       // Aether blue (tapped)
         },
         mtg: {
-          white: '#E6D5B8',
-          blue: '#4A90E2',
-          black: '#8B5CF6',
-          red: '#E05252',
-          green: '#34A863',
-          gold: '#D4A843',
-          colorless: '#7C98B3',
+          white: '#E8DEC4',
+          blue: '#4A89C7',
+          black: '#8A6BA8',
+          red: '#CF5343',
+          green: '#4B9460',
+          gold: '#D4AF66',
+          colorless: '#8E9BA6',
         }
       },
       fontFamily: {
         display: ['Cinzel', 'Georgia', 'serif'],
+        rules: ['"EB Garamond"', 'Georgia', 'serif'],
         sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
       },
       boxShadow: {
-        'card': '0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.75)',
-        'brass': '0 0 0 1px rgba(200, 162, 83, 0.35), 0 6px 20px -8px rgba(200, 162, 83, 0.25)',
-        'combat': '0 0 0 1px rgba(217, 72, 72, 0.35), 0 6px 20px -8px rgba(217, 72, 72, 0.25)',
+        'card': '0 1px 0 rgba(240, 230, 210, 0.06) inset, 0 10px 26px -14px rgba(0, 0, 0, 0.9)',
+        'brass': '0 0 0 1px rgba(212, 175, 102, 0.42), 0 8px 22px -10px rgba(212, 175, 102, 0.28)',
+        'combat': '0 0 0 1px rgba(200, 62, 55, 0.48), 0 8px 22px -10px rgba(200, 62, 55, 0.34)',
+        'aether': '0 0 0 1px rgba(75, 131, 184, 0.48), 0 8px 22px -10px rgba(75, 131, 184, 0.28)',
       },
       animation: {
         'scale-in': 'scaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1)',

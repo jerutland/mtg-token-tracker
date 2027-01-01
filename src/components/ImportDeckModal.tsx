@@ -219,12 +219,12 @@ export function ImportDeckModal({
       />
 
       {/* Modal sheet */}
-      <div className="relative w-full max-w-[440px] bg-app-surface border border-white/[0.1] rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in max-h-[92dvh] overflow-hidden flex flex-col">
+      <div className="relative w-full max-w-[440px] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in max-h-[92dvh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+        <div className="flex items-center justify-between px-5 py-4">
           <h2
             id="import-modal-title"
-            className="font-display text-lg font-bold text-app-ink tracking-wide"
+            className="font-display text-lg font-bold text-[#F6EEDD] tracking-wider"
           >
             Import Deck
           </h2>
@@ -232,12 +232,13 @@ export function ImportDeckModal({
             type="button"
             onClick={resetAndClose}
             disabled={isFetching}
-            className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-app-ink active:scale-95 transition-all disabled:opacity-40"
+            className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-[#D4AF66]/18 text-app-muted hover:text-app-ink active:scale-95 transition-all disabled:opacity-40"
             aria-label="Close import dialog"
           >
             <X size={18} />
           </button>
         </div>
+        <div className="wubrg-divider flex-shrink-0" />
 
         {/* Mode tabs */}
         <div className="px-5 pt-3.5">
@@ -489,10 +490,10 @@ export function ImportDeckModal({
           <button
             type="submit"
             disabled={!canSubmit}
-            className={`w-full h-12 rounded-xl font-semibold text-sm transition-all active:scale-[0.98] ${
+            className={`w-full h-12 rounded-xl font-bold text-sm transition-all active:scale-[0.98] ${
               !canSubmit
-                ? 'bg-app-elevated text-app-muted/60 cursor-not-allowed border border-white/[0.06]'
-                : 'bg-[#C8A253] text-[#0A0C10] hover:bg-[#D5B267] shadow-brass'
+                ? 'bg-app-elevated text-app-muted/50 cursor-not-allowed border border-[#D4AF66]/10'
+                : 'bg-gradient-to-b from-[#DFBD76] to-[#B68D44] text-[#140F0A] border border-[#F7E5B4]/45 hover:brightness-110 shadow-brass'
             }`}
           >
             {isFetching ? (
