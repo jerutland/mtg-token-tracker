@@ -1,10 +1,11 @@
-import { Plus, Minus, Swords } from 'lucide-react';
+import { Plus, Minus, Swords, RotateCw } from 'lucide-react';
 import { TokenDefinition } from '../types';
 
 interface CatalogTokenRowProps {
   token: TokenDefinition;
   activeCount: number;
   engagedCount: number;
+  tappedCount?: number;
   sickCount?: number;
   tokenMultiplier?: 1 | 2 | 3 | 4;
   onActivate: () => void;
@@ -19,15 +20,17 @@ export function CatalogTokenRow({
   token,
   activeCount,
   engagedCount,
+  tappedCount = 0,
   sickCount = 0,
   tokenMultiplier = 1,
   onActivate,
   onDeactivate,
   onPreview,
 }: CatalogTokenRowProps) {
-  const totalCount = activeCount + engagedCount + sickCount;
+  const totalCount = activeCount + engagedCount + tappedCount + sickCount;
   const isOnField = totalCount > 0;
-  const isEngaged = engagedCount > 0;
+  const isAttacking = engagedCount > 0;
+  const isTapped = tappedCount > 0;
   const accentColor = token.accentHex || '#7C98B3';
 
   return (
@@ -89,12 +92,22 @@ export function CatalogTokenRow({
           </p>
         )}
 
-        {/* Only shown when attackers/tapped tokens are actively engaged */}
-        {isEngaged && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F3A0A0] mt-1">
-            <Swords size={11} />
-            {engagedCount} {token.behavior === 'creature' ? 'attacking' : 'tapped'}
-          </span>
+        {/* Only shown when tokens are actively attacking or tapped */}
+        {(isAttacking || isTapped) && (
+          <div className="flex items-center gap-2.5 mt-1">
+            {isAttacking && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F3A0A0]">
+                <Swords size={11} />
+                {engagedCount} attacking
+              </span>
+            )}
+            {isTapped && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9EC5F5]">
+                <RotateCw size={11} />
+                {tappedCount} tapped
+              </span>
+            )}
+          </div>
         )}
       </div>
 

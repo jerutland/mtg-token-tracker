@@ -40,9 +40,10 @@ export interface Deck {
 
 export interface TokenState {
   scryfallId: string;
-  activeCount: number;   // Ready / Untapped / Available
-  engagedCount: number;  // Attacking (creatures) OR Tapped (tappable artifacts)
-  sickCount?: number;    // Summoning-sick creatures created this turn (opt-in)
+  activeCount: number;   // Untapped & ready to attack or activate
+  engagedCount: number;  // Attacking in combat (creatures)
+  tappedCount?: number;  // Tapped for abilities (Baylen, Convoke, Improvise, Jaheira, Urza, Powerstone, etc.)
+  sickCount?: number;    // Untapped & summoning-sick (cannot attack, CAN be tapped for external costs like Baylen/Convoke)
 }
 
 export interface BoardModifiers {

@@ -419,11 +419,14 @@ export default function App() {
       if (!existing) return prev;
 
       const sick = existing.sickCount || 0;
+      const tapped = existing.tappedCount || 0;
       const updated: TokenState =
         sick > 0
           ? { ...existing, sickCount: sick - 1 }
           : existing.activeCount > 0
           ? { ...existing, activeCount: existing.activeCount - 1 }
+          : tapped > 0
+          ? { ...existing, tappedCount: tapped - 1 }
           : { ...existing, engagedCount: Math.max(0, existing.engagedCount - 1) };
 
       return {
@@ -526,8 +529,105 @@ export default function App() {
     });
   };
 
+  const handleTapOne = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+    triggerHaptic('light');
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      if (!existing) return prev;
+
+      const sick = existing.sickCount || 0;
+      const tapped = existing.tappedCount || 0;
+
+      // Smart Baylen/Convoke priority: tap summoning-sick creatures FIRST so ready attackers stay free!
+      if (sick > 0) {
+        return {
+          ...prev,
+          [activeDeckId]: {
+            ...current,
+            [token.scryfallId]: {
+              ...existing,
+              sickCount: sick - 1,
+              tappedCount: tapped + 1,
+            },
+          },
+        };
+      }
+
+      if (existing.activeCount <= 0) return prev;
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            ...existing,
+            activeCount: existing.activeCount - 1,
+            tappedCount: tapped + 1,
+          },
+        },
+      };
+    });
+  };
+
+  const handleTapAll = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+    triggerHaptic('medium');
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      if (!existing) return prev;
+
+      const sick = existing.sickCount || 0;
+      const tapped = existing.tappedCount || 0;
+      const untapped = existing.activeCount + sick;
+      if (untapped <= 0) return prev;
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            ...existing,
+            activeCount: 0,
+            sickCount: 0,
+            tappedCount: tapped + untapped,
+          },
+        },
+      };
+    });
+  };
+
+  const handleUntapOne = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+    triggerHaptic('light');
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      const tapped = existing?.tappedCount || 0;
+      if (!existing || tapped <= 0) return prev;
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            ...existing,
+            activeCount: existing.activeCount + 1,
+            tappedCount: tapped - 1,
+          },
+        },
+      };
+    });
+  };
+
   const handleSacrifice = (token: TokenDefinition) => {
     if (!activeDeckId) return;
+    triggerHaptic('light');
 
     setBoardStates((prev) => {
       const current = prev[activeDeckId] || {};
@@ -539,9 +639,8 @@ export default function App() {
         [activeDeckId]: {
           ...current,
           [token.scryfallId]: {
-            scryfallId: token.scryfallId,
+            ...existing,
             activeCount: existing.activeCount - 1,
-            engagedCount: 0,
           },
         },
       };
@@ -559,8 +658,13 @@ export default function App() {
       Object.entries(current).forEach(([scryfallId, state]) => {
         newBoard[scryfallId] = {
           ...state,
-          activeCount: state.activeCount + state.engagedCount + (state.sickCount || 0),
+          activeCount:
+            state.activeCount +
+            state.engagedCount +
+            (state.tappedCount || 0) +
+            (state.sickCount || 0),
           engagedCount: 0,
+          tappedCount: 0,
           sickCount: 0,
         };
       });
@@ -600,7 +704,13 @@ export default function App() {
   const activeBoard = activeDeckId ? boardStates[activeDeckId] || {} : {};
 
   const activeBattlefieldEntries = Object.entries(activeBoard)
-    .filter(([_, state]) => state.activeCount > 0 || state.engagedCount > 0 || (state.sickCount || 0) > 0)
+    .filter(
+      ([_, state]) =>
+        state.activeCount > 0 ||
+        state.engagedCount > 0 ||
+        (state.tappedCount || 0) > 0 ||
+        (state.sickCount || 0) > 0
+    )
     .map(([scryfallId, state]) => ({
       state,
       token: activeDeck?.tokens.find((t) => t.scryfallId === scryfallId),
@@ -608,11 +718,20 @@ export default function App() {
     .filter((entry): entry is { state: TokenState; token: TokenDefinition } => Boolean(entry.token));
 
   const totalTokensOnField = activeBattlefieldEntries.reduce(
-    (sum, e) => sum + e.state.activeCount + e.state.engagedCount + (e.state.sickCount || 0),
+    (sum, e) =>
+      sum +
+      e.state.activeCount +
+      e.state.engagedCount +
+      (e.state.tappedCount || 0) +
+      (e.state.sickCount || 0),
     0
   );
   const totalEngagedCount = activeBattlefieldEntries.reduce(
     (sum, e) => sum + e.state.engagedCount,
+    0
+  );
+  const totalTappedCount = activeBattlefieldEntries.reduce(
+    (sum, e) => sum + (e.state.tappedCount || 0),
     0
   );
   const totalSickCount = activeBattlefieldEntries.reduce(
@@ -629,7 +748,10 @@ export default function App() {
     hasActiveBuffs ||
     activeModifiers.trackSummoningSickness;
   const canEndTurn =
-    hasEngagedTokens || totalSickCount > 0 || (hasActiveBuffs && activeModifiers.buffUntilEndOfTurn);
+    hasEngagedTokens ||
+    totalTappedCount > 0 ||
+    totalSickCount > 0 ||
+    (hasActiveBuffs && activeModifiers.buffUntilEndOfTurn);
 
   // Build concise pill summary only when modifiers are actually active
   const activeModifierSummary = (() => {
@@ -659,7 +781,11 @@ export default function App() {
     const numericPower = Number(token.power);
     if (!Number.isFinite(numericPower)) return sum;
     const effectivePower = Math.max(0, numericPower + activeModifiers.powerMod);
-    return sum + effectivePower * (state.activeCount + state.engagedCount + (state.sickCount || 0));
+    return (
+      sum +
+      effectivePower *
+        (state.activeCount + state.engagedCount + (state.tappedCount || 0) + (state.sickCount || 0))
+    );
   }, 0);
   const attackingCreaturesCount = activeBattlefieldEntries.reduce(
     (sum, { token, state }) => (token.behavior === 'creature' ? sum + state.engagedCount : sum),
@@ -678,7 +804,11 @@ export default function App() {
   const normalizedQuery = catalogSearch.trim().toLowerCase();
   const filteredTokens = (activeDeck?.tokens || []).filter((token) => {
     const state = activeBoard[token.scryfallId];
-    const count = (state?.activeCount || 0) + (state?.engagedCount || 0) + (state?.sickCount || 0);
+    const count =
+      (state?.activeCount || 0) +
+      (state?.engagedCount || 0) +
+      (state?.tappedCount || 0) +
+      (state?.sickCount || 0);
 
     if (catalogFilter === 'active' && count === 0) return false;
     if (catalogFilter === 'creature' && token.behavior !== 'creature') return false;
@@ -745,7 +875,8 @@ export default function App() {
                 const previewArts = deck.tokens.filter((t) => t.artUri).slice(0, 4);
                 const deckBoard = boardStates[deck.id] || {};
                 const deckOnField = Object.values(deckBoard).reduce(
-                  (sum, s) => sum + s.activeCount + s.engagedCount + (s.sickCount || 0),
+                  (sum, s) =>
+                    sum + s.activeCount + s.engagedCount + (s.tappedCount || 0) + (s.sickCount || 0),
                   0
                 );
 
@@ -975,6 +1106,7 @@ export default function App() {
                     token={token}
                     activeCount={activeBoard[token.scryfallId]?.activeCount || 0}
                     engagedCount={activeBoard[token.scryfallId]?.engagedCount || 0}
+                    tappedCount={activeBoard[token.scryfallId]?.tappedCount || 0}
                     sickCount={activeBoard[token.scryfallId]?.sickCount || 0}
                     tokenMultiplier={activeModifiers.tokenMultiplier}
                     onActivate={() => handleActivate(token)}
@@ -1005,6 +1137,11 @@ export default function App() {
                       ) : attackingCreaturesCount > 0 ? (
                         <span className="text-[#F8B4B4] font-semibold">
                           {attackingCreaturesCount} attacking · {attackingDamage} dmg
+                          {totalTappedCount > 0 ? ` · ${totalTappedCount} tapped` : ''}
+                        </span>
+                      ) : totalTappedCount > 0 ? (
+                        <span className="text-[#9EC5F5] font-medium">
+                          {totalTokensOnField} tokens · {totalTappedCount} tapped
                         </span>
                       ) : totalBoardPower > 0 ? (
                         `${totalTokensOnField} tokens · ${totalBoardPower} pwr`
@@ -1055,24 +1192,31 @@ export default function App() {
                 {/* Contextual action bar for active mode */}
                 {fieldViewMode === 'controls' ? (
                   <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsModifiersModalOpen(true)}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border active:scale-95 transition-all truncate max-w-[55%] ${
-                        hasAnyModifier
-                          ? 'bg-[#C8A253]/20 border-[#C8A253]/45 text-[#F4DFA6]'
-                          : 'bg-app-surface border-white/[0.08] text-app-muted hover:text-app-ink'
-                      }`}
-                      title="Token multipliers, anthems, and summoning sickness"
-                    >
-                      <Sparkles size={13} className="flex-shrink-0" />
-                      <span className="truncate">
-                        {activeModifierSummary || 'Modifiers'}
-                      </span>
-                    </button>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setIsModifiersModalOpen(true)}
+                        className="h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border bg-app-surface border-white/[0.08] text-app-muted hover:text-app-ink active:scale-95 transition-all flex-shrink-0"
+                        title="Token multipliers, anthems, and summoning sickness"
+                      >
+                        <Sparkles size={13} className={hasAnyModifier ? 'text-[#E6CB88]' : ''} />
+                        <span>Modifiers</span>
+                      </button>
+
+                      {hasAnyModifier && activeModifierSummary && (
+                        <button
+                          type="button"
+                          onClick={() => setIsModifiersModalOpen(true)}
+                          className="h-7 px-2 rounded-lg text-[11px] font-semibold bg-[#C8A253]/20 border border-[#C8A253]/45 text-[#F4DFA6] truncate active:scale-95 transition-all tabular-nums"
+                          title={`Active modifiers: ${activeModifierSummary}`}
+                        >
+                          {activeModifierSummary}
+                        </button>
+                      )}
+                    </div>
 
                     <div className="flex items-center gap-1.5 flex-shrink-0">
-                      {totalTokensOnField > 0 && !hasEngagedTokens && (
+                      {totalTokensOnField > 0 && !canEndTurn && (
                         <button
                           type="button"
                           onClick={handleClearBoard}
@@ -1100,20 +1244,27 @@ export default function App() {
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsModifiersModalOpen(true)}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border active:scale-95 transition-all truncate max-w-[55%] ${
-                        hasAnyModifier
-                          ? 'bg-[#C8A253]/20 border-[#C8A253]/45 text-[#F4DFA6]'
-                          : 'bg-app-surface border-white/[0.08] text-app-muted hover:text-app-ink'
-                      }`}
-                    >
-                      <Sparkles size={13} className="flex-shrink-0" />
-                      <span className="truncate">
-                        {activeModifierSummary || 'Modifiers'}
-                      </span>
-                    </button>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setIsModifiersModalOpen(true)}
+                        className="h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border bg-app-surface border-white/[0.08] text-app-muted hover:text-app-ink active:scale-95 transition-all flex-shrink-0"
+                      >
+                        <Sparkles size={13} className={hasAnyModifier ? 'text-[#E6CB88]' : ''} />
+                        <span>Modifiers</span>
+                      </button>
+
+                      {hasAnyModifier && activeModifierSummary && (
+                        <button
+                          type="button"
+                          onClick={() => setIsModifiersModalOpen(true)}
+                          className="h-7 px-2 rounded-lg text-[11px] font-semibold bg-[#C8A253]/20 border border-[#C8A253]/45 text-[#F4DFA6] truncate active:scale-95 transition-all tabular-nums"
+                          title={`Active modifiers: ${activeModifierSummary}`}
+                        >
+                          {activeModifierSummary}
+                        </button>
+                      )}
+                    </div>
                     <div className="flex items-center gap-1.5 flex-shrink-0">
                       {activeBattlefieldEntries.length > 0 && (
                         <button
@@ -1183,6 +1334,7 @@ export default function App() {
                       token={token}
                       activeCount={state.activeCount}
                       engagedCount={state.engagedCount}
+                      tappedCount={state.tappedCount || 0}
                       sickCount={state.sickCount || 0}
                       powerMod={activeModifiers.powerMod}
                       toughnessMod={activeModifiers.toughnessMod}
@@ -1193,8 +1345,9 @@ export default function App() {
                       onAttackAll={() => handleEngageAll(token)}
                       onUnengage={() => handleUnengageOne(token)}
                       onKillEngaged={() => handleKillEngaged(token)}
-                      onTap={() => handleEngageOne(token)}
-                      onTapAll={() => handleEngageAll(token)}
+                      onTap={() => handleTapOne(token)}
+                      onTapAll={() => handleTapAll(token)}
+                      onUntap={() => handleUntapOne(token)}
                       onSacrifice={() => handleSacrifice(token)}
                       onPreview={() => handleTokenPreview(token)}
                     />

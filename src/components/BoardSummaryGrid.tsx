@@ -170,11 +170,13 @@ export function BoardSummaryGrid({
     <div className={`grid gap-2.5 ${isCompact ? 'grid-cols-3' : 'grid-cols-2'}`}>
       {sortedItems.map(({ token, state, keywords }) => {
         const sick = state.sickCount || 0;
-        const total = state.activeCount + state.engagedCount + sick;
+        const tapped = state.tappedCount || 0;
+        const total = state.activeCount + state.engagedCount + tapped + sick;
         const isCreature = token.behavior === 'creature';
         const isAttacking = isCreature && state.engagedCount > 0;
-        const isTapped = token.behavior === 'tappable' && state.engagedCount > 0;
-        const allSick = isCreature && sick > 0 && state.activeCount === 0 && state.engagedCount === 0;
+        const isTapped = tapped > 0;
+        const allSick =
+          isCreature && sick > 0 && state.activeCount === 0 && state.engagedCount === 0 && tapped === 0;
         const accentColor = token.accentHex || '#7C98B3';
         const displayKeywords = keywords.slice(0, 3);
         const isBuffed = isCreature && (modifiers.powerMod !== 0 || modifiers.toughnessMod !== 0);
@@ -292,7 +294,7 @@ export function BoardSummaryGrid({
                     }`}
                   >
                     <RotateCw size={isCompact ? 11 : 14} />
-                    {state.engagedCount}
+                    {tapped}
                   </span>
                 )}
 
