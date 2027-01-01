@@ -88,7 +88,7 @@ export function AlphabetIndexRail({
 
   return (
     <div
-      className={`absolute right-1.5 top-1/2 -translate-y-1/2 z-20 flex items-center pointer-events-none transition-all duration-300 ease-out ${
+      className={`absolute inset-y-2 right-1.5 z-20 flex items-center justify-end pointer-events-none transition-all duration-300 ease-out ${
         shown ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
       }`}
       data-no-pager="true"
@@ -100,7 +100,7 @@ export function AlphabetIndexRail({
         </div>
       )}
 
-      {/* Sleek translucent grimoire letter rail */}
+      {/* Sleek translucent grimoire letter rail — flexes smoothly inside short landscape viewports */}
       <div
         ref={railRef}
         role="navigation"
@@ -109,7 +109,7 @@ export function AlphabetIndexRail({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`touch-none select-none py-2 px-1 rounded-full bg-[#17120E]/88 backdrop-blur-md border border-[#D4AF66]/25 shadow-2xl flex flex-col items-center justify-center max-h-[82%] cursor-pointer ${
+        className={`touch-none select-none py-1.5 px-1 rounded-full bg-[#17120E]/88 backdrop-blur-md border border-[#D4AF66]/25 shadow-2xl flex flex-col items-center justify-center max-h-full cursor-pointer ${
           shown ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
@@ -121,8 +121,8 @@ export function AlphabetIndexRail({
           return (
             <span
               key={letter}
-              className={`w-6 flex items-center justify-center font-display font-bold leading-none transition-all duration-150 ${
-                letters.length > 18 ? 'h-[16px]' : 'h-[19px]'
+              className={`w-6 flex-1 min-h-[9px] flex items-center justify-center font-display font-bold leading-none transition-all duration-150 ${
+                letters.length > 18 ? 'h-[15px] max-h-[15px]' : 'h-[19px] max-h-[19px]'
               } ${
                 isCurrent
                   ? 'text-[14px] text-[#F7E5B4] scale-125 drop-shadow-[0_0_8px_rgba(212,175,102,0.75)]'

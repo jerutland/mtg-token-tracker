@@ -86,6 +86,7 @@ export default function App() {
   const [catalogCurrentLetter, setCatalogCurrentLetter] = useState<string | null>(null);
   const [fieldRailVisible, setFieldRailVisible] = useState(false);
   const [fieldCurrentLetter, setFieldCurrentLetter] = useState<string | null>(null);
+  const [jumpedAnchorKey, setJumpedAnchorKey] = useState<string | null>(null);
   const [isScreenTimerModalOpen, setIsScreenTimerModalOpen] = useState(false);
   const [settingsDeckId, setSettingsDeckId] = useState<string | null>(null);
   const screenTimer = useScreenAwakeTimer();
@@ -106,6 +107,8 @@ export default function App() {
   const scrollRafRef = useRef<number | null>(null);
   const catalogHideTimerRef = useRef<number | null>(null);
   const fieldHideTimerRef = useRef<number | null>(null);
+  const jumpHighlightTimerRef = useRef<number | null>(null);
+  const jumpLockUntilRef = useRef<number>(0);
   const catalogScrubbingRef = useRef(false);
   const fieldScrubbingRef = useRef(false);
   const mouseDragRef = useRef<{
@@ -336,6 +339,9 @@ export default function App() {
       }
       if (fieldHideTimerRef.current !== null) {
         window.clearTimeout(fieldHideTimerRef.current);
+      }
+      if (jumpHighlightTimerRef.current !== null) {
+        window.clearTimeout(jumpHighlightTimerRef.current);
       }
     };
   }, []);
@@ -944,12 +950,27 @@ export default function App() {
   const scrollListToLetter = useCallback(
     (container: HTMLDivElement | null, prefix: 'catalog' | 'field', letter: string) => {
       if (!container) return;
+      const anchorKey = `${prefix}-${letter}`;
       const anchor = container.querySelector<HTMLElement>(
-        `[data-letter-anchor="${prefix}-${letter}"]`
+        `[data-letter-anchor="${anchorKey}"]`
       );
       if (!anchor) return;
       if (prefix === 'catalog') setCatalogCurrentLetter(letter);
       else setFieldCurrentLetter(letter);
+
+      // Lock out onScroll row-tie recalculation briefly so jumping to a mid-row letter stays locked
+      jumpLockUntilRef.current = Date.now() + 250;
+
+      // Briefly pulse the exact target card so the eye locks onto it immediately in 2-4 column rows
+      setJumpedAnchorKey(anchorKey);
+      if (jumpHighlightTimerRef.current !== null) {
+        window.clearTimeout(jumpHighlightTimerRef.current);
+      }
+      jumpHighlightTimerRef.current = window.setTimeout(() => {
+        jumpHighlightTimerRef.current = null;
+        setJumpedAnchorKey(null);
+      }, 950);
+
       container.scrollTo({
         top: Math.max(0, anchor.offsetTop - 8),
         behavior: 'auto',
@@ -971,7 +992,7 @@ export default function App() {
       if (!scrubbingRef.current) {
         setVisible(false);
       }
-    }, 1400);
+    }, 1050);
   }, []);
 
   const handleListScroll = useCallback(
@@ -980,19 +1001,37 @@ export default function App() {
 
       const setVisible = prefix === 'catalog' ? setCatalogRailVisible : setFieldRailVisible;
       const setLetter = prefix === 'catalog' ? setCatalogCurrentLetter : setFieldCurrentLetter;
+      const scrubbingRef = prefix === 'catalog' ? catalogScrubbingRef : fieldScrubbingRef;
+
+      // On wide multi-column screens, only show the A-Z rail when the list has meaningful vertical overflow
+      const hasMeaningfulOverflow =
+        container.clientHeight === 0 || container.scrollHeight > container.clientHeight * 1.25;
+      if (!hasMeaningfulOverflow && !scrubbingRef.current) {
+        setVisible(false);
+        return;
+      }
 
       setVisible(true);
       scheduleRailHide(prefix);
 
-      // Determine which letter anchor is currently at the top of the scroll viewport
+      // Preserve the user's chosen mid-row letter while scrubbing or immediately after a rail jump
+      if (scrubbingRef.current || Date.now() < jumpLockUntilRef.current) {
+        return;
+      }
+
+      // Determine the FIRST letter of the topmost visible row (handles multi-column shared offsetTop ties)
       const anchors = container.querySelectorAll<HTMLElement>(
         `[data-letter-anchor^="${prefix}-"]`
       );
       const scrollThreshold = container.scrollTop + 28;
       let active: string | null = null;
+      let activeRowTop = -Infinity;
       for (const el of anchors) {
         if (el.offsetTop <= scrollThreshold) {
-          active = el.dataset.letterAnchor?.slice(prefix.length + 1) || null;
+          if (active === null || el.offsetTop > activeRowTop + 4) {
+            active = el.dataset.letterAnchor?.slice(prefix.length + 1) || null;
+            activeRowTop = el.offsetTop;
+          }
         } else {
           break;
         }
@@ -1355,7 +1394,7 @@ export default function App() {
                 onScroll={() =>
                   handleListScroll(catalogListRef.current, 'catalog', showCatalogAlphabetRail)
                 }
-                className="relative h-full overflow-y-auto px-3 py-3 space-y-2 no-scrollbar"
+                className="relative h-full overflow-y-auto overscroll-contain px-3 py-3 space-y-2 no-scrollbar"
               >
                 {!activeDeck ? (
                   <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
@@ -1399,11 +1438,18 @@ export default function App() {
                           const letter = getTokenIndexLetter(token.name);
                           const isFirstForLetter = !seenLetters.has(letter);
                           if (isFirstForLetter) seenLetters.add(letter);
+                          const anchorKey = isFirstForLetter ? `catalog-${letter}` : undefined;
+                          const isJumpTarget = Boolean(anchorKey && jumpedAnchorKey === anchorKey);
 
                           return (
                             <div
                               key={token.scryfallId}
-                              data-letter-anchor={isFirstForLetter ? `catalog-${letter}` : undefined}
+                              data-letter-anchor={anchorKey}
+                              className={`rounded-xl transition-shadow duration-300 ${
+                                isJumpTarget
+                                  ? 'ring-2 ring-[#F4DFA6]/85 shadow-[0_0_20px_rgba(212,175,102,0.45)]'
+                                  : ''
+                              }`}
                             >
                               <CatalogTokenRow
                                 token={token}
@@ -1638,7 +1684,7 @@ export default function App() {
                   onScroll={() =>
                     handleListScroll(fieldListRef.current, 'field', showFieldAlphabetRail)
                   }
-                  className="relative h-full overflow-y-auto px-3 py-3 space-y-2.5 no-scrollbar"
+                  className="relative h-full overflow-y-auto overscroll-contain px-3 py-3 space-y-2.5 no-scrollbar"
                 >
                   {activeBattlefieldEntries.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
@@ -1681,11 +1727,18 @@ export default function App() {
                             const letter = getTokenIndexLetter(token.name);
                             const isFirstForLetter = !seenLetters.has(letter);
                             if (isFirstForLetter) seenLetters.add(letter);
+                            const anchorKey = isFirstForLetter ? `field-${letter}` : undefined;
+                            const isJumpTarget = Boolean(anchorKey && jumpedAnchorKey === anchorKey);
 
                             return (
                               <div
                                 key={token.scryfallId}
-                                data-letter-anchor={isFirstForLetter ? `field-${letter}` : undefined}
+                                data-letter-anchor={anchorKey}
+                                className={`rounded-xl transition-shadow duration-300 ${
+                                  isJumpTarget
+                                    ? 'ring-2 ring-[#F4DFA6]/85 shadow-[0_0_20px_rgba(212,175,102,0.45)]'
+                                    : ''
+                                }`}
                               >
                                 <BattlefieldTokenRow
                                   token={token}

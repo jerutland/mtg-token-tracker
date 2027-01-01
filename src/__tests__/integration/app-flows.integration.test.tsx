@@ -552,4 +552,77 @@ describe('App End-to-End Integration Flows', () => {
       globalThis.ResizeObserver = OriginalResizeObserver;
     }
   });
+
+  it('handles multi-column A-Z scrolling: row-tie first-letter tracking, overflow gating, scrub lock, and jump highlight', async () => {
+    const letters = ['Angel', 'Beast', 'Cat', 'Dragon', 'Elf', 'Fairy', 'Goblin', 'Human', 'Insect', 'Knight', 'Myr', 'Rabbit'];
+    const deck = {
+      id: 'deck-grid',
+      name: 'Tablet Grid Deck',
+      rawDecklist: '1 Baylen',
+      source: 'text',
+      createdAt: 1,
+      tokens: letters.map((name, idx) => ({
+        scryfallId: `tok-grid-${idx}`,
+        name,
+        typeLine: `Token Creature — ${name}`,
+        oracleText: '',
+        colors: ['G'],
+        power: '1',
+        toughness: '1',
+        artUri: `https://img/${name}.jpg`,
+        fullCardUri: `https://img/${name}-full.jpg`,
+        behavior: 'creature',
+      })),
+    };
+    localStorage.setItem(STORAGE_KEYS.DECKS, JSON.stringify([deck]));
+
+    render(<App />);
+
+    const catalogRail = screen.getByRole('navigation', { name: /jump to token by first letter/i });
+    const railWrapper = catalogRail.parentElement as HTMLElement;
+    const listContainer = railWrapper.previousElementSibling as HTMLElement;
+
+    // Simulate 4-column tablet layout: Row 1 (A..D) at offsetTop=12, Row 2 (E..H) at offsetTop=120, Row 3 (I..R) at offsetTop=228
+    const anchors = Array.from(listContainer.querySelectorAll<HTMLElement>('[data-letter-anchor^="catalog-"]'));
+    anchors.forEach((el, idx) => {
+      const row = Math.floor(idx / 4);
+      Object.defineProperty(el, 'offsetTop', { value: 12 + row * 108, configurable: true });
+    });
+
+    // 1. Overflow gating: when list fits without meaningful overflow (720 <= 700 * 1.25), rail stays hidden
+    Object.defineProperty(listContainer, 'clientHeight', { value: 700, configurable: true });
+    Object.defineProperty(listContainer, 'scrollHeight', { value: 720, configurable: true });
+    fireEvent.scroll(listContainer);
+    expect(railWrapper.className).toContain('opacity-0');
+
+    // 2. When list overflows vertically (1400 > 700 * 1.25), scrolling reveals rail and picks FIRST letter of top visible row
+    Object.defineProperty(listContainer, 'scrollHeight', { value: 1400, configurable: true });
+    listContainer.scrollTop = 0;
+    fireEvent.scroll(listContainer);
+    expect(railWrapper.className).toContain('opacity-100');
+    expect(within(catalogRail).getByText('A').className).toContain('scale-125');
+    expect(within(catalogRail).getByText('D').className).not.toContain('scale-125');
+
+    // Scrolling down to Row 2 highlights E (first letter of Row 2, not H)
+    listContainer.scrollTop = 100;
+    fireEvent.scroll(listContainer);
+    expect(within(catalogRail).getByText('E').className).toContain('scale-125');
+    expect(within(catalogRail).getByText('H').className).not.toContain('scale-125');
+
+    // 3. Jumping to a mid-row letter (C = index 2 of 12) pulses the Cat card and keeps C locked against immediate onScroll
+    vi.spyOn(catalogRail, 'getBoundingClientRect').mockReturnValue({
+      top: 0, bottom: 240, left: 0, right: 24, width: 24, height: 240, x: 0, y: 0, toJSON: () => {},
+    });
+    // index 2 of 12 => clientY ~ 50 (50 / 240 * 12 = 2.5 -> floor 2 = 'C')
+    fireEvent.pointerDown(catalogRail, { pointerId: 1, clientY: 50 });
+    fireEvent.pointerUp(catalogRail, { pointerId: 1, clientY: 50 });
+
+    const catAnchor = listContainer.querySelector<HTMLElement>('[data-letter-anchor="catalog-C"]')!;
+    expect(catAnchor.className).toContain('ring-2');
+
+    // Immediate scroll event during jump lock keeps C highlighted instead of snapping back to A
+    listContainer.scrollTop = 4;
+    fireEvent.scroll(listContainer);
+    expect(within(catalogRail).getByText('C').className).toContain('scale-125');
+  });
 });
