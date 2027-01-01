@@ -2,6 +2,8 @@ package com.mtgtokentracker.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 import org.json.JSONObject;
@@ -12,7 +14,23 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(new ScreenAwakeBridge(), "MtgScreenAwake");
+        }
         handleIncomingShareIntent(getIntent());
+    }
+
+    private final class ScreenAwakeBridge {
+        @JavascriptInterface
+        public void setKeepScreenOn(final boolean keepOn) {
+            runOnUiThread(() -> {
+                if (keepOn) {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
     }
 
     @Override

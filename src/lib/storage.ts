@@ -1,4 +1,10 @@
-import { TokenState, BoardModifiers, DEFAULT_BOARD_MODIFIERS, STORAGE_KEYS } from '../types';
+import {
+  TokenState,
+  BoardModifiers,
+  DEFAULT_BOARD_MODIFIERS,
+  ScreenAwakeOption,
+  STORAGE_KEYS,
+} from '../types';
 
 /**
  * Store decks in localStorage
@@ -105,5 +111,33 @@ export function loadBoardModifiers(deckId: string): BoardModifiers {
   } catch (error) {
     console.error('Failed to load board modifiers:', error);
     return { ...DEFAULT_BOARD_MODIFIERS };
+  }
+}
+
+/**
+ * Save screen awake timer preference ('off' | 15 | 30 | 60 | 'always')
+ */
+export function saveScreenAwakeOption(option: ScreenAwakeOption): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.SCREEN_TIMER, JSON.stringify(option));
+  } catch (error) {
+    console.error('Failed to save screen awake option:', error);
+  }
+}
+
+/**
+ * Load screen awake timer preference (defaults to 'always' like tabletop life trackers)
+ */
+export function loadScreenAwakeOption(): ScreenAwakeOption {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SCREEN_TIMER);
+    if (!raw) return 'always';
+    const parsed = JSON.parse(raw);
+    if (parsed === 'off' || parsed === 'always' || parsed === 15 || parsed === 30 || parsed === 60) {
+      return parsed;
+    }
+    return 'always';
+  } catch {
+    return 'always';
   }
 }

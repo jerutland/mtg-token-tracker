@@ -64,6 +64,8 @@ export const DEFAULT_BOARD_MODIFIERS: BoardModifiers = {
   trackSummoningSickness: false,
 };
 
+export type ScreenAwakeOption = 'off' | 15 | 30 | 60 | 'always';
+
 export interface AppState {
   decks: Deck[];
   activeDeckId: string | null;
@@ -74,5 +76,6 @@ export interface AppState {
 export const STORAGE_KEYS = {
   DECKS: 'mtg-decks',
   BOARDS: 'mtg-board-states',
-  MODIFIERS: 'mtg-board-modifiers'
+  MODIFIERS: 'mtg-board-modifiers',
+  SCREEN_TIMER: 'mtg-screen-awake-timer'
 } as const;

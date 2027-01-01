@@ -45,6 +45,52 @@ export interface NativeSharePayload {
 declare global {
   interface Window {
     __MTG_PENDING_SHARE__?: NativeSharePayload;
+    MtgScreenAwake?: {
+      setKeepScreenOn: (keepOn: boolean) => void;
+    };
+  }
+}
+
+interface WebWakeLockSentinel {
+  released: boolean;
+  release: () => Promise<void>;
+}
+
+let activeWebWakeLock: WebWakeLockSentinel | null = null;
+
+/**
+ * Keep the screen awake while the app is in the foreground:
+ * - On native Android (Capacitor), toggles WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+ * - On mobile/desktop browsers, uses the W3C Screen Wake Lock API
+ */
+export async function setScreenKeepAwake(enabled: boolean): Promise<void> {
+  if (typeof window !== 'undefined' && window.MtgScreenAwake?.setKeepScreenOn) {
+    try {
+      window.MtgScreenAwake.setKeepScreenOn(enabled);
+    } catch {
+      // Ignore bridge errors
+    }
+    return;
+  }
+
+  if (typeof navigator === 'undefined') return;
+  const navWithWakeLock = navigator as Navigator & {
+    wakeLock?: { request: (type: 'screen') => Promise<WebWakeLockSentinel> };
+  };
+  if (!navWithWakeLock.wakeLock) return;
+
+  try {
+    if (enabled) {
+      if (document.visibilityState !== 'visible') return;
+      if (!activeWebWakeLock || activeWebWakeLock.released) {
+        activeWebWakeLock = await navWithWakeLock.wakeLock.request('screen');
+      }
+    } else if (activeWebWakeLock && !activeWebWakeLock.released) {
+      await activeWebWakeLock.release();
+      activeWebWakeLock = null;
+    }
+  } catch {
+    // Browser may reject wake lock if tab is hidden or low-power mode is active
   }
 }
 

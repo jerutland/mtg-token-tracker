@@ -1,12 +1,17 @@
 import { useEffect } from 'react';
-import { X, Plus, Minus, RotateCcw, Sparkles, Clock } from 'lucide-react';
-import { BoardModifiers, DEFAULT_BOARD_MODIFIERS } from '../types';
+import { X, Plus, Minus, RotateCcw, Sparkles, Clock, Sun } from 'lucide-react';
+import { BoardModifiers, DEFAULT_BOARD_MODIFIERS, ScreenAwakeOption } from '../types';
+import { SCREEN_AWAKE_OPTIONS, formatRemainingTime } from './ScreenTimerModal';
+import { triggerHaptic } from '../lib/native';
 
 interface BoardModifiersModalProps {
   isOpen: boolean;
   onClose: () => void;
   modifiers: BoardModifiers;
   onChange: (next: BoardModifiers) => void;
+  screenTimerOption: ScreenAwakeOption;
+  onChangeScreenTimer: (next: ScreenAwakeOption) => void;
+  screenTimerRemaining: number | null;
 }
 
 const GRANTABLE_KEYWORDS = [
@@ -35,6 +40,9 @@ export function BoardModifiersModal({
   onClose,
   modifiers,
   onChange,
+  screenTimerOption,
+  onChangeScreenTimer,
+  screenTimerRemaining,
 }: BoardModifiersModalProps) {
   useEffect(() => {
     if (!isOpen) return;
@@ -339,6 +347,45 @@ export function BoardModifiersModal({
                 className="w-4 h-4 mt-0.5 accent-[#D4AF66] rounded flex-shrink-0"
               />
             </label>
+          </section>
+
+          {/* 4. Screen Awake Timer */}
+          <section className="space-y-2.5 pt-4 border-t border-[#D4AF66]/14">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="font-display text-xs font-bold tracking-wider uppercase text-[#E6CFA0] flex items-center gap-1.5">
+                <Sun size={13} className="text-[#D4AF66]" />
+                Screen timer
+              </h3>
+              <span className="font-rules italic text-[12px] text-app-muted truncate">
+                {screenTimerOption === 'off'
+                  ? 'System default'
+                  : screenTimerOption === 'always'
+                  ? 'Stays awake'
+                  : formatRemainingTime(screenTimerRemaining) || `${screenTimerOption}m idle`}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {SCREEN_AWAKE_OPTIONS.map((item) => {
+                const selected = screenTimerOption === item.value;
+                return (
+                  <button
+                    key={String(item.value)}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      onChangeScreenTimer(item.value);
+                    }}
+                    className={`h-9 rounded-xl font-display font-bold text-[11px] tracking-wide transition-all active:scale-95 ${
+                      selected
+                        ? 'mtg-btn-active'
+                        : 'mtg-btn text-app-muted hover:text-app-ink'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           </section>
         </div>
       </div>

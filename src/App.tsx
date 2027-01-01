@@ -14,6 +14,8 @@ import {
   FlipVertical2,
   Info,
   Sparkles,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import {
   Deck,
@@ -42,6 +44,8 @@ import { AlphabetIndexRail, ALPHABET_RAIL_MIN_ITEMS, ALPHABET_RAIL_MIN_LETTERS, 
 import { TokenPreviewModal } from './components/TokenPreviewModal';
 import { ImportDeckModal } from './components/ImportDeckModal';
 import { AboutModal } from './components/AboutModal';
+import { ScreenTimerModal } from './components/ScreenTimerModal';
+import { useScreenAwakeTimer } from './hooks/useScreenAwakeTimer';
 
 const SCREENS: Screen[] = ['decks', 'catalog', 'battlefield'];
 type CatalogFilter = 'all' | 'active' | 'creature' | 'artifact';
@@ -80,6 +84,8 @@ export default function App() {
   const [catalogCurrentLetter, setCatalogCurrentLetter] = useState<string | null>(null);
   const [fieldRailVisible, setFieldRailVisible] = useState(false);
   const [fieldCurrentLetter, setFieldCurrentLetter] = useState<string | null>(null);
+  const [isScreenTimerModalOpen, setIsScreenTimerModalOpen] = useState(false);
+  const screenTimer = useScreenAwakeTimer();
   const [sharedImport, setSharedImport] = useState<{
     text?: string;
     url?: string;
@@ -945,6 +951,31 @@ export default function App() {
               <div className="flex items-center gap-2 flex-shrink-0">
                 <button
                   type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setIsScreenTimerModalOpen(true);
+                  }}
+                  className={`h-9 rounded-xl active:scale-95 transition-all flex items-center justify-center gap-1 ${
+                    screenTimer.option === 'off'
+                      ? 'w-9 mtg-btn text-app-muted hover:text-[#F4DFA6]'
+                      : typeof screenTimer.option === 'number'
+                      ? 'px-2.5 mtg-btn-active text-[11px] font-bold tabular-nums'
+                      : 'w-9 mtg-btn-active'
+                  }`}
+                  aria-label="Screen awake timer"
+                  title={
+                    screenTimer.option === 'off'
+                      ? 'Screen timer: Off'
+                      : screenTimer.option === 'always'
+                      ? 'Screen stays awake'
+                      : `Screen timer: ${screenTimer.option}m`
+                  }
+                >
+                  {screenTimer.option === 'off' ? <Moon size={15} /> : <Sun size={15} />}
+                  {typeof screenTimer.option === 'number' && <span>{screenTimer.option}m</span>}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setIsAboutModalOpen(true)}
                   className="w-9 h-9 rounded-xl mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all flex items-center justify-center"
                   aria-label="About and legal notices"
@@ -1682,6 +1713,18 @@ export default function App() {
         onClose={() => setIsModifiersModalOpen(false)}
         modifiers={activeModifiers}
         onChange={handleUpdateModifiers}
+        screenTimerOption={screenTimer.option}
+        onChangeScreenTimer={screenTimer.setOption}
+        screenTimerRemaining={screenTimer.remainingSeconds}
+      />
+
+      <ScreenTimerModal
+        isOpen={isScreenTimerModalOpen}
+        onClose={() => setIsScreenTimerModalOpen(false)}
+        option={screenTimer.option}
+        onChange={screenTimer.setOption}
+        isHoldingWakeLock={screenTimer.isHoldingWakeLock}
+        remainingSeconds={screenTimer.remainingSeconds}
       />
     </div>
   );
