@@ -1127,11 +1127,7 @@ export default function App() {
 
           {/* SCREEN 3: ACTIVE BATTLEFIELD (with Control / Board View toggle) */}
           <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
-            <div
-              className={`flex-1 flex flex-col overflow-hidden transition-transform duration-300 ${
-                fieldViewMode === 'board' && isBoardFlipped ? 'rotate-180' : ''
-              }`}
-            >
+            <div className="flex-1 flex flex-col overflow-hidden">
               <header className="px-4 pt-5 pb-3 border-b border-white/[0.07] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -1328,12 +1324,18 @@ export default function App() {
                     </button>
                   </div>
                 ) : fieldViewMode === 'board' ? (
-                  <BoardSummaryGrid
-                    entries={activeBattlefieldEntries}
-                    columns={effectiveBoardColumns}
-                    modifiers={activeModifiers}
-                    onPreview={handleTokenPreview}
-                  />
+                  <div
+                    className={`transition-transform duration-300 ${
+                      isBoardFlipped ? 'rotate-180' : ''
+                    }`}
+                  >
+                    <BoardSummaryGrid
+                      entries={activeBattlefieldEntries}
+                      columns={effectiveBoardColumns}
+                      modifiers={activeModifiers}
+                      onPreview={handleTokenPreview}
+                    />
+                  </div>
                 ) : (
                   activeBattlefieldEntries.map(({ token, state }) => (
                     <BattlefieldTokenRow
