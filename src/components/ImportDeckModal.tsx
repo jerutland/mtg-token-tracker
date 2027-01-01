@@ -218,10 +218,10 @@ export function ImportDeckModal({
         onClick={isFetching ? undefined : resetAndClose}
       />
 
-      {/* Modal sheet */}
-      <div className="relative w-full max-w-[440px] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in max-h-[92dvh] overflow-hidden flex flex-col">
+      {/* Modal sheet — fixed height so switching tabs never shifts layout */}
+      <div className="relative w-full max-w-[440px] h-[min(620px,88dvh)] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4">
+        <div className="flex items-center justify-between px-5 py-4 flex-shrink-0">
           <h2
             id="import-modal-title"
             className="font-display text-lg font-bold text-[#F6EEDD] tracking-wider"
@@ -241,7 +241,7 @@ export function ImportDeckModal({
         <div className="wubrg-divider flex-shrink-0" />
 
         {/* Mode tabs */}
-        <div className="px-5 pt-3.5">
+        <div className="px-5 pt-3.5 flex-shrink-0">
           <div className="grid grid-cols-3 gap-1 p-1 rounded-xl mtg-well">
             <button
               type="button"
@@ -291,8 +291,9 @@ export function ImportDeckModal({
           </div>
         </div>
 
-        {/* Form body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4 no-scrollbar">
+        {/* Form with scrollable body and pinned footer */}
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 no-scrollbar">
           {/* Deck name (optional on URL / file / ManaBox commander export) */}
           <div>
             <label htmlFor="deckName" className="block font-display text-[11px] font-bold tracking-wider uppercase text-[#E6CFA0] mb-1.5">
@@ -483,47 +484,52 @@ export function ImportDeckModal({
             </div>
           )}
 
-          {/* Error display */}
-          {error && (
-            <div className="p-3 bg-[#C83E37]/15 border border-[#C83E37]/45 rounded-xl text-[#FFD2CE] text-xs leading-relaxed">
-              {error}
-            </div>
-          )}
+          </div>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            className={`w-full h-12 rounded-xl font-display font-bold text-sm tracking-wider transition-all active:scale-[0.98] ${
-              !canSubmit
-                ? 'mtg-well text-app-muted/45 cursor-not-allowed'
-                : 'mtg-btn-gold'
-            }`}
-          >
-            {isFetching ? (
-              <span className="flex items-center justify-center gap-2">
-                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    fill="none"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  />
-                </svg>
-                {statusMessage}
-              </span>
-            ) : (
-              'Import & Fetch Tokens'
+          {/* Pinned footer */}
+          <div className="flex-shrink-0 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#D4AF66]/14 bg-[#14100C]/95 space-y-2.5">
+            {/* Error display */}
+            {error && (
+              <div className="p-3 bg-[#C83E37]/15 border border-[#C83E37]/45 rounded-xl text-[#FFD2CE] text-xs leading-relaxed">
+                {error}
+              </div>
             )}
-          </button>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={!canSubmit}
+              className={`w-full h-12 rounded-xl font-display font-bold text-sm tracking-wider transition-all active:scale-[0.98] ${
+                !canSubmit
+                  ? 'mtg-well text-app-muted/45 cursor-not-allowed'
+                  : 'mtg-btn-gold'
+              }`}
+            >
+              {isFetching ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      fill="none"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
+                  </svg>
+                  {statusMessage}
+                </span>
+              ) : (
+                'Import & Fetch Tokens'
+              )}
+            </button>
+          </div>
         </form>
       </div>
     </div>
