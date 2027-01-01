@@ -1139,44 +1139,59 @@ export default function App() {
 
           {/* SCREEN 2: TOKEN CATALOG */}
           <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
-            <header className="px-4 pt-5 pb-3 space-y-3">
+            <header className="px-4 pt-5 pb-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h1 className="font-display text-lg font-bold tracking-wider text-[#F6EEDD] truncate">
                   {activeDeck ? activeDeck.name : 'Token Catalog'}
                 </h1>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  {activeModifiers.tokenMultiplier > 1 && (
+                <span className="text-xs text-app-muted tabular-nums flex-shrink-0">
+                  {filteredTokens.length}
+                  {filteredTokens.length !== (activeDeck?.tokens.length || 0)
+                    ? ` / ${activeDeck?.tokens.length || 0}`
+                    : ''}{' '}
+                  tokens
+                </span>
+              </div>
+
+              {/* Action bar matching Field: persistent Modifiers button + separate active badge + Clear all */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsModifiersModalOpen(true)}
+                    className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold tracking-wider text-app-ink flex items-center gap-1.5 active:scale-95 transition-all flex-shrink-0"
+                    title="Token multipliers, anthems, and summoning sickness"
+                  >
+                    <Sparkles size={13} className="text-[#D4AF66]" />
+                    <span>Modifiers</span>
+                  </button>
+
+                  {hasAnyModifier && activeModifierSummary && (
                     <button
                       type="button"
                       onClick={() => setIsModifiersModalOpen(true)}
-                      className="h-7 px-2 rounded-lg mtg-btn-active text-[11px] font-bold tabular-nums active:scale-95 transition-all"
-                      title="Token multiplier active — tap to change"
+                      className="h-8 px-2.5 rounded-lg mtg-btn-active text-[11px] font-bold truncate active:scale-95 transition-all tabular-nums"
+                      title={`Active modifiers: ${activeModifierSummary}`}
                     >
-                      ×{activeModifiers.tokenMultiplier}
+                      {activeModifierSummary}
                     </button>
                   )}
-                  {totalTokensOnField > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleClearBoard}
-                      className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold active:scale-95 transition-all ${
-                        confirmClearBoard
-                          ? 'mtg-btn-combat'
-                          : 'mtg-btn text-app-muted hover:text-[#FFD2CE]'
-                      }`}
-                      title="Reset all token quantities for a new game"
-                    >
-                      {confirmClearBoard ? 'Confirm clear' : 'Clear all'}
-                    </button>
-                  )}
-                  <span className="text-xs text-app-muted tabular-nums">
-                    {filteredTokens.length}
-                    {filteredTokens.length !== (activeDeck?.tokens.length || 0)
-                      ? ` / ${activeDeck?.tokens.length || 0}`
-                      : ''}{' '}
-                    tokens
-                  </span>
                 </div>
+
+                {totalTokensOnField > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearBoard}
+                    className={`h-8 px-2.5 rounded-lg text-xs font-semibold active:scale-95 transition-all flex-shrink-0 ${
+                      confirmClearBoard
+                        ? 'mtg-btn-combat'
+                        : 'mtg-btn text-app-muted hover:text-[#FFD2CE]'
+                    }`}
+                    title="Reset all token quantities for a new game"
+                  >
+                    {confirmClearBoard ? 'Confirm clear' : 'Clear all'}
+                  </button>
+                )}
               </div>
 
               {/* Search bar */}
