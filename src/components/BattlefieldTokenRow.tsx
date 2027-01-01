@@ -154,9 +154,9 @@ export function BattlefieldTokenRow({
         </div>
 
         {/* Single-column action strip */}
-        {activeCount > 0 && (
+        {(activeCount > 0 || (isCreature && sickCount > 0)) && (
           <div className="px-3 pb-3 pt-0.5 flex items-center gap-2">
-            {isCreature && (
+            {isCreature && activeCount > 0 && (
               <>
                 <button
                   type="button"
@@ -175,10 +175,26 @@ export function BattlefieldTokenRow({
                     All ({activeCount})
                   </button>
                 )}
+                {sickCount > 0 && (
+                  <span
+                    title={`${sickCount} summoning sick (cannot attack this turn)`}
+                    className="h-9 px-2.5 rounded-lg inline-flex items-center gap-1 text-xs font-semibold bg-[#181D29] border border-white/[0.08] text-[#9BA8BE] tabular-nums flex-shrink-0"
+                  >
+                    <Moon size={12} />
+                    {sickCount}
+                  </span>
+                )}
               </>
             )}
 
-            {isTappable && (
+            {isCreature && activeCount === 0 && sickCount > 0 && (
+              <div className="flex-1 h-9 px-3 rounded-lg flex items-center justify-center gap-1.5 text-xs font-medium bg-[#181D29]/80 border border-white/[0.07] text-[#9BA8BE] tabular-nums">
+                <Moon size={13} />
+                {sickCount} summoning sick · ready next turn
+              </div>
+            )}
+
+            {isTappable && activeCount > 0 && (
               <>
                 <button
                   type="button"
@@ -200,7 +216,7 @@ export function BattlefieldTokenRow({
               </>
             )}
 
-            {isConsumable && (
+            {isConsumable && activeCount > 0 && (
               <button
                 type="button"
                 onClick={onSacrifice}
@@ -266,10 +282,21 @@ export function BattlefieldTokenRow({
       <div className="grid grid-cols-2 divide-x divide-white/[0.07]">
         {/* Left: Ready / Untapped */}
         <div className="p-3 flex flex-col justify-between gap-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-app-muted">
-              {isCreature ? 'Ready' : 'Untapped'}
-            </span>
+          <div className="flex items-center justify-between gap-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-xs font-medium text-app-muted">
+                {isCreature ? 'Ready' : 'Untapped'}
+              </span>
+              {isCreature && sickCount > 0 && (
+                <span
+                  title={`${sickCount} summoning sick`}
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#181D29] border border-white/[0.08] text-[10px] font-semibold text-[#9BA8BE] tabular-nums"
+                >
+                  <Moon size={10} />
+                  {sickCount}
+                </span>
+              )}
+            </div>
             <span className="text-xl font-bold text-app-ink tabular-nums">{activeCount}</span>
           </div>
 
