@@ -937,7 +937,7 @@ export default function App() {
             <header className="px-4 pt-5 pb-3.5 flex items-center justify-between gap-3">
               <div>
                 <h1 className="font-display text-xl font-bold tracking-wider text-[#F6EEDD]">
-                  Grimoire
+                  Deck List
                 </h1>
                 <p className="font-rules italic text-[13px] text-app-muted mt-0.5">
                   Select a deck or swipe to token catalog
@@ -972,7 +972,7 @@ export default function App() {
                     <img src="/pwa-192x192.png" alt="MTG Token Tracker" className="w-full h-full object-cover" />
                   </div>
                   <h2 className="font-display text-lg font-bold tracking-wide text-[#F6EEDD]">
-                    Your Grimoire is Empty
+                    No decks yet
                   </h2>
                   <p className="font-rules text-[14px] text-app-muted mt-1.5 max-w-[270px] leading-relaxed">
                     Import a deck from ManaBox, Archidekt, Moxfield, or a file to summon its full Scryfall token library.
@@ -1610,7 +1610,7 @@ export default function App() {
               }`}
             >
               <Layers size={16} />
-              <span>Grimoire</span>
+              <span>Deck List</span>
             </button>
 
             <button
