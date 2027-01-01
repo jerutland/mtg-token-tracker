@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { X, Sparkles, Clock, Moon, Eye, EyeOff } from 'lucide-react';
+import { useEffect } from 'react';
+import { X, Sparkles, Clock, Moon } from 'lucide-react';
 import { BoardModifiers, TokenDefinition, TokenState } from '../types';
 
 interface TokenPreviewModalProps {
@@ -25,8 +25,8 @@ function formatStat(base: string, mod: number): string {
 }
 
 /**
- * Full high-res Scryfall card preview overlay with translucent frosted-glass
- * active board modifiers overlaid directly on the card preview.
+ * Full high-res Scryfall card preview with active board modifiers displayed
+ * cleanly beside the card so the artwork and printed text stay unobstructed.
  */
 export function TokenPreviewModal({
   isOpen,
@@ -38,12 +38,6 @@ export function TokenPreviewModal({
   tokenState,
   modifiers,
 }: TokenPreviewModalProps) {
-  const [showOverlay, setShowOverlay] = useState(true);
-
-  useEffect(() => {
-    if (isOpen) setShowOverlay(true);
-  }, [isOpen, fullCardUri]);
-
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -78,7 +72,7 @@ export function TokenPreviewModal({
       : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-5 animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 animate-fade-in">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/85 backdrop-blur-md"
@@ -86,96 +80,114 @@ export function TokenPreviewModal({
         aria-hidden="true"
       />
 
-      {/* Card frame */}
+      {/* Modal content: Card + optional side Modifiers panel */}
       <div
-        className="relative w-full max-w-[340px] flex flex-col items-center gap-3 animate-scale-in"
+        className={`relative w-full flex flex-col items-center gap-3 animate-scale-in ${
+          hasAnyActiveModifier ? 'max-w-[430px] sm:max-w-[540px]' : 'max-w-[340px]'
+        }`}
         role="dialog"
         aria-modal="true"
         aria-label={name ? `${name} card preview` : 'Card preview'}
       >
-        <div className="relative w-full aspect-card rounded-[18px] overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass">
-          {/* Toggle modifier overlay visibility (only shown when modifiers are active) */}
-          {hasAnyActiveModifier && (
+        <div className="w-full flex items-stretch justify-center gap-2.5 sm:gap-3.5">
+          {/* Unobstructed Scryfall card frame */}
+          <div className="relative flex-1 min-w-0 max-w-[340px] aspect-card rounded-[16px] sm:rounded-[18px] overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass">
             <button
               type="button"
-              onClick={() => setShowOverlay((prev) => !prev)}
-              className="absolute top-3 left-3 h-9 px-2.5 rounded-full flex items-center gap-1.5 bg-[#14100C]/82 backdrop-blur-md border border-[#D4AF66]/45 text-[#F7E5B4] text-[11px] font-semibold hover:bg-[#1E1812] active:scale-95 transition-all z-20 shadow-lg"
-              aria-label={showOverlay ? 'Hide modifier overlay' : 'Show modifier overlay'}
+              onClick={onClose}
+              className="absolute top-2.5 right-2.5 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-[#14100C]/85 backdrop-blur-md border border-[#D4AF66]/40 text-[#F4DFA6] hover:bg-[#1E1812] active:scale-95 transition-all z-20 shadow-lg"
+              aria-label="Close card preview"
             >
-              {showOverlay ? <EyeOff size={14} /> : <Eye size={14} />}
-              <span>{showOverlay ? 'Hide buffs' : 'Show buffs'}</span>
+              <X size={16} />
             </button>
-          )}
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center bg-[#14100C]/85 backdrop-blur-md border border-[#D4AF66]/40 text-[#F4DFA6] hover:bg-[#1E1812] active:scale-95 transition-all z-20 shadow-lg"
-            aria-label="Close card preview"
-          >
-            <X size={18} />
-          </button>
+            <img
+              src={fullCardUri}
+              alt={name || 'Full card preview'}
+              className="w-full h-full object-contain bg-[#0D0B09]"
+            />
+          </div>
 
-          <img
-            src={fullCardUri}
-            alt={name || 'Full card preview'}
-            className="w-full h-full object-contain bg-[#0D0B09]"
-          />
-
-          {/* Translucent frosted-glass active modifiers overlay */}
-          {hasAnyActiveModifier && showOverlay && modifiers && (
-            <div className="absolute inset-x-2.5 bottom-2.5 z-10 rounded-xl bg-[#120E0B]/74 backdrop-blur-md border border-[#D4AF66]/48 p-3 shadow-2xl space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
+          {/* Side panel: Active Modifiers next to the card */}
+          {hasAnyActiveModifier && modifiers && (
+            <aside className="w-[126px] sm:w-[178px] flex-shrink-0 mtg-panel border border-[#D4AF66]/35 rounded-2xl p-2.5 sm:p-3.5 flex flex-col gap-2.5 overflow-y-auto max-h-[72dvh] no-scrollbar shadow-2xl">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5">
                   <Sparkles size={13} className="text-[#F4DFA6] flex-shrink-0" />
-                  <span className="font-display text-[11px] font-bold tracking-wider uppercase text-[#F7E5B4] truncate">
-                    Active Modifiers
-                  </span>
-                  {modifiers.buffUntilEndOfTurn && (hasStatBuff || grantedKeywords.length > 0) && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#221C17]/85 border border-[#D4AF66]/30 text-[10px] font-semibold text-[#D6C7AE] flex-shrink-0">
-                      <Clock size={10} />
-                      EOT
-                    </span>
+                  <h3 className="font-display text-[11px] sm:text-xs font-bold tracking-wider uppercase text-[#F7E5B4] leading-tight">
+                    Modifiers
+                  </h3>
+                </div>
+                <div className="wubrg-divider" />
+              </div>
+
+              {/* Buffed P/T summary box */}
+              {hasStatBuff && (
+                <div className="p-2 sm:p-2.5 rounded-xl mtg-well space-y-1 text-center">
+                  {buffedPt && (
+                    <div className="font-display text-lg sm:text-xl font-bold text-[#F7E5B4] tabular-nums leading-none">
+                      {buffedPt}
+                    </div>
+                  )}
+                  <div className="text-[11px] font-bold text-[#D4AF66] tabular-nums">
+                    {formatSigned(modifiers.powerMod)}/{formatSigned(modifiers.toughnessMod)}
+                  </div>
+                  {modifiers.buffUntilEndOfTurn && (
+                    <div className="inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded bg-[#221C17] border border-[#D4AF66]/25 text-[10px] font-semibold text-[#C8BCA8]">
+                      <Clock size={9} />
+                      Until EOT
+                    </div>
                   )}
                 </div>
+              )}
 
-                {hasStatBuff && buffedPt && (
-                  <span className="px-2 py-0.5 rounded-md mtg-pt-glass-buffed text-xs font-extrabold text-[#F7E5B4] tabular-nums flex-shrink-0">
-                    {buffedPt}
+              {/* Granted keywords */}
+              {grantedKeywords.length > 0 && (
+                <div className="space-y-1.5">
+                  <span className="font-display text-[10px] font-bold tracking-wider uppercase text-app-muted block">
+                    Abilities
                   </span>
-                )}
-              </div>
+                  <div className="flex flex-col gap-1">
+                    {grantedKeywords.map((kw) => (
+                      <span
+                        key={kw}
+                        className="px-2 py-1 rounded-lg mtg-btn-active text-[11px] font-semibold leading-tight text-center"
+                      >
+                        {kw}
+                      </span>
+                    ))}
+                  </div>
+                  {!hasStatBuff && modifiers.buffUntilEndOfTurn && (
+                    <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-app-muted">
+                      <Clock size={10} />
+                      Until EOT
+                    </div>
+                  )}
+                </div>
+              )}
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {hasStatBuff && (
-                  <span className="px-2 py-1 rounded-lg bg-[#D4AF66]/24 border border-[#D4AF66]/60 text-[11px] font-bold text-[#F7E5B4] tabular-nums leading-none">
-                    {formatSigned(modifiers.powerMod)}/{formatSigned(modifiers.toughnessMod)}
+              {/* Token multiplier */}
+              {hasMultiplier && (
+                <div className="space-y-1">
+                  <span className="font-display text-[10px] font-bold tracking-wider uppercase text-app-muted block">
+                    Creation
                   </span>
-                )}
-
-                {grantedKeywords.map((kw) => (
-                  <span
-                    key={kw}
-                    className="px-2 py-1 rounded-lg bg-[#1F1812]/85 border border-[#D4AF66]/45 text-[11px] font-semibold text-[#F6EEDD] leading-none"
-                  >
-                    {kw}
-                  </span>
-                ))}
-
-                {hasMultiplier && (
-                  <span className="px-2 py-1 rounded-lg bg-[#D4AF66]/20 border border-[#D4AF66]/50 text-[11px] font-bold text-[#F4DFA6] tabular-nums leading-none">
+                  <div className="px-2 py-1.5 rounded-lg mtg-btn-active text-[11px] font-bold tabular-nums text-center">
                     ×{modifiers.tokenMultiplier} tokens
-                  </span>
-                )}
+                  </div>
+                </div>
+              )}
 
-                {hasSicknessTracking && (
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#1B1612]/88 border border-[#D4AF66]/30 text-[11px] font-semibold text-[#C8BCA8] tabular-nums leading-none">
-                    <Moon size={11} className="text-[#D4AF66]/80" />
-                    {sickCount > 0 ? `${sickCount} summoning sick` : 'Summoning sickness'}
-                  </span>
-                )}
-              </div>
-            </div>
+              {/* Summoning sickness */}
+              {hasSicknessTracking && (
+                <div className="space-y-1 mt-auto">
+                  <div className="px-2 py-1.5 rounded-lg mtg-well flex items-center justify-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#C8BCA8] tabular-nums text-center leading-tight">
+                    <Moon size={11} className="text-[#D4AF66]/80 flex-shrink-0" />
+                    <span>{sickCount > 0 ? `${sickCount} sick` : 'Sick ON'}</span>
+                  </div>
+                </div>
+              )}
+            </aside>
           )}
         </div>
 
