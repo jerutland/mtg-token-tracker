@@ -39,7 +39,6 @@ import { BattlefieldTokenRow } from './components/BattlefieldTokenRow';
 import { BoardSummaryGrid } from './components/BoardSummaryGrid';
 import { BoardModifiersModal } from './components/BoardModifiersModal';
 import { AlphabetIndexRail, ALPHABET_RAIL_MIN_ITEMS, ALPHABET_RAIL_MIN_LETTERS, getTokenIndexLetter } from './components/AlphabetIndexRail';
-import { ManaPips } from './components/ManaPips';
 import { TokenPreviewModal } from './components/TokenPreviewModal';
 import { ImportDeckModal } from './components/ImportDeckModal';
 import { AboutModal } from './components/AboutModal';
@@ -998,10 +997,6 @@ export default function App() {
                       0
                     );
 
-                    const deckColors = [
-                      ...new Set(deck.tokens.flatMap((t) => t.colors || [])),
-                    ];
-
                     return (
                       <div
                         key={deck.id}
@@ -1039,23 +1034,20 @@ export default function App() {
 
                           {/* Deck info */}
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-display font-semibold text-[15px] text-[#F6EEDD] truncate tracking-wide">
-                                {deck.name}
-                              </h3>
-                            </div>
+                            <h3 className="font-display font-bold text-[16px] leading-snug text-[#F6EEDD] truncate tracking-wide">
+                              {deck.name}
+                            </h3>
                             <div className="flex items-center flex-wrap gap-1.5 mt-1">
-                              {deckColors.length > 0 && <ManaPips colors={deckColors} />}
                               <span className="text-xs text-app-muted tabular-nums">
                                 {deck.tokens.length} tokens
                               </span>
                               {deck.source && SOURCE_LABELS[deck.source] && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#221C17] text-app-muted border border-[#D4AF66]/15">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#221C17] text-app-muted border border-[#D4AF66]/18 leading-none">
                                   {SOURCE_LABELS[deck.source]}
                                 </span>
                               )}
                               {deckOnField > 0 && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#D4AF66]/18 text-[#F4DFA6] border border-[#D4AF66]/35 tabular-nums">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#D4AF66]/18 text-[#F4DFA6] border border-[#D4AF66]/35 tabular-nums leading-none">
                                   {deckOnField} in play
                                 </span>
                               )}
