@@ -74,6 +74,7 @@ export default function App() {
   const [fieldViewMode, setFieldViewMode] = useState<FieldViewMode>('controls');
   const [boardColumnsOverride, setBoardColumnsOverride] = useState<2 | 3 | null>(null);
   const [isBoardFlipped, setIsBoardFlipped] = useState(false);
+  const [confirmClearBoard, setConfirmClearBoard] = useState(false);
   const [sharedImport, setSharedImport] = useState<{
     text?: string;
     url?: string;
@@ -670,8 +671,22 @@ export default function App() {
     }
   };
 
+  // Auto-reset 2-tap Clear All confirmation after 3 seconds
+  useEffect(() => {
+    if (!confirmClearBoard) return;
+    const timer = window.setTimeout(() => setConfirmClearBoard(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [confirmClearBoard]);
+
   const handleClearBoard = () => {
     if (!activeDeckId) return;
+    if (!confirmClearBoard) {
+      triggerHaptic('light');
+      setConfirmClearBoard(true);
+      return;
+    }
+    triggerHaptic('medium');
+    setConfirmClearBoard(false);
     setBoardStates((prev) => ({
       ...prev,
       [activeDeckId]: {},
@@ -1010,6 +1025,20 @@ export default function App() {
                       ×{activeModifiers.tokenMultiplier}
                     </button>
                   )}
+                  {totalTokensOnField > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearBoard}
+                      className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold border active:scale-95 transition-all ${
+                        confirmClearBoard
+                          ? 'bg-[#D94848]/25 border-[#D94848]/60 text-[#FFD6D6]'
+                          : 'bg-app-surface border-white/[0.08] text-app-muted hover:text-[#F3A0A0] hover:border-[#D94848]/35'
+                      }`}
+                      title="Reset all token quantities for a new game"
+                    >
+                      {confirmClearBoard ? 'Confirm clear' : 'Clear all'}
+                    </button>
+                  )}
                   <span className="text-xs text-app-muted tabular-nums">
                     {filteredTokens.length}
                     {filteredTokens.length !== (activeDeck?.tokens.length || 0)
@@ -1219,14 +1248,18 @@ export default function App() {
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-shrink-0">
-                      {totalTokensOnField > 0 && !canEndTurn && (
+                      {totalTokensOnField > 0 && (
                         <button
                           type="button"
                           onClick={handleClearBoard}
-                          className="h-8 px-2.5 rounded-lg bg-app-surface border border-white/[0.08] text-xs font-medium text-app-muted hover:text-[#F3A0A0] hover:border-[#D94848]/35 active:scale-95 transition-all"
+                          className={`h-8 px-2.5 rounded-lg text-xs font-medium border active:scale-95 transition-all ${
+                            confirmClearBoard
+                              ? 'bg-[#D94848]/25 border-[#D94848]/60 text-[#FFD6D6] font-semibold'
+                              : 'bg-app-surface border-white/[0.08] text-app-muted hover:text-[#F3A0A0] hover:border-[#D94848]/35'
+                          }`}
                           title="Clear all tokens from battlefield"
                         >
-                          Clear
+                          {confirmClearBoard ? 'Confirm' : 'Clear'}
                         </button>
                       )}
 
