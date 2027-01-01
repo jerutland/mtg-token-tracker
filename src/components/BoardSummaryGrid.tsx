@@ -259,24 +259,53 @@ export function BoardSummaryGrid({
               )}
             </div>
 
-            {/* BOTTOM: Uniform-size flex-wrapping stat badges */}
+            {/* BOTTOM: Count / Attacking / Tapped in one row, P/T anchored bottom-left */}
             <div
-              className={`absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center ${
+              className={`absolute inset-x-0 bottom-0 z-10 flex flex-col items-start ${
                 isCompact ? 'px-1.5 pb-2 gap-1' : 'px-2.5 pb-2.5 gap-1.5'
               }`}
             >
-              {/* Total count */}
-              <span
-                className={`${badgeSizeClass} ${
-                  isAttacking
-                    ? 'bg-[#260D0F]/92 border-[#D94848]/75 text-[#FFD6D6]'
-                    : 'bg-[#0A0C10]/88 border-[#C8A253]/70 text-[#F4DFA6]'
-                }`}
-              >
-                ×{total}
-              </span>
+              {/* Status row: Count, Attacking, Tapped (+ Sick) */}
+              <div className={`flex flex-wrap items-center ${isCompact ? 'gap-1' : 'gap-1.5'}`}>
+                <span
+                  className={`${badgeSizeClass} ${
+                    isAttacking
+                      ? 'bg-[#260D0F]/92 border-[#D94848]/75 text-[#FFD6D6]'
+                      : 'bg-[#0A0C10]/88 border-[#C8A253]/70 text-[#F4DFA6]'
+                  }`}
+                >
+                  ×{total}
+                </span>
 
-              {/* P/T */}
+                {isAttacking && (
+                  <span
+                    className={`${badgeSizeClass} bg-[#D94848]/95 border-[#F3A0A0]/40 text-white`}
+                  >
+                    <Swords size={isCompact ? 10 : 12} />
+                    {state.engagedCount}
+                  </span>
+                )}
+
+                {isTapped && (
+                  <span
+                    className={`${badgeSizeClass} bg-[#4A90E2]/95 border-[#9EC5F5]/40 text-white`}
+                  >
+                    <RotateCw size={isCompact ? 10 : 12} />
+                    {tapped}
+                  </span>
+                )}
+
+                {allSick && (
+                  <span
+                    title="Summoning sick"
+                    className={`${badgeSizeClass} bg-[#181D29]/90 border-white/20 text-[#9BA8BE]`}
+                  >
+                    <Moon size={isCompact ? 10 : 12} />
+                  </span>
+                )}
+              </div>
+
+              {/* Bottom-left: Power / Toughness */}
               {ptDisplay && (
                 <span
                   className={`${badgeSizeClass} ${
@@ -286,36 +315,6 @@ export function BoardSummaryGrid({
                   }`}
                 >
                   {ptDisplay}
-                </span>
-              )}
-
-              {/* Attacking */}
-              {isAttacking && (
-                <span
-                  className={`${badgeSizeClass} bg-[#D94848]/95 border-[#F3A0A0]/40 text-white`}
-                >
-                  <Swords size={isCompact ? 10 : 12} />
-                  {state.engagedCount}
-                </span>
-              )}
-
-              {/* Tapped */}
-              {isTapped && (
-                <span
-                  className={`${badgeSizeClass} bg-[#4A90E2]/95 border-[#9EC5F5]/40 text-white`}
-                >
-                  <RotateCw size={isCompact ? 10 : 12} />
-                  {tapped}
-                </span>
-              )}
-
-              {/* Summoning sick */}
-              {allSick && (
-                <span
-                  title="Summoning sick"
-                  className={`${badgeSizeClass} bg-[#181D29]/90 border-white/20 text-[#9BA8BE]`}
-                >
-                  <Moon size={isCompact ? 10 : 12} />
                 </span>
               )}
             </div>
