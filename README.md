@@ -37,6 +37,7 @@
 - **Clean 3-Screen Mobile Swipe** — Swipe smoothly between **Decks**, **Catalog** (with instant search & filters), and **Field**.
 - **Single-Column Field Controls & Combat Split** — Rows stay clean and single-column until you tap **Add attackers** (or **All**) or **Tap**, expanding that row into a `Ready | Attacking` split with a dead-attacker remove button and 1-tap **End turn** untap.
 - **Opponent-Facing Board View** — Toggle **`List | Board`** at the top of the Field screen for a high-contrast, ability-sorted avatar grid (`Flying`, `Haste`, `Vigilance`, `Lifelink`, etc.) with large counts, P/T badges, tap-to-inspect full card text, and a 1-tap **Flip 180°** button so opponents across the table can read your board right-side up.
+- **Optional Board Modifiers** — Tucked cleanly behind a single **Modifiers** button on the Field screen so the main UI stays uncluttered: toggle **Token Multipliers** (`×2`, `×3`, `×4` for *Doubling Season*, *Mondrak*, *Ojer Taq*), **Global Creature Anthems & Temporary Buffs** (`+P/+T` + granted keywords like *Trample* / *Vigilance* / *Double strike* with optional auto-clear on End turn), and opt-in **Summoning Sickness** tracking.
 
 ---
 

@@ -1,5 +1,5 @@
-import { Swords, RotateCw, Sparkles } from 'lucide-react';
-import { TokenDefinition, TokenState } from '../types';
+import { Swords, RotateCw, Sparkles, Moon } from 'lucide-react';
+import { TokenDefinition, TokenState, BoardModifiers, DEFAULT_BOARD_MODIFIERS } from '../types';
 
 export interface BoardSummaryEntry {
   token: TokenDefinition;
@@ -9,12 +9,13 @@ export interface BoardSummaryEntry {
 interface BoardSummaryGridProps {
   entries: BoardSummaryEntry[];
   columns: 2 | 3;
+  modifiers?: BoardModifiers;
   onPreview: (token: TokenDefinition) => void;
 }
 
 /**
  * Combat keywords ordered by tabletop tactical priority:
- * evasion first (Flying, Menace, Trample), then combat/speed modifiers, then defensive abilities.
+ * evasion first, then speed/combat modifiers, then defensive abilities.
  */
 const COMBAT_KEYWORDS = [
   'Flying',
@@ -37,44 +38,53 @@ const KEYWORD_REGEXES = COMBAT_KEYWORDS.map((kw) => ({
   regex: new RegExp(`\\b${kw.replace(/\s+/g, '\\s+')}\\b`, 'i'),
 }));
 
-function extractAllKeywords(oracleText: string): string[] {
-  if (!oracleText) return [];
-  const matched: string[] = [];
-  for (const { label, regex } of KEYWORD_REGEXES) {
-    if (regex.test(oracleText)) {
-      matched.push(label);
+function extractAllKeywords(oracleText: string, grantedKeywords: string[] = []): string[] {
+  const matchedSet = new Set<string>();
+  if (oracleText) {
+    for (const { label, regex } of KEYWORD_REGEXES) {
+      if (regex.test(oracleText)) {
+        matchedSet.add(label);
+      }
     }
   }
-  return matched;
+  for (const kw of grantedKeywords) {
+    matchedSet.add(kw);
+  }
+  // Return in canonical tactical priority order
+  return COMBAT_KEYWORDS.filter((kw) => matchedSet.has(kw));
+}
+
+function formatStat(base: string, mod: number): string {
+  if (mod === 0) return base;
+  const num = Number(base);
+  if (Number.isFinite(num)) return String(Math.max(0, num + mod));
+  return `${base}${mod > 0 ? `+${mod}` : mod}`;
 }
 
 interface ClassifiedEntry extends BoardSummaryEntry {
   keywords: string[];
   groupKey: string;
-  groupLabel: string;
   groupOrder: number;
 }
 
-function classifyEntry(entry: BoardSummaryEntry): ClassifiedEntry {
+function classifyEntry(entry: BoardSummaryEntry, modifiers: BoardModifiers): ClassifiedEntry {
   const { token } = entry;
-  const keywords = extractAllKeywords(token.oracleText);
   const isCreature = token.behavior === 'creature';
+  const keywords = extractAllKeywords(
+    token.oracleText,
+    isCreature ? modifiers.grantedKeywords : []
+  );
 
-  // Non-creature tokens (Treasure, Food, Clue, Powerstone, Roles, Auras) grouped at the bottom
   if (!isCreature) {
     const isArtifact = token.typeLine.toLowerCase().includes('artifact');
     return {
       ...entry,
       keywords,
       groupKey: isArtifact ? 'artifacts' : 'other',
-      groupLabel: isArtifact ? 'Artifacts' : 'Other tokens',
       groupOrder: isArtifact ? 100 : 101,
     };
   }
 
-  // Creatures with 1+ combat keywords: grouped by primary tactical keyword
-  // (Multi-keyword creatures like "Flying · Vigilance" stay in their highest-priority group
-  // and sort cleanly by their full keyword combination while displaying all keywords on the tile.)
   if (keywords.length > 0) {
     const primary = keywords[0];
     const primaryIdx = COMBAT_KEYWORDS.indexOf(primary as (typeof COMBAT_KEYWORDS)[number]);
@@ -82,28 +92,23 @@ function classifyEntry(entry: BoardSummaryEntry): ClassifiedEntry {
       ...entry,
       keywords,
       groupKey: `kw:${primary.toLowerCase()}`,
-      groupLabel: primary,
       groupOrder: primaryIdx >= 0 ? primaryIdx : 50,
     };
   }
 
-  // Creatures with custom triggered/activated abilities (e.g. Pest, Mercenary, tap-ping Elemental)
   if (token.oracleText && token.oracleText.trim().length > 0) {
     return {
       ...entry,
       keywords,
       groupKey: 'abilities',
-      groupLabel: 'Special abilities',
       groupOrder: 80,
     };
   }
 
-  // Vanilla creatures (Soldier, Rabbit, Saproling, Goblin, etc.)
   return {
     ...entry,
     keywords,
     groupKey: 'vanilla',
-    groupLabel: 'Creatures',
     groupOrder: 90,
   };
 }
@@ -115,15 +120,15 @@ function getSecondaryKeywordRank(keywords: string[]): number {
   return idx >= 0 ? idx : 99;
 }
 
-function sortEntriesByAbility(entries: BoardSummaryEntry[]): ClassifiedEntry[] {
-  const classified = entries.map(classifyEntry);
+function sortEntriesByAbility(
+  entries: BoardSummaryEntry[],
+  modifiers: BoardModifiers
+): ClassifiedEntry[] {
+  const classified = entries.map((e) => classifyEntry(e, modifiers));
 
   classified.sort((a, b) => {
-    // 1. Primary ability group order (Flying, Haste, Vigilance, Lifelink, ..., Special, Vanilla, Artifacts)
     if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
 
-    // 2. Inside a keyword group, put single-keyword tokens first, then multi-keyword combos
-    // ordered by their secondary keyword (so e.g. "Flying · Haste" sits right beside "Haste")
     const aMulti = a.keywords.length > 1 ? 1 : 0;
     const bMulti = b.keywords.length > 1 ? 1 : 0;
     if (aMulti !== bMulti) return aMulti - bMulti;
@@ -135,14 +140,12 @@ function sortEntriesByAbility(entries: BoardSummaryEntry[]): ClassifiedEntry[] {
       if (comboDiff !== 0) return comboDiff;
     }
 
-    // 3. Higher power first for combat clarity
     const powA = Number(a.token.power);
     const powB = Number(b.token.power);
     if (Number.isFinite(powA) && Number.isFinite(powB) && powA !== powB) {
       return powB - powA;
     }
 
-    // 4. Alphabetical by token name
     return a.token.name.localeCompare(b.token.name);
   });
 
@@ -150,23 +153,39 @@ function sortEntriesByAbility(entries: BoardSummaryEntry[]): ClassifiedEntry[] {
 }
 
 /**
- * High-level "one box per token" visual avatar grid for Screen 4 (Board View).
- * - Continuous compact grid sorted by combat ability (Flying, Haste, Vigilance, Lifelink, ..., Vanilla, Artifacts)
- * - Multi-keyword creatures sort under their highest-priority tactical ability and next to secondary abilities,
- *   while displaying all keywords directly on each card's top frosted panel.
+ * High-level "one box per token" visual avatar grid for Board View.
+ * - Continuous compact grid sorted by combat ability (including granted anthem keywords)
+ * - Dynamically displays buffed P/T when global creature modifiers are active
  */
-export function BoardSummaryGrid({ entries, columns, onPreview }: BoardSummaryGridProps) {
+export function BoardSummaryGrid({
+  entries,
+  columns,
+  modifiers = DEFAULT_BOARD_MODIFIERS,
+  onPreview,
+}: BoardSummaryGridProps) {
   const isCompact = columns === 3;
-  const sortedItems = sortEntriesByAbility(entries);
+  const sortedItems = sortEntriesByAbility(entries, modifiers);
 
   return (
     <div className={`grid gap-2.5 ${isCompact ? 'grid-cols-3' : 'grid-cols-2'}`}>
       {sortedItems.map(({ token, state, keywords }) => {
-        const total = state.activeCount + state.engagedCount;
-        const isAttacking = token.behavior === 'creature' && state.engagedCount > 0;
+        const sick = state.sickCount || 0;
+        const total = state.activeCount + state.engagedCount + sick;
+        const isCreature = token.behavior === 'creature';
+        const isAttacking = isCreature && state.engagedCount > 0;
         const isTapped = token.behavior === 'tappable' && state.engagedCount > 0;
+        const allSick = isCreature && sick > 0 && state.activeCount === 0 && state.engagedCount === 0;
         const accentColor = token.accentHex || '#7C98B3';
         const displayKeywords = keywords.slice(0, 3);
+        const isBuffed = isCreature && (modifiers.powerMod !== 0 || modifiers.toughnessMod !== 0);
+
+        const ptDisplay =
+          token.power && token.toughness
+            ? `${formatStat(token.power, isCreature ? modifiers.powerMod : 0)}/${formatStat(
+                token.toughness,
+                isCreature ? modifiers.toughnessMod : 0
+              )}`
+            : null;
 
         return (
           <button
@@ -253,7 +272,7 @@ export function BoardSummaryGrid({ entries, columns, onPreview }: BoardSummaryGr
                 ×{total}
               </span>
 
-              {/* Right group in the same bottom row: Engaged status + P/T */}
+              {/* Right group in the same bottom row: Engaged/Sick status + P/T */}
               <div className={`flex items-center flex-nowrap ${isCompact ? 'gap-1' : 'gap-1.5'}`}>
                 {isAttacking && (
                   <span
@@ -277,13 +296,28 @@ export function BoardSummaryGrid({ entries, columns, onPreview }: BoardSummaryGr
                   </span>
                 )}
 
-                {token.power && token.toughness && (
+                {allSick && (
                   <span
-                    className={`rounded-xl bg-black/85 border border-white/25 font-extrabold text-white tabular-nums leading-none shadow-lg flex-shrink-0 ${
-                      isCompact ? 'px-1.5 py-1 text-xs' : 'px-2.5 py-1.5 text-lg'
+                    title="Summoning sick"
+                    className={`inline-flex items-center rounded-xl bg-[#181D29]/90 border border-white/15 text-[#9BA8BE] shadow-lg leading-none flex-shrink-0 ${
+                      isCompact ? 'p-1' : 'p-1.5'
                     }`}
                   >
-                    {token.power}/{token.toughness}
+                    <Moon size={isCompact ? 11 : 14} />
+                  </span>
+                )}
+
+                {ptDisplay && (
+                  <span
+                    className={`rounded-xl font-extrabold tabular-nums leading-none shadow-lg flex-shrink-0 border ${
+                      isCompact ? 'px-1.5 py-1 text-xs' : 'px-2.5 py-1.5 text-lg'
+                    } ${
+                      isBuffed
+                        ? 'bg-[#261E0D]/90 border-[#C8A253]/75 text-[#F4DFA6]'
+                        : 'bg-black/85 border-white/25 text-white'
+                    }`}
+                  >
+                    {ptDisplay}
                   </span>
                 )}
               </div>

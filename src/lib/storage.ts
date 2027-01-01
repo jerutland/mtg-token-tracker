@@ -1,4 +1,4 @@
-import { TokenState, STORAGE_KEYS } from '../types';
+import { TokenState, BoardModifiers, DEFAULT_BOARD_MODIFIERS, STORAGE_KEYS } from '../types';
 
 /**
  * Store decks in localStorage
@@ -78,4 +78,32 @@ export function loadBoardState(deckId: string): Record<string, TokenState> | nul
  */
 export function clearBoardState(deckId: string): void {
   saveBoardState(deckId, {});
+}
+
+/**
+ * Save board modifiers (doublers, anthems, summoning sickness toggle) for a deck
+ */
+export function saveBoardModifiers(deckId: string, modifiers: BoardModifiers): void {
+  try {
+    const existing = localStorage.getItem(STORAGE_KEYS.MODIFIERS) || '{}';
+    const all: Record<string, BoardModifiers> = JSON.parse(existing);
+    all[deckId] = modifiers;
+    localStorage.setItem(STORAGE_KEYS.MODIFIERS, JSON.stringify(all));
+  } catch (error) {
+    console.error('Failed to save board modifiers:', error);
+  }
+}
+
+/**
+ * Load board modifiers for a deck
+ */
+export function loadBoardModifiers(deckId: string): BoardModifiers {
+  try {
+    const existing = localStorage.getItem(STORAGE_KEYS.MODIFIERS) || '{}';
+    const all: Record<string, Partial<BoardModifiers>> = JSON.parse(existing);
+    return { ...DEFAULT_BOARD_MODIFIERS, ...(all[deckId] || {}) };
+  } catch (error) {
+    console.error('Failed to load board modifiers:', error);
+    return { ...DEFAULT_BOARD_MODIFIERS };
+  }
 }

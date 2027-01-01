@@ -42,7 +42,26 @@ export interface TokenState {
   scryfallId: string;
   activeCount: number;   // Ready / Untapped / Available
   engagedCount: number;  // Attacking (creatures) OR Tapped (tappable artifacts)
+  sickCount?: number;    // Summoning-sick creatures created this turn (opt-in)
 }
+
+export interface BoardModifiers {
+  tokenMultiplier: 1 | 2 | 3 | 4;
+  powerMod: number;
+  toughnessMod: number;
+  grantedKeywords: string[];
+  buffUntilEndOfTurn: boolean;
+  trackSummoningSickness: boolean;
+}
+
+export const DEFAULT_BOARD_MODIFIERS: BoardModifiers = {
+  tokenMultiplier: 1,
+  powerMod: 0,
+  toughnessMod: 0,
+  grantedKeywords: [],
+  buffUntilEndOfTurn: false,
+  trackSummoningSickness: false,
+};
 
 export interface AppState {
   decks: Deck[];
@@ -53,5 +72,6 @@ export interface AppState {
 // Storage keys
 export const STORAGE_KEYS = {
   DECKS: 'mtg-decks',
-  BOARDS: 'mtg-board-states'
+  BOARDS: 'mtg-board-states',
+  MODIFIERS: 'mtg-board-modifiers'
 } as const;

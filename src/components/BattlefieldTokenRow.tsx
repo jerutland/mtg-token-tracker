@@ -1,10 +1,14 @@
-import { Swords, RotateCw, Flame, Skull, Plus, Minus } from 'lucide-react';
+import { Swords, RotateCw, Flame, Skull, Plus, Minus, Moon } from 'lucide-react';
 import { TokenDefinition } from '../types';
 
 interface BattlefieldTokenRowProps {
   token: TokenDefinition;
   activeCount: number;
   engagedCount: number;
+  sickCount?: number;
+  powerMod?: number;
+  toughnessMod?: number;
+  tokenMultiplier?: 1 | 2 | 3 | 4;
   onActivate: () => void;
   onDeactivate: () => void;
   onAttack: () => void;
@@ -17,16 +21,28 @@ interface BattlefieldTokenRowProps {
   onPreview?: () => void;
 }
 
+function formatStat(base: string, mod: number): string {
+  if (mod === 0) return base;
+  const num = Number(base);
+  if (Number.isFinite(num)) return String(Math.max(0, num + mod));
+  return `${base}${mod > 0 ? `+${mod}` : mod}`;
+}
+
 /**
  * Battlefield token card:
  * - Single-column row by default when nothing is attacking/tapped
  * - Expands into a 2-column Ready | Attacking (or Untapped | Tapped) split
  *   ONLY after the player clicks "Add attackers" / "Tap" (engagedCount > 0)
+ * - Summoning sickness pill only appears if opt-in tracking is enabled and sickCount > 0
  */
 export function BattlefieldTokenRow({
   token,
   activeCount,
   engagedCount,
+  sickCount = 0,
+  powerMod = 0,
+  toughnessMod = 0,
+  tokenMultiplier = 1,
   onActivate,
   onDeactivate,
   onAttack,
@@ -42,8 +58,17 @@ export function BattlefieldTokenRow({
   const isTappable = token.behavior === 'tappable';
   const isConsumable = token.behavior === 'consumable';
   const isSplit = engagedCount > 0 && !isConsumable;
-  const totalCount = activeCount + engagedCount;
+  const totalCount = activeCount + engagedCount + sickCount;
   const accentColor = token.accentHex || '#7C98B3';
+  const isBuffed = isCreature && (powerMod !== 0 || toughnessMod !== 0);
+
+  const ptDisplay =
+    token.power && token.toughness
+      ? `${formatStat(token.power, isCreature ? powerMod : 0)}/${formatStat(
+          token.toughness,
+          isCreature ? toughnessMod : 0
+        )}`
+      : null;
 
   // Single-column layout (default state when engagedCount === 0, or consumable tokens)
   if (!isSplit) {
@@ -73,15 +98,30 @@ export function BattlefieldTokenRow({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-[15px] text-app-ink truncate">{token.name}</h3>
-              {token.power && token.toughness && (
-                <span className="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[11px] font-semibold text-app-ink tabular-nums flex-shrink-0">
-                  {token.power}/{token.toughness}
+              {ptDisplay && (
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[11px] font-semibold tabular-nums flex-shrink-0 border ${
+                    isBuffed
+                      ? 'bg-[#C8A253]/20 border-[#C8A253]/45 text-[#F4DFA6]'
+                      : 'bg-white/[0.06] border-white/[0.08] text-app-ink'
+                  }`}
+                >
+                  {ptDisplay}
                 </span>
               )}
             </div>
-            <p className="text-xs text-app-muted truncate mt-0.5">
-              {token.oracleText || token.typeLine}
-            </p>
+            {sickCount > 0 ? (
+              <p className="text-xs text-[#9BA8BE] flex items-center gap-1 mt-0.5 tabular-nums">
+                <Moon size={11} className="flex-shrink-0" />
+                {activeCount > 0
+                  ? `${activeCount} ready · ${sickCount} summoning sick`
+                  : `${sickCount} summoning sick`}
+              </p>
+            ) : (
+              <p className="text-xs text-app-muted truncate mt-0.5">
+                {token.oracleText || token.typeLine}
+              </p>
+            )}
           </div>
 
           {/* Count stepper */}
@@ -89,22 +129,26 @@ export function BattlefieldTokenRow({
             <button
               type="button"
               onClick={onDeactivate}
-              disabled={activeCount === 0}
+              disabled={totalCount === 0}
               aria-label={`Remove one ${token.name}`}
               className="w-10 h-10 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <Minus size={16} />
             </button>
             <div className="w-9 text-center font-semibold text-lg text-app-ink tabular-nums">
-              {activeCount}
+              {totalCount}
             </div>
             <button
               type="button"
               onClick={onActivate}
-              aria-label={`Add one ${token.name}`}
-              className="w-10 h-10 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95 transition-all"
+              aria-label={`Add ${tokenMultiplier} ${token.name}`}
+              className={`w-10 h-10 rounded-lg flex items-center justify-center border active:scale-95 transition-all ${
+                tokenMultiplier > 1
+                  ? 'bg-[#C8A253]/20 border-[#C8A253]/45 text-[#F4DFA6] font-bold text-xs tabular-nums'
+                  : 'bg-app-elevated border-white/[0.08] text-app-ink hover:bg-white/[0.08]'
+              }`}
             >
-              <Plus size={16} />
+              {tokenMultiplier > 1 ? `+${tokenMultiplier}` : <Plus size={16} />}
             </button>
           </div>
         </div>
@@ -126,7 +170,7 @@ export function BattlefieldTokenRow({
                   <button
                     type="button"
                     onClick={onAttackAll}
-                    className="h-9 px-3 rounded-lg text-xs font-semibold bg-app-elevated border border-white/[0.08] text-app-muted hover:text-app-ink hover:bg-white/[0.07] active:scale-[0.98] transition-all"
+                    className="h-9 px-3 rounded-lg text-xs font-semibold bg-app-elevated border border-white/[0.08] text-app-muted hover:text-app-ink hover:bg-white/[0.07] active:scale-[0.98] transition-all tabular-nums"
                   >
                     All ({activeCount})
                   </button>
@@ -199,14 +243,21 @@ export function BattlefieldTokenRow({
 
         <div className="flex-1 min-w-0 flex items-center gap-2">
           <h3 className="font-semibold text-sm text-app-ink truncate">{token.name}</h3>
-          {token.power && token.toughness && (
-            <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] font-semibold text-app-ink tabular-nums flex-shrink-0">
-              {token.power}/{token.toughness}
+          {ptDisplay && (
+            <span
+              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold tabular-nums flex-shrink-0 ${
+                isBuffed
+                  ? 'bg-[#C8A253]/20 text-[#F4DFA6] border border-[#C8A253]/40'
+                  : 'bg-white/[0.06] text-app-ink'
+              }`}
+            >
+              {ptDisplay}
             </span>
           )}
         </div>
 
         <span className="text-xs text-app-muted tabular-nums flex-shrink-0">
+          {sickCount > 0 ? `${sickCount} sick · ` : ''}
           {totalCount} total
         </span>
       </div>
@@ -219,16 +270,14 @@ export function BattlefieldTokenRow({
             <span className="text-xs font-medium text-app-muted">
               {isCreature ? 'Ready' : 'Untapped'}
             </span>
-            <span className="text-xl font-bold text-app-ink tabular-nums">
-              {activeCount}
-            </span>
+            <span className="text-xl font-bold text-app-ink tabular-nums">{activeCount}</span>
           </div>
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onDeactivate}
-              disabled={activeCount === 0}
+              disabled={activeCount + sickCount === 0}
               aria-label={`Decrease ready ${token.name}`}
               className="flex-1 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
@@ -237,10 +286,14 @@ export function BattlefieldTokenRow({
             <button
               type="button"
               onClick={onActivate}
-              aria-label={`Increase ready ${token.name}`}
-              className="flex-1 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-ink hover:bg-white/[0.08] active:scale-95 transition-all"
+              aria-label={`Add ${tokenMultiplier} ${token.name}`}
+              className={`flex-1 h-9 rounded-lg flex items-center justify-center border active:scale-95 transition-all ${
+                tokenMultiplier > 1
+                  ? 'bg-[#C8A253]/20 border-[#C8A253]/45 text-[#F4DFA6] font-bold text-xs tabular-nums'
+                  : 'bg-app-elevated border-white/[0.08] text-app-ink hover:bg-white/[0.08]'
+              }`}
             >
-              <Plus size={15} />
+              {tokenMultiplier > 1 ? `+${tokenMultiplier}` : <Plus size={15} />}
             </button>
           </div>
         </div>
@@ -274,7 +327,11 @@ export function BattlefieldTokenRow({
               type="button"
               onClick={onUnengage}
               title={isCreature ? 'Pull back to ready' : 'Untap one'}
-              aria-label={isCreature ? `Pull one ${token.name} out of combat` : `Untap one ${token.name}`}
+              aria-label={
+                isCreature
+                  ? `Pull one ${token.name} out of combat`
+                  : `Untap one ${token.name}`
+              }
               className="flex-1 h-9 rounded-lg flex items-center justify-center bg-white/[0.06] border border-white/[0.1] text-app-ink hover:bg-white/[0.12] active:scale-95 transition-all"
             >
               <Minus size={15} />
@@ -284,7 +341,11 @@ export function BattlefieldTokenRow({
               onClick={isCreature ? onAttack : onTap}
               disabled={activeCount === 0}
               title={isCreature ? 'Add another attacker' : 'Tap another'}
-              aria-label={isCreature ? `Add another attacking ${token.name}` : `Tap another ${token.name}`}
+              aria-label={
+                isCreature
+                  ? `Add another attacking ${token.name}`
+                  : `Tap another ${token.name}`
+              }
               className={`flex-1 h-9 rounded-lg flex items-center justify-center border active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
                 isCreature
                   ? 'bg-[#D94848]/20 border-[#D94848]/40 text-[#F8B4B4] hover:bg-[#D94848]/30'
