@@ -135,11 +135,12 @@ export function CatalogTokenRow({
         </button>
 
         <div
-          className={`w-8 text-center font-bold text-base tabular-nums ${
-            isOnField ? 'text-[#F4DFA6]' : 'text-app-muted/70'
+          aria-hidden={!isOnField}
+          className={`w-8 text-center font-bold text-base tabular-nums select-none ${
+            isOnField ? 'text-[#F4DFA6]' : 'text-transparent'
           }`}
         >
-          {totalCount}
+          {isOnField ? totalCount : '\u00A0'}
         </div>
 
         <button
