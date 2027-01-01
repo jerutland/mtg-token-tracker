@@ -34,7 +34,6 @@ import {
 } from './lib/storage';
 import { importDeck, importDeckFromUrl, importParsedDeck, type ParsedDeckInput } from './lib';
 import { initNativeShell, triggerHaptic, subscribeNativeShare } from './lib/native';
-import { SAMPLE_TOKENS } from './data/sampleDecks';
 import { CatalogTokenRow } from './components/CatalogTokenRow';
 import { BattlefieldTokenRow } from './components/BattlefieldTokenRow';
 import { BoardSummaryGrid } from './components/BoardSummaryGrid';
@@ -111,31 +110,15 @@ export default function App() {
     });
   }, []);
 
-  // Load decks on mount
+  // Load user decks on mount (starts fresh with no pre-loaded sample decks)
   useEffect(() => {
-    const loadedDecks = loadDecks();
+    const loadedDecks = loadDecks().filter(
+      (d: Deck) => !((d.id === 'sample-1' || d.id === 'sample-2') && d.rawDecklist === 'Sample deck')
+    );
+    saveDecks(loadedDecks);
     if (loadedDecks.length > 0) {
       setDecks(loadedDecks);
       setActiveDeckId(loadedDecks[0].id);
-    } else {
-      const initialDecks: Deck[] = [
-        {
-          id: 'sample-1',
-          name: 'Lord of the Nazgûl',
-          rawDecklist: 'Sample deck',
-          tokens: SAMPLE_TOKENS,
-          createdAt: Date.now(),
-        },
-        {
-          id: 'sample-2',
-          name: 'Najeela, the Blade-Blossom',
-          rawDecklist: 'Sample deck',
-          tokens: SAMPLE_TOKENS,
-          createdAt: Date.now(),
-        },
-      ];
-      setDecks(initialDecks);
-      setActiveDeckId('sample-1');
     }
   }, []);
 
@@ -871,118 +854,142 @@ export default function App() {
             </header>
 
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 no-scrollbar">
-              {decks.map((deck) => {
-                const isSelected = deck.id === activeDeckId;
-                const previewArts = deck.tokens.filter((t) => t.artUri).slice(0, 4);
-                const deckBoard = boardStates[deck.id] || {};
-                const deckOnField = Object.values(deckBoard).reduce(
-                  (sum, s) =>
-                    sum + s.activeCount + s.engagedCount + (s.tappedCount || 0) + (s.sickCount || 0),
-                  0
-                );
-
-                return (
-                  <div
-                    key={deck.id}
-                    onClick={() => {
-                      setActiveDeckId(deck.id);
-                      setCatalogSearch('');
-                      setCatalogFilter('all');
-                      navigateToScreen('catalog');
-                    }}
-                    className={`p-3.5 rounded-2xl border cursor-pointer transition-all active:scale-[0.99] ${
-                      isSelected
-                        ? 'bg-[#151A26] border-[#C8A253]/45 shadow-brass'
-                        : 'bg-app-surface border-white/[0.07] shadow-card hover:bg-[#151A24]'
-                    }`}
+              {decks.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
+                  <div className="w-16 h-16 rounded-2xl overflow-hidden border border-[#C8A253]/35 shadow-brass mb-4">
+                    <img src="/pwa-192x192.png" alt="MTG Token Tracker" className="w-full h-full object-cover" />
+                  </div>
+                  <h2 className="font-display text-lg font-bold text-app-ink">
+                    No decks yet
+                  </h2>
+                  <p className="text-xs text-app-muted mt-1.5 max-w-[260px] leading-relaxed">
+                    Import a deck from ManaBox, Archidekt, Moxfield, or a file to load all of its tokens from Scryfall.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsImportModalOpen(true)}
+                    className="mt-5 h-11 px-5 rounded-xl bg-[#C8A253] text-[#0A0C10] font-semibold text-sm flex items-center gap-2 hover:bg-[#D5B267] active:scale-95 transition-all shadow-brass"
                   >
-                    <div className="flex items-center gap-3">
-                      {/* 2x2 Scryfall token art mosaic */}
-                      <div className="w-14 h-14 rounded-xl overflow-hidden bg-app-elevated border border-white/10 flex-shrink-0 grid grid-cols-2 grid-rows-2 gap-[1px]">
-                        {previewArts.length > 0 ? (
-                          previewArts.map((t) => (
-                            <img
-                              key={t.scryfallId}
-                              src={t.artUri}
-                              alt=""
-                              loading="lazy"
-                              className="w-full h-full object-cover"
-                            />
-                          ))
-                        ) : (
-                          <div className="col-span-2 row-span-2 flex items-center justify-center text-app-muted/60">
-                            <Layers size={20} />
-                          </div>
-                        )}
-                      </div>
+                    <Plus size={16} strokeWidth={2.5} />
+                    Import your first deck
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {decks.map((deck) => {
+                    const isSelected = deck.id === activeDeckId;
+                    const previewArts = deck.tokens.filter((t) => t.artUri).slice(0, 4);
+                    const deckBoard = boardStates[deck.id] || {};
+                    const deckOnField = Object.values(deckBoard).reduce(
+                      (sum, s) =>
+                        sum + s.activeCount + s.engagedCount + (s.tappedCount || 0) + (s.sickCount || 0),
+                      0
+                    );
 
-                      {/* Deck info */}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-display font-semibold text-[15px] text-app-ink truncate">
-                          {deck.name}
-                        </h3>
-                        <div className="flex items-center flex-wrap gap-1.5 mt-1">
-                          <span className="text-xs text-app-muted tabular-nums">
-                            {deck.tokens.length} tokens
-                          </span>
-                          {deck.source && SOURCE_LABELS[deck.source] && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.06] text-app-muted border border-white/[0.07]">
-                              {SOURCE_LABELS[deck.source]}
-                            </span>
-                          )}
-                          {deckOnField > 0 && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#C8A253]/15 text-[#E6CB88] border border-[#C8A253]/30 tabular-nums">
-                              {deckOnField} in play
-                            </span>
-                          )}
+                    return (
+                      <div
+                        key={deck.id}
+                        onClick={() => {
+                          setActiveDeckId(deck.id);
+                          setCatalogSearch('');
+                          setCatalogFilter('all');
+                          navigateToScreen('catalog');
+                        }}
+                        className={`p-3.5 rounded-2xl border cursor-pointer transition-all active:scale-[0.99] ${
+                          isSelected
+                            ? 'bg-[#151A26] border-[#C8A253]/45 shadow-brass'
+                            : 'bg-app-surface border-white/[0.07] shadow-card hover:bg-[#151A24]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          {/* 2x2 Scryfall token art mosaic */}
+                          <div className="w-14 h-14 rounded-xl overflow-hidden bg-app-elevated border border-white/10 flex-shrink-0 grid grid-cols-2 grid-rows-2 gap-[1px]">
+                            {previewArts.length > 0 ? (
+                              previewArts.map((t) => (
+                                <img
+                                  key={t.scryfallId}
+                                  src={t.artUri}
+                                  alt=""
+                                  loading="lazy"
+                                  className="w-full h-full object-cover"
+                                />
+                              ))
+                            ) : (
+                              <div className="col-span-2 row-span-2 flex items-center justify-center text-app-muted/60">
+                                <Layers size={20} />
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Deck info */}
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-display font-semibold text-[15px] text-app-ink truncate">
+                              {deck.name}
+                            </h3>
+                            <div className="flex items-center flex-wrap gap-1.5 mt-1">
+                              <span className="text-xs text-app-muted tabular-nums">
+                                {deck.tokens.length} tokens
+                              </span>
+                              {deck.source && SOURCE_LABELS[deck.source] && (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.06] text-app-muted border border-white/[0.07]">
+                                  {SOURCE_LABELS[deck.source]}
+                                </span>
+                              )}
+                              {deckOnField > 0 && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#C8A253]/15 text-[#E6CB88] border border-[#C8A253]/30 tabular-nums">
+                                  {deckOnField} in play
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Deck actions */}
+                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                            {deck.rawDecklist && deck.rawDecklist !== 'Sample deck' && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRefreshDeck(deck);
+                                }}
+                                disabled={refreshingDeckId === deck.id}
+                                className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-[#E6CB88] hover:border-[#C8A253]/40 active:scale-95 transition-all disabled:opacity-40"
+                                aria-label={`Refresh tokens for ${deck.name}`}
+                                title="Re-fetch tokens from Scryfall"
+                              >
+                                <RefreshCw
+                                  size={15}
+                                  className={refreshingDeckId === deck.id ? 'animate-spin' : ''}
+                                />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteDeck(deck.id);
+                              }}
+                              className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-[#F3A0A0] hover:border-[#D94848]/40 active:scale-95 transition-all"
+                              aria-label={`Delete ${deck.name}`}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
                         </div>
                       </div>
+                    );
+                  })}
 
-                      {/* Deck actions */}
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        {deck.rawDecklist && deck.rawDecklist !== 'Sample deck' && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleRefreshDeck(deck);
-                            }}
-                            disabled={refreshingDeckId === deck.id}
-                            className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-[#E6CB88] hover:border-[#C8A253]/40 active:scale-95 transition-all disabled:opacity-40"
-                            aria-label={`Refresh tokens for ${deck.name}`}
-                            title="Re-fetch tokens from Scryfall"
-                          >
-                            <RefreshCw
-                              size={15}
-                              className={refreshingDeckId === deck.id ? 'animate-spin' : ''}
-                            />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteDeck(deck.id);
-                          }}
-                          className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-[#F3A0A0] hover:border-[#D94848]/40 active:scale-95 transition-all"
-                          aria-label={`Delete ${deck.name}`}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-
-              <button
-                type="button"
-                onClick={() => setIsImportModalOpen(true)}
-                className="w-full py-4 rounded-2xl border border-dashed border-white/[0.14] text-app-muted text-sm font-medium hover:border-[#C8A253]/50 hover:text-[#E6CB88] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
-              >
-                <Plus size={16} />
-                Import decklist from Scryfall
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsImportModalOpen(true)}
+                    className="w-full py-4 rounded-2xl border border-dashed border-white/[0.14] text-app-muted text-sm font-medium hover:border-[#C8A253]/50 hover:text-[#E6CB88] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                  >
+                    <Plus size={16} />
+                    Import decklist from Scryfall
+                  </button>
+                </>
+              )}
             </div>
           </section>
 
