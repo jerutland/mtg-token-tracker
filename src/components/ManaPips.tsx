@@ -6,13 +6,40 @@ interface ManaPipsProps {
 const MANA_STYLES: Record<string, { bg: string; ring: string; label: string }> = {
   W: { bg: '#E8DEC4', ring: '#B5A27B', label: 'White' },
   U: { bg: '#4A89C7', ring: '#2B5B8A', label: 'Blue' },
-  B: { bg: '#7E5FA0', ring: '#4C3666', label: 'Black' },
+  B: { bg: '#8A6BA8', ring: '#4C3666', label: 'Black' },
   R: { bg: '#CF5343', ring: '#8A3024', label: 'Red' },
   G: { bg: '#4B9460', ring: '#2C613B', label: 'Green' },
-  C: { bg: '#95A2AD', ring: '#5C6770', label: 'Colorless' },
+  C: { bg: '#8E9BA6', ring: '#5C6770', label: 'Colorless' },
 };
 
 const WUBRG_ORDER = ['W', 'U', 'B', 'R', 'G'];
+
+/**
+ * Returns a CSS background value (solid color for mono/colorless, smooth WUBRG
+ * linear-gradient for multicolor) representing a token's full color identity.
+ */
+export function getManaIdentityBackground(
+  colors?: string[],
+  direction: 'vertical' | 'horizontal' = 'vertical'
+): string {
+  const ordered =
+    colors && colors.length > 0
+      ? [...new Set(colors.filter((c) => MANA_STYLES[c]))].sort(
+          (a, b) => WUBRG_ORDER.indexOf(a) - WUBRG_ORDER.indexOf(b)
+        )
+      : [];
+
+  if (ordered.length === 0) return MANA_STYLES.C.bg;
+  if (ordered.length === 1) return MANA_STYLES[ordered[0]].bg;
+
+  const angle = direction === 'vertical' ? '180deg' : '90deg';
+  const stops = ordered.map((c, idx) => {
+    const pct = Math.round(12 + (idx / (ordered.length - 1)) * 76);
+    return `${MANA_STYLES[c].bg} ${pct}%`;
+  });
+
+  return `linear-gradient(${angle}, ${stops.join(', ')})`;
+}
 
 /**
  * Compact MTG mana-color enamel pips (WUBRG or Colorless)

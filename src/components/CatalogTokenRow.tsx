@@ -1,6 +1,6 @@
 import { Plus, Minus, Swords, RotateCw } from 'lucide-react';
 import { TokenDefinition } from '../types';
-import { ManaPips } from './ManaPips';
+import { getManaIdentityBackground } from './ManaPips';
 
 interface CatalogTokenRowProps {
   token: TokenDefinition;
@@ -32,17 +32,22 @@ export function CatalogTokenRow({
   const isOnField = totalCount > 0;
   const isAttacking = engagedCount > 0;
   const isTapped = tappedCount > 0;
-  const accentColor = token.accentHex || '#8E9BA6';
+  const identityBar = getManaIdentityBackground(token.colors, 'vertical');
 
   return (
     <div
-      className={`flex items-center p-2.5 rounded-xl border transition-all gap-3 ${
+      className={`relative overflow-hidden flex items-center py-2.5 pr-2.5 pl-3.5 rounded-xl border transition-all gap-3 ${
         isOnField
           ? 'mtg-panel-active border-[#D4AF66]/45'
           : 'mtg-panel border-[#D4AF66]/[0.14] hover:border-[#D4AF66]/30'
       }`}
-      style={{ borderLeftWidth: '3px', borderLeftColor: accentColor }}
     >
+      {/* Full-identity mana color gradient border */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[4px] pointer-events-none"
+        style={{ background: identityBar }}
+      />
       {/* Framed Scryfall art */}
       <button
         type="button"
@@ -69,7 +74,6 @@ export function CatalogTokenRow({
       {/* Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <ManaPips colors={token.colors} />
           <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
             {token.name}
           </h3>

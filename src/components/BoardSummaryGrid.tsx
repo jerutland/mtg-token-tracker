@@ -1,5 +1,6 @@
 import { Swords, RotateCw, Sparkles, Moon } from 'lucide-react';
 import { TokenDefinition, TokenState, BoardModifiers, DEFAULT_BOARD_MODIFIERS } from '../types';
+import { getManaIdentityBackground } from './ManaPips';
 
 export interface BoardSummaryEntry {
   token: TokenDefinition;
@@ -319,10 +320,14 @@ export function BoardSummaryGrid({
               )}
             </div>
 
-            {/* Subtle color-identity bottom accent bar */}
+            {/* Subtle full-identity color gradient bottom accent bar */}
             <div
               className="absolute inset-x-0 bottom-0 h-[3px] z-20"
-              style={{ backgroundColor: isAttacking ? '#C83E37' : accentColor }}
+              style={{
+                background: isAttacking
+                  ? '#C83E37'
+                  : getManaIdentityBackground(token.colors, 'horizontal'),
+              }}
             />
           </button>
         );

@@ -1,6 +1,6 @@
 import { Swords, RotateCw, Flame, Skull, Plus, Minus, Moon } from 'lucide-react';
 import { TokenDefinition } from '../types';
-import { ManaPips } from './ManaPips';
+import { getManaIdentityBackground } from './ManaPips';
 
 interface BattlefieldTokenRowProps {
   token: TokenDefinition;
@@ -68,7 +68,7 @@ export function BattlefieldTokenRow({
   const isTapped = tappedCount > 0;
   const isExpanded = isAttacking || isTapped;
 
-  const accentColor = token.accentHex || '#8E9BA6';
+  const identityBar = getManaIdentityBackground(token.colors, 'vertical');
   const isBuffed = isCreature && (powerMod !== 0 || toughnessMod !== 0);
 
   const ptDisplay =
@@ -82,11 +82,15 @@ export function BattlefieldTokenRow({
   // COMPACT IDLE STATE (nothing attacking and nothing tapped)
   if (!isExpanded) {
     return (
-      <div
-        className="rounded-xl mtg-panel border border-[#D4AF66]/[0.16] overflow-hidden transition-all"
-        style={{ borderLeftWidth: '3px', borderLeftColor: accentColor }}
-      >
-        <div className="p-3 flex items-center gap-3">
+      <div className="relative rounded-xl mtg-panel border border-[#D4AF66]/[0.16] overflow-hidden transition-all">
+        {/* Full-identity mana color gradient border */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-[4px] z-10 pointer-events-none"
+          style={{ background: identityBar }}
+        />
+
+        <div className="py-3 pr-3 pl-3.5 flex items-center gap-3">
           <button
             type="button"
             onClick={onPreview}
@@ -104,7 +108,6 @@ export function BattlefieldTokenRow({
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <ManaPips colors={token.colors} />
               <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
                 {token.name}
               </h3>
@@ -162,7 +165,7 @@ export function BattlefieldTokenRow({
 
         {/* Action strip */}
         {untappedTotal > 0 && (
-          <div className="px-3 pb-3 pt-0.5 flex items-center gap-1.5">
+          <div className="pl-3.5 pr-3 pb-3 pt-0.5 flex items-center gap-1.5">
             {isCreature && activeCount > 0 && (
               <>
                 <button
@@ -273,15 +276,21 @@ export function BattlefieldTokenRow({
   // SINGLE-COLUMN MULTI-ROW ENGAGED VIEW (all controls inline & right-aligned)
   return (
     <div
-      className={`rounded-xl mtg-panel border overflow-hidden transition-all ${
+      className={`relative rounded-xl mtg-panel border overflow-hidden transition-all ${
         isAttacking
           ? 'border-[#C83E37]/50 shadow-combat'
           : 'border-[#4B83B8]/50 shadow-aether'
       }`}
-      style={{ borderLeftWidth: '3px', borderLeftColor: accentColor }}
     >
+      {/* Full-identity mana color gradient border */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-[4px] z-10 pointer-events-none"
+        style={{ background: identityBar }}
+      />
+
       {/* Header row */}
-      <div className="px-3 py-2.5 flex items-center gap-2.5 border-b border-[#D4AF66]/[0.12] bg-[#1D1712]/80">
+      <div className="pl-3.5 pr-3 py-2.5 flex items-center gap-2.5 border-b border-[#D4AF66]/[0.12] bg-[#1D1712]/80">
         <button
           type="button"
           onClick={onPreview}
@@ -298,7 +307,6 @@ export function BattlefieldTokenRow({
         </button>
 
         <div className="flex-1 min-w-0 flex items-center gap-1.5">
-          <ManaPips colors={token.colors} />
           <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
             {token.name}
           </h3>
@@ -321,7 +329,7 @@ export function BattlefieldTokenRow({
       {/* Stacked single-column state rows with uniform inline controls */}
       <div className="divide-y divide-[#D4AF66]/[0.12]">
         {/* Row 1: Ready / Untapped */}
-        <div className="px-3 py-2 flex items-center justify-between gap-2">
+        <div className="pl-3.5 pr-3 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="font-display text-[11px] font-bold tracking-wider uppercase text-app-muted">
               {isCreature ? 'Ready' : 'Untapped'}
@@ -367,7 +375,7 @@ export function BattlefieldTokenRow({
 
         {/* Row 2: Attacking (only shown when attacking) */}
         {isAttacking && (
-          <div className="px-3 py-2 flex items-center justify-between gap-2 bg-[#C83E37]/[0.11]">
+          <div className="pl-3.5 pr-3 py-2 flex items-center justify-between gap-2 bg-[#C83E37]/[0.11]">
             <span className="font-display text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 text-[#F4ABA6]">
               <Swords size={13} />
               Attacking
@@ -411,7 +419,7 @@ export function BattlefieldTokenRow({
 
         {/* Row 3: Tapped (only shown when tapped) */}
         {isTapped && (
-          <div className="px-3 py-2 flex items-center justify-between gap-2 bg-[#4B83B8]/[0.11]">
+          <div className="pl-3.5 pr-3 py-2 flex items-center justify-between gap-2 bg-[#4B83B8]/[0.11]">
             <span className="font-display text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5 text-[#A8CDF0]">
               <RotateCw size={13} />
               Tapped
