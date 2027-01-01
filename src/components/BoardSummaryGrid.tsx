@@ -189,6 +189,10 @@ export function BoardSummaryGrid({
               )}`
             : null;
 
+        const badgeSizeClass = isCompact
+          ? 'h-6 px-1.5 rounded-lg text-[11px] font-extrabold tabular-nums inline-flex items-center justify-center gap-0.5 leading-none shadow-lg border backdrop-blur-md'
+          : 'h-7 px-2 rounded-lg text-xs font-extrabold tabular-nums inline-flex items-center justify-center gap-1 leading-none shadow-lg border backdrop-blur-md';
+
         return (
           <button
             key={token.scryfallId}
@@ -255,17 +259,15 @@ export function BoardSummaryGrid({
               )}
             </div>
 
-            {/* BOTTOM: All stats enlarged in ONE clean horizontal row */}
+            {/* BOTTOM: Uniform-size flex-wrapping stat badges */}
             <div
-              className={`absolute inset-x-0 bottom-0 z-10 flex items-center justify-between flex-nowrap ${
-                isCompact ? 'px-2 pb-2.5 gap-1' : 'px-3 pb-3 gap-1.5'
+              className={`absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center ${
+                isCompact ? 'px-1.5 pb-2 gap-1' : 'px-2.5 pb-2.5 gap-1.5'
               }`}
             >
-              {/* Enlarged total count badge */}
+              {/* Total count */}
               <span
-                className={`rounded-xl font-extrabold tabular-nums leading-none shadow-lg border backdrop-blur-md flex-shrink-0 ${
-                  isCompact ? 'px-2 py-1 text-base' : 'px-2.5 py-1.5 text-2xl'
-                } ${
+                className={`${badgeSizeClass} ${
                   isAttacking
                     ? 'bg-[#260D0F]/92 border-[#D94848]/75 text-[#FFD6D6]'
                     : 'bg-[#0A0C10]/88 border-[#C8A253]/70 text-[#F4DFA6]'
@@ -274,55 +276,48 @@ export function BoardSummaryGrid({
                 ×{total}
               </span>
 
-              {/* Right group in the same bottom row: Engaged/Sick status + P/T */}
-              <div className={`flex items-center flex-nowrap ${isCompact ? 'gap-1' : 'gap-1.5'}`}>
-                {isAttacking && (
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-xl bg-[#D94848] text-white font-extrabold shadow-lg tabular-nums leading-none flex-shrink-0 ${
-                      isCompact ? 'px-1.5 py-1 text-xs' : 'px-2 py-1.5 text-base'
-                    }`}
-                  >
-                    <Swords size={isCompact ? 11 : 14} />
-                    {state.engagedCount}
-                  </span>
-                )}
+              {/* P/T */}
+              {ptDisplay && (
+                <span
+                  className={`${badgeSizeClass} ${
+                    isBuffed
+                      ? 'bg-[#261E0D]/90 border-[#C8A253]/75 text-[#F4DFA6]'
+                      : 'bg-black/85 border-white/25 text-white'
+                  }`}
+                >
+                  {ptDisplay}
+                </span>
+              )}
 
-                {isTapped && (
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-xl bg-[#4A90E2] text-white font-extrabold shadow-lg tabular-nums leading-none flex-shrink-0 ${
-                      isCompact ? 'px-1.5 py-1 text-xs' : 'px-2 py-1.5 text-base'
-                    }`}
-                  >
-                    <RotateCw size={isCompact ? 11 : 14} />
-                    {tapped}
-                  </span>
-                )}
+              {/* Attacking */}
+              {isAttacking && (
+                <span
+                  className={`${badgeSizeClass} bg-[#D94848]/95 border-[#F3A0A0]/40 text-white`}
+                >
+                  <Swords size={isCompact ? 10 : 12} />
+                  {state.engagedCount}
+                </span>
+              )}
 
-                {allSick && (
-                  <span
-                    title="Summoning sick"
-                    className={`inline-flex items-center rounded-xl bg-[#181D29]/90 border border-white/15 text-[#9BA8BE] shadow-lg leading-none flex-shrink-0 ${
-                      isCompact ? 'p-1' : 'p-1.5'
-                    }`}
-                  >
-                    <Moon size={isCompact ? 11 : 14} />
-                  </span>
-                )}
+              {/* Tapped */}
+              {isTapped && (
+                <span
+                  className={`${badgeSizeClass} bg-[#4A90E2]/95 border-[#9EC5F5]/40 text-white`}
+                >
+                  <RotateCw size={isCompact ? 10 : 12} />
+                  {tapped}
+                </span>
+              )}
 
-                {ptDisplay && (
-                  <span
-                    className={`rounded-xl font-extrabold tabular-nums leading-none shadow-lg flex-shrink-0 border ${
-                      isCompact ? 'px-1.5 py-1 text-xs' : 'px-2.5 py-1.5 text-lg'
-                    } ${
-                      isBuffed
-                        ? 'bg-[#261E0D]/90 border-[#C8A253]/75 text-[#F4DFA6]'
-                        : 'bg-black/85 border-white/25 text-white'
-                    }`}
-                  >
-                    {ptDisplay}
-                  </span>
-                )}
-              </div>
+              {/* Summoning sick */}
+              {allSick && (
+                <span
+                  title="Summoning sick"
+                  className={`${badgeSizeClass} bg-[#181D29]/90 border-white/20 text-[#9BA8BE]`}
+                >
+                  <Moon size={isCompact ? 10 : 12} />
+                </span>
+              )}
             </div>
 
             {/* Subtle color-identity bottom accent bar */}

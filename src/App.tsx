@@ -782,8 +782,7 @@ export default function App() {
     const effectivePower = Math.max(0, numericPower + activeModifiers.powerMod);
     return sum + effectivePower * state.engagedCount;
   }, 0);
-  const effectiveBoardColumns: 2 | 3 =
-    boardColumnsOverride ?? (activeBattlefieldEntries.length >= 7 ? 3 : 2);
+  const effectiveBoardColumns: 2 | 3 = boardColumnsOverride ?? 3;
 
   const normalizedQuery = catalogSearch.trim().toLowerCase();
   const filteredTokens = (activeDeck?.tokens || []).filter((token) => {
