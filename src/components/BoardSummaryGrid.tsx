@@ -259,9 +259,9 @@ export function BoardSummaryGrid({
               )}
             </div>
 
-            {/* BOTTOM: Count / Attacking / Tapped in one row, P/T anchored bottom-left */}
+            {/* BOTTOM: Count / Attacking / Tapped in one row, P/T anchored bottom-right like an MTG card */}
             <div
-              className={`absolute inset-x-0 bottom-0 z-10 flex flex-col items-start ${
+              className={`absolute inset-x-0 bottom-0 z-10 flex flex-col ${
                 isCompact ? 'px-1.5 pb-2 gap-1' : 'px-2.5 pb-2.5 gap-1.5'
               }`}
             >
@@ -305,10 +305,10 @@ export function BoardSummaryGrid({
                 )}
               </div>
 
-              {/* Bottom-left: Power / Toughness */}
+              {/* Bottom-right: Power / Toughness (just like an MTG card) */}
               {ptDisplay && (
                 <span
-                  className={`${badgeSizeClass} ${
+                  className={`self-end ${badgeSizeClass} ${
                     isBuffed
                       ? 'bg-[#261E0D]/90 border-[#C8A253]/75 text-[#F4DFA6]'
                       : 'bg-black/85 border-white/25 text-white'
