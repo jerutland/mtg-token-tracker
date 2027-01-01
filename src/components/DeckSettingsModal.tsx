@@ -1,9 +1,15 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { X, Search, Palette, Check, ArrowLeft, Loader2 } from 'lucide-react';
 import { Deck, TokenDefinition } from '../types';
 import { TokenArtPrinting, fetchTokenArtPrintings } from '../lib/scryfall';
 import { triggerHaptic } from '../lib/native';
 import { getManaIdentityBackground } from './ManaPips';
+import {
+  AlphabetIndexRail,
+  ALPHABET_RAIL_MIN_ITEMS,
+  ALPHABET_RAIL_MIN_LETTERS,
+  getTokenIndexLetter,
+} from './AlphabetIndexRail';
 
 interface DeckSettingsModalProps {
   isOpen: boolean;
@@ -29,6 +35,32 @@ export function DeckSettingsModal({
   const [printingsLoading, setPrintingsLoading] = useState(false);
   const [printingsError, setPrintingsError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [railVisible, setRailVisible] = useState(false);
+  const [currentLetter, setCurrentLetter] = useState<string | null>(null);
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const scrubbingRef = useRef(false);
+
+  const scheduleRailHide = useCallback(() => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+    }
+    hideTimerRef.current = window.setTimeout(() => {
+      if (!scrubbingRef.current) {
+        setRailVisible(false);
+      }
+      hideTimerRef.current = null;
+    }, 1400);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current);
+      }
+    };
+  }, []);
 
   // Reset internal state when opened for a deck
   useEffect(() => {
@@ -67,6 +99,64 @@ export function DeckSettingsModal({
         (t.setName || '').toLowerCase().includes(q)
     );
   }, [deck, tokenSearch]);
+
+  const tokenLetters = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const token of filteredTokens) {
+      const letter = getTokenIndexLetter(token.name);
+      if (!seen.has(letter)) {
+        seen.add(letter);
+        list.push(letter);
+      }
+    }
+    return list;
+  }, [filteredTokens]);
+
+  const showAlphabetRail =
+    !selectedToken &&
+    filteredTokens.length >= ALPHABET_RAIL_MIN_ITEMS &&
+    tokenLetters.length >= ALPHABET_RAIL_MIN_LETTERS;
+
+  const handleListScroll = useCallback(() => {
+    const container = listRef.current;
+    if (!container || !showAlphabetRail) return;
+    setRailVisible(true);
+    scheduleRailHide();
+
+    const anchors = container.querySelectorAll<HTMLElement>('[data-letter-anchor^="art-"]');
+    const threshold = container.scrollTop + 40;
+    let active: string | null = null;
+    for (const el of anchors) {
+      if (el.offsetTop <= threshold) {
+        active = el.dataset.letterAnchor?.slice(4) || null;
+      } else {
+        break;
+      }
+    }
+    if (!active && anchors.length > 0) {
+      active = anchors[0].dataset.letterAnchor?.slice(4) || null;
+    }
+    if (active) setCurrentLetter(active);
+  }, [showAlphabetRail, scheduleRailHide]);
+
+  const scrollToLetter = useCallback(
+    (letter: string) => {
+      const container = listRef.current;
+      if (!container) return;
+      const target = container.querySelector<HTMLElement>(`[data-letter-anchor="art-${letter}"]`);
+      if (target) {
+        container.scrollTo({
+          top: Math.max(0, target.offsetTop - 8),
+          behavior: 'auto',
+        });
+      }
+      setCurrentLetter(letter);
+      setRailVisible(true);
+      scheduleRailHide();
+    },
+    [scheduleRailHide]
+  );
 
   if (!isOpen || !deck) return null;
 
@@ -215,62 +305,103 @@ export function DeckSettingsModal({
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-2 no-scrollbar pr-0.5">
-              {filteredTokens.length === 0 ? (
-                <div className="py-10 text-center font-rules italic text-[14px] text-app-muted">
-                  No tokens match &ldquo;{tokenSearch}&rdquo;.
-                </div>
-              ) : (
-                filteredTokens.map((token) => (
-                  <button
-                    key={token.scryfallId}
-                    type="button"
-                    onClick={() => handleOpenTokenGallery(token)}
-                    className="relative overflow-hidden w-full py-2.5 pr-3 pl-3.5 rounded-xl mtg-btn text-left flex items-center gap-3 active:scale-[0.99] transition-all"
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-y-0 left-0 w-[4px] pointer-events-none"
-                      style={{ background: getManaIdentityBackground(token.colors, 'vertical') }}
-                    />
-                    <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-[#100D0A] border border-[#D4AF66]/25 flex-shrink-0">
-                      {token.artUri ? (
-                        <img
-                          src={token.artUri}
-                          alt={token.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center font-display text-app-brass/60 text-xs font-bold">
-                          {token.name.charAt(0)}
+            <div className="relative flex-1 min-h-0 overflow-hidden">
+              <div
+                ref={listRef}
+                onScroll={handleListScroll}
+                className="relative h-full overflow-y-auto space-y-2 no-scrollbar pr-0.5"
+              >
+                {filteredTokens.length === 0 ? (
+                  <div className="py-10 text-center font-rules italic text-[14px] text-app-muted">
+                    No tokens match &ldquo;{tokenSearch}&rdquo;.
+                  </div>
+                ) : (
+                  (() => {
+                    const seenLetters = new Set<string>();
+                    return filteredTokens.map((token) => {
+                      const letter = getTokenIndexLetter(token.name);
+                      const isFirstForLetter = !seenLetters.has(letter);
+                      if (isFirstForLetter) seenLetters.add(letter);
+
+                      return (
+                        <div
+                          key={token.scryfallId}
+                          data-letter-anchor={isFirstForLetter ? `art-${letter}` : undefined}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleOpenTokenGallery(token)}
+                            className="relative overflow-hidden w-full py-2.5 pr-3 pl-3.5 rounded-xl mtg-btn text-left flex items-center gap-3 active:scale-[0.99] transition-all"
+                          >
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-y-0 left-0 w-[4px] pointer-events-none"
+                              style={{
+                                background: getManaIdentityBackground(token.colors, 'vertical'),
+                              }}
+                            />
+                            <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-[#100D0A] border border-[#D4AF66]/25 flex-shrink-0">
+                              {token.artUri ? (
+                                <img
+                                  src={token.artUri}
+                                  alt={token.name}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center font-display text-app-brass/60 text-xs font-bold">
+                                  {token.name.charAt(0)}
+                                </div>
+                              )}
+                              {token.power && token.toughness && (
+                                <span className="absolute bottom-0.5 right-0.5 px-1 py-[1px] rounded text-[9px] font-extrabold leading-tight tabular-nums mtg-pt-glass text-[#F6EEDD]">
+                                  {token.power}/{token.toughness}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="font-display font-bold text-[15px] text-[#F6EEDD] truncate tracking-wide">
+                                {token.name}
+                              </div>
+                              <div className="font-rules italic text-[12px] text-app-muted truncate mt-0.5">
+                                {token.setName
+                                  ? `${token.setName.replace(/\s+Tokens$/i, '')} (${token.setCode})`
+                                  : token.artist
+                                  ? `Art by ${token.artist}`
+                                  : token.typeLine.replace(/^Token\s+/i, '')}
+                              </div>
+                            </div>
+
+                            <span className="px-2.5 py-1 rounded-lg mtg-well font-display text-[10px] font-bold tracking-wider uppercase text-[#F4DFA6] flex-shrink-0">
+                              Change
+                            </span>
+                          </button>
                         </div>
-                      )}
-                      {token.power && token.toughness && (
-                        <span className="absolute bottom-0.5 right-0.5 px-1 py-[1px] rounded text-[9px] font-extrabold leading-tight tabular-nums mtg-pt-glass text-[#F6EEDD]">
-                          {token.power}/{token.toughness}
-                        </span>
-                      )}
-                    </div>
+                      );
+                    });
+                  })()
+                )}
+              </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="font-display font-bold text-[15px] text-[#F6EEDD] truncate tracking-wide">
-                        {token.name}
-                      </div>
-                      <div className="font-rules italic text-[12px] text-app-muted truncate mt-0.5">
-                        {token.setName
-                          ? `${token.setName.replace(/\s+Tokens$/i, '')} (${token.setCode})`
-                          : token.artist
-                          ? `Art by ${token.artist}`
-                          : token.typeLine.replace(/^Token\s+/i, '')}
-                      </div>
-                    </div>
-
-                    <span className="px-2.5 py-1 rounded-lg mtg-well font-display text-[10px] font-bold tracking-wider uppercase text-[#F4DFA6] flex-shrink-0">
-                      Change
-                    </span>
-                  </button>
-                ))
+              {showAlphabetRail && (
+                <AlphabetIndexRail
+                  letters={tokenLetters}
+                  currentLetter={currentLetter ?? tokenLetters[0] ?? null}
+                  isVisible={railVisible}
+                  onSelectLetter={scrollToLetter}
+                  onScrubChange={(scrubbing) => {
+                    scrubbingRef.current = scrubbing;
+                    if (scrubbing) {
+                      setRailVisible(true);
+                      if (hideTimerRef.current !== null) {
+                        window.clearTimeout(hideTimerRef.current);
+                      }
+                    } else {
+                      scheduleRailHide();
+                    }
+                  }}
+                />
               )}
             </div>
           </div>
