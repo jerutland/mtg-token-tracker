@@ -1037,18 +1037,20 @@ export default function App() {
                             <h3 className="font-display font-bold text-[16px] leading-snug text-[#F6EEDD] truncate tracking-wide">
                               {deck.name}
                             </h3>
-                            <div className="flex items-center flex-wrap gap-1.5 mt-1">
-                              <span className="text-xs text-app-muted tabular-nums">
+                            <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
+                              <span
+                                className={`px-2 py-1 rounded-full text-[11px] font-semibold border tabular-nums leading-none ${
+                                  deckOnField > 0
+                                    ? 'bg-[#D4AF66]/18 text-[#F4DFA6] border-[#D4AF66]/40'
+                                    : 'bg-[#221C17] text-app-muted border-[#D4AF66]/18'
+                                }`}
+                              >
                                 {deck.tokens.length} tokens
+                                {deckOnField > 0 ? ` · ${deckOnField} in play` : ''}
                               </span>
                               {deck.source && SOURCE_LABELS[deck.source] && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#221C17] text-app-muted border border-[#D4AF66]/18 leading-none">
+                                <span className="px-2 py-1 rounded-full text-[10px] font-medium bg-[#1B1612] text-app-muted border border-[#D4AF66]/15 leading-none">
                                   {SOURCE_LABELS[deck.source]}
-                                </span>
-                              )}
-                              {deckOnField > 0 && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#D4AF66]/18 text-[#F4DFA6] border border-[#D4AF66]/35 tabular-nums leading-none">
-                                  {deckOnField} in play
                                 </span>
                               )}
                             </div>
