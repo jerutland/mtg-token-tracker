@@ -224,7 +224,7 @@ export function DeckSettingsModal({
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
 
       {/* Fixed-height modal sheet for consistent layout */}
-      <div className="relative w-full max-w-[440px] h-[min(620px,88dvh)] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in overflow-hidden flex flex-col">
+      <div className="relative w-full max-w-[440px] sm:max-w-[520px] h-[min(620px,90dvh)] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 flex-shrink-0 gap-2">
           <div className="flex items-center gap-2 min-w-0">

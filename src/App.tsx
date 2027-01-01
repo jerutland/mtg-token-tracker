@@ -99,6 +99,8 @@ export default function App() {
   const pagerRef = useRef<HTMLDivElement>(null);
   const catalogListRef = useRef<HTMLDivElement>(null);
   const fieldListRef = useRef<HTMLDivElement>(null);
+  const currentScreenRef = useRef<Screen>('decks');
+  const lastPagerWidthRef = useRef<number>(0);
   const scrollRafRef = useRef<number | null>(null);
   const catalogHideTimerRef = useRef<number | null>(null);
   const fieldHideTimerRef = useRef<number | null>(null);
@@ -178,11 +180,18 @@ export default function App() {
     }
   }, [activeDeckId, boardModifiersByDeck]);
 
+  // Keep ref in sync with currentScreen for resize/fold observers
+  useEffect(() => {
+    currentScreenRef.current = currentScreen;
+  }, [currentScreen]);
+
   // Programmatic smooth scroll to a screen
   const navigateToScreen = useCallback((screen: Screen) => {
+    currentScreenRef.current = screen;
     setCurrentScreen(screen);
     const pager = pagerRef.current;
     if (!pager) return;
+    lastPagerWidthRef.current = pager.clientWidth;
     const index = SCREENS.indexOf(screen);
     if (index >= 0) {
       pager.scrollTo({
@@ -199,9 +208,20 @@ export default function App() {
       scrollRafRef.current = null;
       const pager = pagerRef.current;
       if (!pager || pager.clientWidth === 0) return;
+
+      // Ignore synthetic scroll shifts triggered by rotation or foldable screen resize
+      if (lastPagerWidthRef.current > 0 && pager.clientWidth !== lastPagerWidthRef.current) {
+        lastPagerWidthRef.current = pager.clientWidth;
+        const idx = SCREENS.indexOf(currentScreenRef.current);
+        pager.scrollTo({ left: idx * pager.clientWidth, behavior: 'auto' });
+        return;
+      }
+
+      lastPagerWidthRef.current = pager.clientWidth;
       const idx = Math.round(pager.scrollLeft / pager.clientWidth);
       const nextScreen = SCREENS[Math.max(0, Math.min(SCREENS.length - 1, idx))];
       if (nextScreen) {
+        currentScreenRef.current = nextScreen;
         setCurrentScreen(nextScreen);
       }
     });
@@ -274,17 +294,31 @@ export default function App() {
     };
   }, []);
 
-  // Re-align scroll position on window resize
+  // Re-align scroll position on window resize, orientation change, or foldable posture change
   useEffect(() => {
-    const onResize = () => {
+    const alignPager = () => {
       const pager = pagerRef.current;
-      if (!pager) return;
-      const index = SCREENS.indexOf(currentScreen);
+      if (!pager || pager.clientWidth === 0) return;
+      lastPagerWidthRef.current = pager.clientWidth;
+      const index = SCREENS.indexOf(currentScreenRef.current);
       pager.scrollTo({ left: index * pager.clientWidth, behavior: 'auto' });
     };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [currentScreen]);
+
+    window.addEventListener('resize', alignPager);
+    window.addEventListener('orientationchange', alignPager);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && pagerRef.current) {
+      observer = new ResizeObserver(alignPager);
+      observer.observe(pagerRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('resize', alignPager);
+      window.removeEventListener('orientationchange', alignPager);
+      observer?.disconnect();
+    };
+  }, []);
 
   const handleImportDeck = async (parsed: ParsedDeckInput, deckNameOverride?: string) => {
     const { deck } = await importParsedDeck(parsed, deckNameOverride);
@@ -927,8 +961,8 @@ export default function App() {
 
   return (
     <div className="h-[100dvh] w-full tabletop-bg text-app-ink flex justify-center overflow-hidden">
-      {/* Mobile-first carved grimoire frame */}
-      <div className="relative flex flex-col w-full max-w-[440px] h-full sm:border-x sm:border-[#D4AF66]/[0.14] bg-transparent">
+      {/* Mobile-first carved grimoire frame — expands gracefully on landscape & foldables */}
+      <div className="relative flex flex-col w-full max-w-[960px] h-full lg:border-x lg:border-[#D4AF66]/[0.14] bg-transparent">
         {/* Horizontal swipe pager (all 3 screens mounted side-by-side) */}
         <div
           ref={pagerRef}
@@ -942,7 +976,7 @@ export default function App() {
         >
           {/* SCREEN 1: DECKS */}
           <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
-            <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 flex items-center justify-between gap-2.5">
+            <header className="landscape-header px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 flex items-center justify-between gap-2.5">
               <div className="min-w-0">
                 <h1 className="font-display text-xl font-bold tracking-wider text-[#F6EEDD] truncate">
                   Deck List
@@ -1021,6 +1055,7 @@ export default function App() {
                 </div>
               ) : (
                 <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {decks.map((deck) => {
                     const isSelected = deck.id === activeDeckId;
                     const previewArts = deck.tokens.filter((t) => t.artUri).slice(0, 4);
@@ -1139,6 +1174,7 @@ export default function App() {
                       </div>
                     );
                   })}
+                  </div>
 
                   <button
                     type="button"
@@ -1155,7 +1191,7 @@ export default function App() {
 
           {/* SCREEN 2: TOKEN CATALOG */}
           <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
-            <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 space-y-2.5">
+            <header className="landscape-header px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h1 className="font-display text-lg font-bold tracking-wider text-[#F6EEDD] truncate">
                   {activeDeck ? activeDeck.name : 'Token Catalog'}
@@ -1210,57 +1246,59 @@ export default function App() {
                 )}
               </div>
 
-              {/* Search bar */}
-              <div className="relative">
-                <Search
-                  size={15}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-brass/65 pointer-events-none"
-                />
-                <input
-                  type="text"
-                  value={catalogSearch}
-                  onChange={(e) => setCatalogSearch(e.target.value)}
-                  placeholder="Search tokens, types, keywords..."
-                  className="w-full pl-9 pr-9 py-2 text-sm mtg-well rounded-xl text-app-ink placeholder-[#746A5B] focus:outline-none focus:border-[#D4AF66]/60 transition-colors"
-                />
-                {catalogSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setCatalogSearch('')}
-                    aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-app-muted hover:text-[#F4DFA6]"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-
-              {/* Quick filter pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {(
-                  [
-                    { id: 'all', label: 'All' },
-                    { id: 'active', label: `On field (${activeBattlefieldEntries.length})` },
-                    { id: 'creature', label: 'Creatures' },
-                    { id: 'artifact', label: 'Artifacts & more' },
-                  ] as { id: CatalogFilter; label: string }[]
-                ).map((chip) => {
-                  const active = catalogFilter === chip.id;
-                  return (
+              {/* Search bar + quick filter pills (stacks in portrait, single row in landscape/foldable) */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div className="relative sm:flex-1 min-w-0">
+                  <Search
+                    size={15}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-brass/65 pointer-events-none"
+                  />
+                  <input
+                    type="text"
+                    value={catalogSearch}
+                    onChange={(e) => setCatalogSearch(e.target.value)}
+                    placeholder="Search tokens, types, keywords..."
+                    className="w-full pl-9 pr-9 py-2 text-sm mtg-well rounded-xl text-app-ink placeholder-[#746A5B] focus:outline-none focus:border-[#D4AF66]/60 transition-colors"
+                  />
+                  {catalogSearch && (
                     <button
-                      key={chip.id}
                       type="button"
-                      onClick={() => setCatalogFilter(chip.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
-                        active
-                          ? 'mtg-btn-active'
-                          : 'mtg-btn text-app-muted hover:text-app-ink'
-                      }`}
+                      onClick={() => setCatalogSearch('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-app-muted hover:text-[#F4DFA6]"
                     >
-                      {chip.label}
+                      <X size={14} />
                     </button>
-                  );
-                })}
+                  )}
+                </div>
+
+                {/* Quick filter pills */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-shrink-0">
+                  {(
+                    [
+                      { id: 'all', label: 'All' },
+                      { id: 'active', label: `On field (${activeBattlefieldEntries.length})` },
+                      { id: 'creature', label: 'Creatures' },
+                      { id: 'artifact', label: 'Artifacts & more' },
+                    ] as { id: CatalogFilter; label: string }[]
+                  ).map((chip) => {
+                    const active = catalogFilter === chip.id;
+                    return (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() => setCatalogFilter(chip.id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
+                          active
+                            ? 'mtg-btn-active'
+                            : 'mtg-btn text-app-muted hover:text-app-ink'
+                        }`}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </header>
             <div className="wubrg-divider flex-shrink-0" />
@@ -1309,30 +1347,34 @@ export default function App() {
                 ) : (
                   (() => {
                     const seenLetters = new Set<string>();
-                    return filteredTokens.map((token) => {
-                      const letter = getTokenIndexLetter(token.name);
-                      const isFirstForLetter = !seenLetters.has(letter);
-                      if (isFirstForLetter) seenLetters.add(letter);
+                    return (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {filteredTokens.map((token) => {
+                          const letter = getTokenIndexLetter(token.name);
+                          const isFirstForLetter = !seenLetters.has(letter);
+                          if (isFirstForLetter) seenLetters.add(letter);
 
-                      return (
-                        <div
-                          key={token.scryfallId}
-                          data-letter-anchor={isFirstForLetter ? `catalog-${letter}` : undefined}
-                        >
-                          <CatalogTokenRow
-                            token={token}
-                            activeCount={activeBoard[token.scryfallId]?.activeCount || 0}
-                            engagedCount={activeBoard[token.scryfallId]?.engagedCount || 0}
-                            tappedCount={activeBoard[token.scryfallId]?.tappedCount || 0}
-                            sickCount={activeBoard[token.scryfallId]?.sickCount || 0}
-                            tokenMultiplier={activeModifiers.tokenMultiplier}
-                            onActivate={() => handleActivate(token)}
-                            onDeactivate={() => handleDeactivate(token)}
-                            onPreview={() => handleTokenPreview(token)}
-                          />
-                        </div>
-                      );
-                    });
+                          return (
+                            <div
+                              key={token.scryfallId}
+                              data-letter-anchor={isFirstForLetter ? `catalog-${letter}` : undefined}
+                            >
+                              <CatalogTokenRow
+                                token={token}
+                                activeCount={activeBoard[token.scryfallId]?.activeCount || 0}
+                                engagedCount={activeBoard[token.scryfallId]?.engagedCount || 0}
+                                tappedCount={activeBoard[token.scryfallId]?.tappedCount || 0}
+                                sickCount={activeBoard[token.scryfallId]?.sickCount || 0}
+                                tokenMultiplier={activeModifiers.tokenMultiplier}
+                                onActivate={() => handleActivate(token)}
+                                onDeactivate={() => handleDeactivate(token)}
+                                onPreview={() => handleTokenPreview(token)}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
                   })()
                 )}
               </div>
@@ -1364,7 +1406,7 @@ export default function App() {
           {/* SCREEN 3: ACTIVE BATTLEFIELD (with Control / Board View toggle) */}
           <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
             <div className="flex-1 flex flex-col overflow-hidden">
-              <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 space-y-2.5">
+              <header className="landscape-header px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <h1 className="font-display text-xl font-bold tracking-wider text-[#F6EEDD] truncate">
@@ -1587,40 +1629,44 @@ export default function App() {
                   ) : (
                     (() => {
                       const seenLetters = new Set<string>();
-                      return activeBattlefieldEntries.map(({ token, state }) => {
-                        const letter = getTokenIndexLetter(token.name);
-                        const isFirstForLetter = !seenLetters.has(letter);
-                        if (isFirstForLetter) seenLetters.add(letter);
+                      return (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
+                          {activeBattlefieldEntries.map(({ token, state }) => {
+                            const letter = getTokenIndexLetter(token.name);
+                            const isFirstForLetter = !seenLetters.has(letter);
+                            if (isFirstForLetter) seenLetters.add(letter);
 
-                        return (
-                          <div
-                            key={token.scryfallId}
-                            data-letter-anchor={isFirstForLetter ? `field-${letter}` : undefined}
-                          >
-                            <BattlefieldTokenRow
-                              token={token}
-                              activeCount={state.activeCount}
-                              engagedCount={state.engagedCount}
-                              tappedCount={state.tappedCount || 0}
-                              sickCount={state.sickCount || 0}
-                              powerMod={activeModifiers.powerMod}
-                              toughnessMod={activeModifiers.toughnessMod}
-                              tokenMultiplier={activeModifiers.tokenMultiplier}
-                              onActivate={() => handleActivate(token)}
-                              onDeactivate={() => handleDeactivate(token)}
-                              onAttack={() => handleEngageOne(token)}
-                              onAttackAll={() => handleEngageAll(token)}
-                              onUnengage={() => handleUnengageOne(token)}
-                              onKillEngaged={() => handleKillEngaged(token)}
-                              onTap={() => handleTapOne(token)}
-                              onTapAll={() => handleTapAll(token)}
-                              onUntap={() => handleUntapOne(token)}
-                              onSacrifice={() => handleSacrifice(token)}
-                              onPreview={() => handleTokenPreview(token)}
-                            />
-                          </div>
-                        );
-                      });
+                            return (
+                              <div
+                                key={token.scryfallId}
+                                data-letter-anchor={isFirstForLetter ? `field-${letter}` : undefined}
+                              >
+                                <BattlefieldTokenRow
+                                  token={token}
+                                  activeCount={state.activeCount}
+                                  engagedCount={state.engagedCount}
+                                  tappedCount={state.tappedCount || 0}
+                                  sickCount={state.sickCount || 0}
+                                  powerMod={activeModifiers.powerMod}
+                                  toughnessMod={activeModifiers.toughnessMod}
+                                  tokenMultiplier={activeModifiers.tokenMultiplier}
+                                  onActivate={() => handleActivate(token)}
+                                  onDeactivate={() => handleDeactivate(token)}
+                                  onAttack={() => handleEngageOne(token)}
+                                  onAttackAll={() => handleEngageAll(token)}
+                                  onUnengage={() => handleUnengageOne(token)}
+                                  onKillEngaged={() => handleKillEngaged(token)}
+                                  onTap={() => handleTapOne(token)}
+                                  onTapAll={() => handleTapAll(token)}
+                                  onUntap={() => handleUntapOne(token)}
+                                  onSacrifice={() => handleSacrifice(token)}
+                                  onPreview={() => handleTokenPreview(token)}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
                     })()
                   )}
                 </div>
@@ -1655,13 +1701,13 @@ export default function App() {
         <div className="wubrg-divider flex-shrink-0" />
         <nav
           aria-label="Primary navigation"
-          className="dock-glass px-3 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] flex-shrink-0"
+          className="landscape-dock dock-glass px-3 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] flex-shrink-0"
         >
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5 max-w-[540px] mx-auto">
             <button
               type="button"
               onClick={() => navigateToScreen('decks')}
-              className={`h-11 rounded-xl flex items-center justify-center gap-2 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
+              className={`landscape-dock-btn h-11 rounded-xl flex items-center justify-center gap-2 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
                 currentScreen === 'decks'
                   ? 'mtg-btn-active'
                   : 'text-app-muted hover:text-app-ink border border-transparent'
@@ -1674,7 +1720,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateToScreen('catalog')}
-              className={`h-11 rounded-xl flex items-center justify-center gap-2 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
+              className={`landscape-dock-btn h-11 rounded-xl flex items-center justify-center gap-2 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
                 currentScreen === 'catalog'
                   ? 'mtg-btn-active'
                   : 'text-app-muted hover:text-app-ink border border-transparent'
@@ -1687,7 +1733,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateToScreen('battlefield')}
-              className={`h-11 rounded-xl flex items-center justify-center gap-1.5 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
+              className={`landscape-dock-btn h-11 rounded-xl flex items-center justify-center gap-1.5 font-display text-[11px] font-bold tracking-wider transition-all active:scale-[0.97] ${
                 currentScreen === 'battlefield'
                   ? hasEngagedTokens
                     ? 'mtg-btn-combat'

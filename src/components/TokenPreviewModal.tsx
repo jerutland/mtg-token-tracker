@@ -80,18 +80,18 @@ export function TokenPreviewModal({
         aria-hidden="true"
       />
 
-      {/* Modal content: Card + optional side Modifiers panel */}
+      {/* Modal content: Card + optional side Modifiers panel (height-capped for landscape phones) */}
       <div
-        className={`relative w-full flex flex-col items-center gap-3 animate-scale-in ${
+        className={`relative w-full flex flex-col items-center gap-2.5 animate-scale-in ${
           hasAnyActiveModifier ? 'max-w-[430px] sm:max-w-[540px]' : 'max-w-[340px]'
         }`}
         role="dialog"
         aria-modal="true"
         aria-label={name ? `${name} card preview` : 'Card preview'}
       >
-        <div className="w-full flex items-stretch justify-center gap-2.5 sm:gap-3.5">
+        <div className="w-full flex items-stretch justify-center gap-2.5 sm:gap-3.5 max-h-[78dvh]">
           {/* Unobstructed Scryfall card frame */}
-          <div className="relative flex-1 min-w-0 max-w-[340px] aspect-card rounded-[16px] sm:rounded-[18px] overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass">
+          <div className="relative h-[min(475px,76dvh)] max-w-[340px] flex-shrink min-w-0 aspect-card rounded-[16px] sm:rounded-[18px] overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass">
             <button
               type="button"
               onClick={onClose}
@@ -110,7 +110,7 @@ export function TokenPreviewModal({
 
           {/* Side panel: Active Modifiers next to the card */}
           {hasAnyActiveModifier && modifiers && (
-            <aside className="w-[126px] sm:w-[178px] flex-shrink-0 mtg-panel border border-[#D4AF66]/35 rounded-2xl p-2.5 sm:p-3.5 flex flex-col gap-2.5 overflow-y-auto max-h-[72dvh] no-scrollbar shadow-2xl">
+            <aside className="w-[126px] sm:w-[178px] flex-shrink-0 mtg-panel border border-[#D4AF66]/35 rounded-2xl p-2.5 sm:p-3.5 flex flex-col gap-2.5 overflow-y-auto max-h-[76dvh] no-scrollbar shadow-2xl">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
                   <Sparkles size={13} className="text-[#F4DFA6] flex-shrink-0" />

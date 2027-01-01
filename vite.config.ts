@@ -194,6 +194,7 @@ export default defineConfig({
     deckImportProxyPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: null,
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
         navigateFallbackDenylist: [/^\/api\//],
@@ -221,7 +222,7 @@ export default defineConfig({
         theme_color: '#0D0B09',
         background_color: '#0D0B09',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         scope: '/',
         start_url: '/',
         share_target: {

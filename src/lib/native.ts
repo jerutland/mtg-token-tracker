@@ -7,6 +7,21 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
  */
 export async function initNativeShell(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
+
+  // Ensure no legacy PWA Service Worker intercepts bundled APK assets across app updates
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+      .catch(() => {});
+  }
+  if (typeof caches !== 'undefined') {
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .catch(() => {});
+  }
+
   // On Android, MainActivity handles EdgeToEdge, dark system bars, and insets natively
   if (Capacitor.getPlatform() === 'android') return;
 

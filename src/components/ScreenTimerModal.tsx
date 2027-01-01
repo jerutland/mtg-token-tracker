@@ -60,8 +60,8 @@ export function ScreenTimerModal({
     >
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative w-full max-w-[440px] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4">
+      <div className="relative w-full max-w-[440px] sm:max-w-[500px] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in max-h-[90dvh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 flex-shrink-0">
           <div className="flex items-center gap-2">
             {option === 'off' ? (
               <Moon size={17} className="text-app-muted" />
@@ -84,9 +84,9 @@ export function ScreenTimerModal({
             <X size={18} />
           </button>
         </div>
-        <div className="wubrg-divider" />
+        <div className="wubrg-divider flex-shrink-0" />
 
-        <div className="p-5 space-y-4">
+        <div className="p-5 space-y-4 overflow-y-auto no-scrollbar">
           <p className="font-rules italic text-[14px] text-app-muted leading-snug">
             Keep your screen awake during Commander games. Timed modes reset automatically whenever
             you tap the screen, then let your phone sleep if left idle after a game.

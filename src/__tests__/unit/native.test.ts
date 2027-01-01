@@ -39,15 +39,34 @@ describe('native helpers', () => {
     delete window.MtgScreenAwake;
   });
 
-  it('initNativeShell skips web & android, and configures StatusBar on iOS', async () => {
+  it('initNativeShell skips web & android StatusBar, purges legacy SW/caches on native, and configures StatusBar on iOS', async () => {
+    const unregisterMock = vi.fn().mockResolvedValue(true);
+    const getRegistrationsMock = vi.fn().mockResolvedValue([{ unregister: unregisterMock }]);
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: { getRegistrations: getRegistrationsMock },
+      configurable: true,
+    });
+    const deleteCacheMock = vi.fn().mockResolvedValue(true);
+    const keysCacheMock = vi.fn().mockResolvedValue(['workbox-precache-v2']);
+    Object.defineProperty(globalThis, 'caches', {
+      value: { keys: keysCacheMock, delete: deleteCacheMock },
+      configurable: true,
+    });
+
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
     await initNativeShell();
     expect(statusBarMocks.setStyle).not.toHaveBeenCalled();
+    expect(getRegistrationsMock).not.toHaveBeenCalled();
 
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
     await initNativeShell();
+    await Promise.resolve();
     expect(statusBarMocks.setStyle).not.toHaveBeenCalled();
+    expect(getRegistrationsMock).toHaveBeenCalled();
+    expect(unregisterMock).toHaveBeenCalled();
+    expect(keysCacheMock).toHaveBeenCalled();
+    expect(deleteCacheMock).toHaveBeenCalledWith('workbox-precache-v2');
 
     vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
     await initNativeShell();

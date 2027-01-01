@@ -168,7 +168,13 @@ export function BoardSummaryGrid({
   const sortedItems = sortEntriesByAbility(entries, modifiers);
 
   return (
-    <div className={`grid ${isCompact ? 'grid-cols-3 gap-2' : 'grid-cols-2 gap-2.5'}`}>
+    <div
+      className={`grid ${
+        isCompact
+          ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2'
+          : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5'
+      }`}
+    >
       {sortedItems.map(({ token, state, keywords }) => {
         const sick = state.sickCount || 0;
         const tapped = state.tappedCount || 0;
@@ -200,7 +206,7 @@ export function BoardSummaryGrid({
             type="button"
             onClick={() => onPreview(token)}
             className={`group relative rounded-xl overflow-hidden text-left transition-all active:scale-[0.97] border ${
-              isCompact ? 'aspect-[4/5]' : 'aspect-square'
+              isCompact ? 'aspect-[4/5] sm:aspect-square' : 'aspect-square'
             } ${
               isAttacking
                 ? 'border-[#C83E37] shadow-combat'

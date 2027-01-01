@@ -1,6 +1,7 @@
 package com.mtgtokentracker.app;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -82,7 +83,24 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyDarkSystemBars();
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().post(() -> {
+                applyDarkSystemBars();
+                ViewCompat.requestApplyInsets(getBridge().getWebView());
+            });
+        }
+    }
+
     private void applyDarkSystemBars() {
+        EdgeToEdge.enable(
+            this,
+            SystemBarStyle.dark(GRIMOIRE_BG),
+            SystemBarStyle.dark(GRIMOIRE_BG)
+        );
         WindowInsetsControllerCompat controller =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (controller != null) {

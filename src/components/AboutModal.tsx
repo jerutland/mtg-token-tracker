@@ -33,8 +33,8 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-[440px] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4">
+      <div className="relative w-full max-w-[440px] sm:max-w-[500px] mtg-panel border border-[#D4AF66]/30 rounded-t-2xl sm:rounded-2xl shadow-2xl animate-scale-in max-h-[90dvh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 flex-shrink-0">
           <div>
             <h2
               id="about-modal-title"
@@ -55,9 +55,9 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
             <X size={18} />
           </button>
         </div>
-        <div className="wubrg-divider" />
+        <div className="wubrg-divider flex-shrink-0" />
 
-        <div className="p-5 space-y-3.5 text-xs text-app-muted leading-relaxed">
+        <div className="p-5 space-y-3.5 text-xs text-app-muted leading-relaxed overflow-y-auto no-scrollbar">
           <div className="p-3.5 rounded-xl mtg-well space-y-1.5">
             <h3 className="font-display text-[11px] font-bold tracking-wider uppercase text-[#E6CFA0]">
               Privacy

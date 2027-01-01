@@ -460,4 +460,64 @@ describe('App End-to-End Integration Flows', () => {
       expect(screen.getByDisplayValue('Shared Deck')).toBeInTheDocument();
     });
   });
+
+  it('re-aligns horizontal pager on landscape rotation and Pixel Fold width changes without drifting screens', async () => {
+    const user = userEvent.setup();
+    const observeCallbacks: Array<() => void> = [];
+    const OriginalResizeObserver = globalThis.ResizeObserver;
+
+    class MockResizeObserver {
+      private cb: () => void;
+      constructor(cb: () => void) {
+        this.cb = cb;
+        observeCallbacks.push(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
+
+    try {
+      render(<App />);
+      const pager = document.querySelector('.pager-track') as HTMLElement;
+      const scrollToSpy = vi.spyOn(pager, 'scrollTo');
+
+      let currentWidth = 411;
+      Object.defineProperty(pager, 'clientWidth', {
+        get: () => currentWidth,
+        configurable: true,
+      });
+
+      // Navigate to Field (index 2) while folded at 411px
+      const nav = screen.getByRole('navigation', { name: /primary navigation/i });
+      await user.click(within(nav).getByRole('button', { name: /field/i }));
+      expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 822, behavior: 'smooth' });
+
+      // Simulate Pixel Fold unfolding to 791px while browser fires a synthetic scroll event
+      currentWidth = 791;
+      pager.scrollLeft = 411;
+      fireEvent.scroll(pager);
+      await new Promise((r) => setTimeout(r, 30));
+
+      // Must re-align to index 2 * 791 = 1582 instead of drifting back to Catalog/Deck List
+      expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 1582, behavior: 'auto' });
+
+      // Simulate landscape rotation to 873px via orientationchange + ResizeObserver
+      currentWidth = 873;
+      act(() => {
+        window.dispatchEvent(new Event('orientationchange'));
+        observeCallbacks.forEach((cb) => cb());
+      });
+      expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 1746, behavior: 'auto' });
+
+      // Normal user swipe at steady 873px width updates active screen
+      pager.scrollLeft = 873;
+      fireEvent.scroll(pager);
+      await new Promise((r) => setTimeout(r, 30));
+      expect(within(nav).getByRole('button', { name: /catalog/i }).className).toContain('mtg-btn-active');
+    } finally {
+      globalThis.ResizeObserver = OriginalResizeObserver;
+    }
+  });
 });

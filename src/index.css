@@ -223,6 +223,28 @@
   scroll-snap-stop: always;
 }
 
+/* Compact chrome on short landscape phones (e.g. 850x390) while keeping tall foldables spacious */
+@media (orientation: landscape) and (max-height: 520px) {
+  .landscape-header {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+    row-gap: 0.35rem !important;
+  }
+
+  .landscape-header > * + * {
+    margin-top: 0.35rem !important;
+  }
+
+  .landscape-dock {
+    padding-top: 0.3rem !important;
+    padding-bottom: max(0.3rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  .landscape-dock-btn {
+    height: 2.25rem !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
