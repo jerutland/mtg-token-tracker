@@ -101,6 +101,8 @@ export default function App() {
   const fieldListRef = useRef<HTMLDivElement>(null);
   const currentScreenRef = useRef<Screen>('decks');
   const lastPagerWidthRef = useRef<number>(0);
+  const programmaticTargetRef = useRef<Screen | null>(null);
+  const programmaticTimerRef = useRef<number | null>(null);
   const scrollRafRef = useRef<number | null>(null);
   const catalogHideTimerRef = useRef<number | null>(null);
   const fieldHideTimerRef = useRef<number | null>(null);
@@ -194,8 +196,25 @@ export default function App() {
     lastPagerWidthRef.current = pager.clientWidth;
     const index = SCREENS.indexOf(screen);
     if (index >= 0) {
+      const targetLeft = index * pager.clientWidth;
+      if (programmaticTimerRef.current !== null) {
+        window.clearTimeout(programmaticTimerRef.current);
+        programmaticTimerRef.current = null;
+      }
+
+      // Lock out intermediate onScroll updates while smooth scrolling so the tab pill never flickers back
+      if (Math.abs(pager.scrollLeft - targetLeft) > 2) {
+        programmaticTargetRef.current = screen;
+        programmaticTimerRef.current = window.setTimeout(() => {
+          programmaticTargetRef.current = null;
+          programmaticTimerRef.current = null;
+        }, 500);
+      } else {
+        programmaticTargetRef.current = null;
+      }
+
       pager.scrollTo({
-        left: index * pager.clientWidth,
+        left: targetLeft,
         behavior: 'smooth',
       });
     }
@@ -218,6 +237,21 @@ export default function App() {
       }
 
       lastPagerWidthRef.current = pager.clientWidth;
+
+      // Ignore intermediate scroll frames while a tab-click smooth scroll is in flight
+      if (programmaticTargetRef.current !== null) {
+        const targetIdx = SCREENS.indexOf(programmaticTargetRef.current);
+        const targetLeft = targetIdx * pager.clientWidth;
+        if (Math.abs(pager.scrollLeft - targetLeft) <= 2) {
+          programmaticTargetRef.current = null;
+          if (programmaticTimerRef.current !== null) {
+            window.clearTimeout(programmaticTimerRef.current);
+            programmaticTimerRef.current = null;
+          }
+        }
+        return;
+      }
+
       const idx = Math.round(pager.scrollLeft / pager.clientWidth);
       const nextScreen = SCREENS[Math.max(0, Math.min(SCREENS.length - 1, idx))];
       if (nextScreen) {
@@ -229,6 +263,15 @@ export default function App() {
 
   // Desktop mouse-drag swipe support (touch uses native CSS scroll-snap automatically)
   const handleMousePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Any manual touch/drag immediately hands control back to swipe scroll tracking
+    if (programmaticTargetRef.current !== null) {
+      programmaticTargetRef.current = null;
+      if (programmaticTimerRef.current !== null) {
+        window.clearTimeout(programmaticTimerRef.current);
+        programmaticTimerRef.current = null;
+      }
+    }
+
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     const target = e.target as HTMLElement;
     if (target.closest('button, input, textarea, a, select, [data-no-pager="true"]')) return;
@@ -284,6 +327,9 @@ export default function App() {
     return () => {
       if (scrollRafRef.current !== null) {
         window.cancelAnimationFrame(scrollRafRef.current);
+      }
+      if (programmaticTimerRef.current !== null) {
+        window.clearTimeout(programmaticTimerRef.current);
       }
       if (catalogHideTimerRef.current !== null) {
         window.clearTimeout(catalogHideTimerRef.current);
@@ -960,9 +1006,9 @@ export default function App() {
   );
 
   return (
-    <div className="h-[100dvh] w-full tabletop-bg text-app-ink flex justify-center overflow-hidden">
-      {/* Mobile-first carved grimoire frame — expands gracefully on landscape & foldables */}
-      <div className="relative flex flex-col w-full max-w-[960px] h-full lg:border-x lg:border-[#D4AF66]/[0.14] bg-transparent">
+    <div className="h-[100dvh] w-full tabletop-bg text-app-ink flex overflow-hidden">
+      {/* Full-bleed responsive carved grimoire frame across phones, foldables, and tablets */}
+      <div className="relative flex flex-col w-full h-full bg-transparent">
         {/* Horizontal swipe pager (all 3 screens mounted side-by-side) */}
         <div
           ref={pagerRef}
@@ -1055,7 +1101,7 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                   {decks.map((deck) => {
                     const isSelected = deck.id === activeDeckId;
                     const previewArts = deck.tokens.filter((t) => t.artUri).slice(0, 4);
@@ -1348,7 +1394,7 @@ export default function App() {
                   (() => {
                     const seenLetters = new Set<string>();
                     return (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-2.5">
                         {filteredTokens.map((token) => {
                           const letter = getTokenIndexLetter(token.name);
                           const isFirstForLetter = !seenLetters.has(letter);
@@ -1630,7 +1676,7 @@ export default function App() {
                     (() => {
                       const seenLetters = new Set<string>();
                       return (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 items-start">
                           {activeBattlefieldEntries.map(({ token, state }) => {
                             const letter = getTokenIndexLetter(token.name);
                             const isFirstForLetter = !seenLetters.has(letter);
@@ -1701,9 +1747,9 @@ export default function App() {
         <div className="wubrg-divider flex-shrink-0" />
         <nav
           aria-label="Primary navigation"
-          className="landscape-dock dock-glass px-3 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] flex-shrink-0"
+          className="landscape-dock dock-glass px-3 sm:px-4 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] flex-shrink-0"
         >
-          <div className="grid grid-cols-3 gap-1.5 max-w-[540px] mx-auto">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 w-full">
             <button
               type="button"
               onClick={() => navigateToScreen('decks')}

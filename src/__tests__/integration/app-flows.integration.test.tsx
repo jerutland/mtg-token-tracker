@@ -467,9 +467,7 @@ describe('App End-to-End Integration Flows', () => {
     const OriginalResizeObserver = globalThis.ResizeObserver;
 
     class MockResizeObserver {
-      private cb: () => void;
       constructor(cb: () => void) {
-        this.cb = cb;
         observeCallbacks.push(cb);
       }
       observe() {}
@@ -491,14 +489,46 @@ describe('App End-to-End Integration Flows', () => {
 
       // Navigate to Field (index 2) while folded at 411px
       const nav = screen.getByRole('navigation', { name: /primary navigation/i });
-      await user.click(within(nav).getByRole('button', { name: /field/i }));
+      const fieldTab = within(nav).getByRole('button', { name: /field/i });
+      const decksTab = within(nav).getByRole('button', { name: /deck list/i });
+      const catalogTab = within(nav).getByRole('button', { name: /catalog/i });
+
+      await user.click(fieldTab);
       expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 822, behavior: 'smooth' });
+      expect(fieldTab.className).toContain('mtg-btn-active');
+
+      // Intermediate smooth-scroll frames (near Deck List, then Catalog) must NOT bounce the active tab back
+      pager.scrollLeft = 24;
+      fireEvent.scroll(pager);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
+      expect(fieldTab.className).toContain('mtg-btn-active');
+      expect(decksTab.className).not.toContain('mtg-btn-active');
+
+      pager.scrollLeft = 411;
+      fireEvent.scroll(pager);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
+      expect(fieldTab.className).toContain('mtg-btn-active');
+      expect(catalogTab.className).not.toContain('mtg-btn-active');
+
+      // Arriving at Field (822px) releases the programmatic scroll lock
+      pager.scrollLeft = 822;
+      fireEvent.scroll(pager);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
+      expect(fieldTab.className).toContain('mtg-btn-active');
 
       // Simulate Pixel Fold unfolding to 791px while browser fires a synthetic scroll event
       currentWidth = 791;
       pager.scrollLeft = 411;
       fireEvent.scroll(pager);
-      await new Promise((r) => setTimeout(r, 30));
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
 
       // Must re-align to index 2 * 791 = 1582 instead of drifting back to Catalog/Deck List
       expect(scrollToSpy).toHaveBeenLastCalledWith({ left: 1582, behavior: 'auto' });
@@ -514,8 +544,10 @@ describe('App End-to-End Integration Flows', () => {
       // Normal user swipe at steady 873px width updates active screen
       pager.scrollLeft = 873;
       fireEvent.scroll(pager);
-      await new Promise((r) => setTimeout(r, 30));
-      expect(within(nav).getByRole('button', { name: /catalog/i }).className).toContain('mtg-btn-active');
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
+      expect(catalogTab.className).toContain('mtg-btn-active');
     } finally {
       globalThis.ResizeObserver = OriginalResizeObserver;
     }

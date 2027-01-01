@@ -171,8 +171,8 @@ export function BoardSummaryGrid({
     <div
       className={`grid ${
         isCompact
-          ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2'
-          : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5'
+          ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2'
+          : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5'
       }`}
     >
       {sortedItems.map(({ token, state, keywords }) => {
@@ -240,40 +240,39 @@ export function BoardSummaryGrid({
             )}
 
             {/* Top & bottom readability scrims leaving the central artwork clear */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0D0B09]/80 via-transparent to-[#0D0B09]/92" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0D0B09]/80 via-transparent to-[#0D0B09]/85" />
 
-            {/* TOP: Carved MTG title banner pinned flush to the very top */}
-            <div
-              className={`absolute inset-x-0 top-0 z-10 bg-[#120E0B]/80 backdrop-blur-md border-b border-[#D4AF66]/25 shadow-lg ${
-                isCompact ? 'px-1.5 py-1' : 'px-3 py-2'
-              }`}
-            >
-              <p
-                className={`font-display font-bold text-[#F6EEDD] leading-tight truncate tracking-wide ${
-                  isCompact ? 'text-[11px]' : 'text-[16px]'
+            {/* TOP STACK: Carved MTG title banner flush to top + status badges directly beneath it */}
+            <div className="absolute inset-x-0 top-0 z-10 flex flex-col">
+              <div
+                className={`bg-[#120E0B]/80 backdrop-blur-md border-b border-[#D4AF66]/25 shadow-lg ${
+                  isCompact ? 'px-1.5 py-1' : 'px-3 py-2'
                 }`}
               >
-                {token.name}
-              </p>
-              {displayKeywords.length > 0 && (
                 <p
-                  className={`font-rules italic text-[#E6CFA0] font-medium truncate mt-0.5 leading-tight ${
-                    isCompact ? 'text-[10px]' : 'text-[13px]'
+                  className={`font-display font-bold text-[#F6EEDD] leading-tight truncate tracking-wide ${
+                    isCompact ? 'text-[11px]' : 'text-[16px]'
                   }`}
                 >
-                  {displayKeywords.join(' · ')}
+                  {token.name}
                 </p>
-              )}
-            </div>
+                {displayKeywords.length > 0 && (
+                  <p
+                    className={`font-rules italic text-[#E6CFA0] font-medium truncate mt-0.5 leading-tight ${
+                      isCompact ? 'text-[10px]' : 'text-[13px]'
+                    }`}
+                  >
+                    {displayKeywords.join(' · ')}
+                  </p>
+                )}
+              </div>
 
-            {/* BOTTOM: Count / Attacking / Tapped in one row, P/T anchored bottom-right like an MTG card */}
-            <div
-              className={`absolute inset-x-0 bottom-0 z-10 flex flex-col ${
-                isCompact ? 'px-1.5 pb-1.5 gap-1' : 'px-2.5 pb-2.5 gap-1.5'
-              }`}
-            >
-              {/* Status row: Count, Attacking, Tapped (+ Sick) */}
-              <div className={`flex flex-wrap items-center ${isCompact ? 'gap-[3px]' : 'gap-1.5'}`}>
+              {/* Status row directly under the token name header: Count, Attacking, Tapped (+ Sick) */}
+              <div
+                className={`flex flex-wrap items-center ${
+                  isCompact ? 'px-1.5 pt-1 gap-[3px]' : 'px-2.5 pt-1.5 gap-1.5'
+                }`}
+              >
                 <span
                   className={`${badgeSizeClass} ${
                     isAttacking
@@ -311,20 +310,22 @@ export function BoardSummaryGrid({
                   </span>
                 )}
               </div>
-
-              {/* Bottom-right: Carved MTG Power / Toughness box */}
-              {ptDisplay && (
-                <span
-                  className={`self-end ${badgeSizeClass} ${
-                    isBuffed
-                      ? 'mtg-pt-box-buffed text-[#F7E5B4]'
-                      : 'mtg-pt-box text-[#F6EEDD]'
-                  }`}
-                >
-                  {ptDisplay}
-                </span>
-              )}
             </div>
+
+            {/* BOTTOM-RIGHT: Carved MTG Power / Toughness box */}
+            {ptDisplay && (
+              <span
+                className={`absolute z-10 ${
+                  isCompact ? 'right-1.5 bottom-2' : 'right-2.5 bottom-2.5'
+                } ${badgeSizeClass} ${
+                  isBuffed
+                    ? 'mtg-pt-box-buffed text-[#F7E5B4]'
+                    : 'mtg-pt-box text-[#F6EEDD]'
+                }`}
+              >
+                {ptDisplay}
+              </span>
+            )}
 
             {/* Subtle full-identity color gradient bottom accent bar */}
             <div
