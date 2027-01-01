@@ -69,24 +69,22 @@ export function CatalogTokenRow({
             </span>
           </div>
         )}
+        {token.power && token.toughness && (
+          <span
+            className={`absolute bottom-0.5 right-0.5 px-1.5 py-[1px] rounded text-[10px] font-extrabold leading-tight tabular-nums pointer-events-none ${
+              isOnField ? 'mtg-pt-glass-buffed text-[#F7E5B4]' : 'mtg-pt-glass text-[#F6EEDD]'
+            }`}
+          >
+            {token.power}/{token.toughness}
+          </span>
+        )}
       </button>
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
-          <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
-            {token.name}
-          </h3>
-          {token.power && token.toughness && (
-            <span
-              className={`px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums flex-shrink-0 ${
-                isOnField ? 'mtg-pt-box-buffed text-[#F7E5B4]' : 'mtg-pt-box text-app-ink'
-              }`}
-            >
-              {token.power}/{token.toughness}
-            </span>
-          )}
-        </div>
+        <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
+          {token.name}
+        </h3>
 
         <p
           className="font-rules text-[13px] text-app-muted truncate mt-0.5 leading-tight"

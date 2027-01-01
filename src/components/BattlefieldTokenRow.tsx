@@ -94,7 +94,7 @@ export function BattlefieldTokenRow({
           <button
             type="button"
             onClick={onPreview}
-            className="w-12 h-12 rounded-lg overflow-hidden bg-[#100D0A] border border-[#D4AF66]/25 flex-shrink-0 active:scale-95 transition-transform shadow-md"
+            className="relative w-14 h-14 rounded-lg overflow-hidden bg-[#100D0A] border border-[#D4AF66]/25 flex-shrink-0 active:scale-95 transition-transform shadow-md"
             aria-label={`Preview ${token.name}`}
           >
             {token.artUri ? (
@@ -104,23 +104,21 @@ export function BattlefieldTokenRow({
                 {token.name?.charAt(0) || '?'}
               </div>
             )}
+            {ptDisplay && (
+              <span
+                className={`absolute bottom-0.5 right-0.5 px-1.5 py-[1px] rounded text-[10px] font-extrabold leading-tight tabular-nums pointer-events-none ${
+                  isBuffed ? 'mtg-pt-glass-buffed text-[#F7E5B4]' : 'mtg-pt-glass text-[#F6EEDD]'
+                }`}
+              >
+                {ptDisplay}
+              </span>
+            )}
           </button>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
-                {token.name}
-              </h3>
-              {ptDisplay && (
-                <span
-                  className={`px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums flex-shrink-0 ${
-                    isBuffed ? 'mtg-pt-box-buffed text-[#F7E5B4]' : 'mtg-pt-box text-app-ink'
-                  }`}
-                >
-                  {ptDisplay}
-                </span>
-              )}
-            </div>
+            <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
+              {token.name}
+            </h3>
             {sickCount > 0 ? (
               <p className="text-xs text-[#B5A896] flex items-center gap-1 mt-0.5 tabular-nums">
                 <Moon size={11} className="flex-shrink-0 text-app-brass/80" />
@@ -294,7 +292,7 @@ export function BattlefieldTokenRow({
         <button
           type="button"
           onClick={onPreview}
-          className="w-10 h-10 rounded-lg overflow-hidden bg-[#100D0A] border border-[#D4AF66]/25 flex-shrink-0 active:scale-95 transition-transform shadow-sm"
+          className="relative w-12 h-12 rounded-lg overflow-hidden bg-[#100D0A] border border-[#D4AF66]/25 flex-shrink-0 active:scale-95 transition-transform shadow-sm"
           aria-label={`Preview ${token.name}`}
         >
           {token.artUri ? (
@@ -304,21 +302,21 @@ export function BattlefieldTokenRow({
               {token.name?.charAt(0) || '?'}
             </div>
           )}
-        </button>
-
-        <div className="flex-1 min-w-0 flex items-center gap-1.5">
-          <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
-            {token.name}
-          </h3>
           {ptDisplay && (
             <span
-              className={`px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums flex-shrink-0 ${
-                isBuffed ? 'mtg-pt-box-buffed text-[#F7E5B4]' : 'mtg-pt-box text-app-ink'
+              className={`absolute bottom-0.5 right-0.5 px-1 py-[1px] rounded text-[10px] font-extrabold leading-tight tabular-nums pointer-events-none ${
+                isBuffed ? 'mtg-pt-glass-buffed text-[#F7E5B4]' : 'mtg-pt-glass text-[#F6EEDD]'
               }`}
             >
               {ptDisplay}
             </span>
           )}
+        </button>
+
+        <div className="flex-1 min-w-0">
+          <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
+            {token.name}
+          </h3>
         </div>
 
         <span className="px-2 py-0.5 rounded-md mtg-well text-xs font-bold text-[#F4DFA6] tabular-nums flex-shrink-0">
