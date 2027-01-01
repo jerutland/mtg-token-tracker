@@ -24,6 +24,8 @@ export interface TokenDefinition {
   artUri: string;
   fullCardUri: string;
   artist?: string;
+  setCode?: string;
+  setName?: string;
   behavior: TokenBehavior;
   iconKey?: 'skull' | 'coins' | 'gem' | 'flame' | 'shield' | 'swords';
 }

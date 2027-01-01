@@ -28,6 +28,10 @@ interface ScryfallCardFace {
 export interface ScryfallCard {
   id: string;
   name: string;
+  set?: string;
+  set_name?: string;
+  collector_number?: string;
+  released_at?: string;
   layout?: string;
   type_line?: string;
   oracle_text?: string;
@@ -38,6 +42,32 @@ export interface ScryfallCard {
   image_uris?: Record<string, string>;
   card_faces?: ScryfallCardFace[];
   all_parts?: ScryfallPart[];
+}
+
+export interface ScryfallTokenSet {
+  code: string;
+  parentCode: string;
+  name: string;
+  cardCount: number;
+  releasedAt: string;
+  iconSvgUri?: string;
+}
+
+export interface TokenArtPrinting {
+  id: string;
+  name: string;
+  setCode: string;
+  setName: string;
+  collectorNumber?: string;
+  releasedAt?: string;
+  artist?: string;
+  artUri: string;
+  fullCardUri: string;
+  power?: string;
+  toughness?: string;
+  colors: string[];
+  typeLine: string;
+  exactMatch?: boolean;
 }
 
 const SECTION_HEADERS = new Set([
@@ -307,6 +337,8 @@ function toTokenDefinition(card: ScryfallCard): TokenDefinition {
     artUri,
     fullCardUri,
     artist: card.artist || card.card_faces?.[0]?.artist,
+    setCode: card.set?.toUpperCase(),
+    setName: card.set_name,
     behavior,
     iconKey: getIconKey(behavior),
   };
@@ -392,4 +424,212 @@ export async function processTokens(cards: ScryfallCard[]): Promise<TokenDefinit
     const ptB = `${b.power ?? ''}/${b.toughness ?? ''}`;
     return ptA.localeCompare(ptB);
   });
+}
+
+let cachedTokenSets: ScryfallTokenSet[] | null = null;
+const cachedPrintingsByQuery = new Map<string, TokenArtPrinting[]>();
+
+function cardToArtPrinting(card: ScryfallCard): TokenArtPrinting | null {
+  const { artUri, fullCardUri } = extractScryfallImages(card);
+  if (!artUri && !fullCardUri) return null;
+
+  return {
+    id: card.id,
+    name: card.name,
+    setCode: (card.set || '').toUpperCase(),
+    setName: card.set_name || (card.set || '').toUpperCase(),
+    collectorNumber: card.collector_number,
+    releasedAt: card.released_at,
+    artist: card.artist || card.card_faces?.[0]?.artist,
+    artUri: artUri || fullCardUri,
+    fullCardUri: fullCardUri || artUri,
+    power: card.power ?? card.card_faces?.[0]?.power,
+    toughness: card.toughness ?? card.card_faces?.[0]?.toughness,
+    colors: extractColors(card),
+    typeLine: card.type_line || card.card_faces?.[0]?.type_line || 'Token',
+  };
+}
+
+async function fetchScryfallSearchAll(query: string, maxPages = 3): Promise<ScryfallCard[]> {
+  const allCards: ScryfallCard[] = [];
+  let nextUrl: string | null = `${SCRYFALL_API}/cards/search?${query}`;
+  let page = 0;
+
+  while (nextUrl && page < maxPages) {
+    const response: Response = await fetch(nextUrl, { headers: { Accept: 'application/json' } });
+    if (response.status === 404) {
+      return [];
+    }
+    if (!response.ok) {
+      throw new Error(`Scryfall search failed (${response.status})`);
+    }
+    const payload: {
+      data?: ScryfallCard[];
+      has_more?: boolean;
+      next_page?: string;
+    } = await response.json();
+    if (Array.isArray(payload.data)) {
+      allCards.push(...payload.data);
+    }
+    nextUrl = payload.has_more && payload.next_page ? payload.next_page : null;
+    page += 1;
+    if (nextUrl && page < maxPages) {
+      await delay(RATE_LIMIT_DELAY_MS);
+    }
+  }
+
+  return allCards;
+}
+
+/**
+ * Fetch all official MTG token sets from Scryfall (cached in memory, newest first)
+ */
+export async function fetchScryfallTokenSets(): Promise<ScryfallTokenSet[]> {
+  if (cachedTokenSets) return cachedTokenSets;
+
+  const response = await fetch(`${SCRYFALL_API}/sets`, {
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) {
+    throw new Error(`Could not load Scryfall sets (${response.status})`);
+  }
+
+  const payload = await response.json();
+  const rawSets = Array.isArray(payload.data) ? payload.data : [];
+
+  const tokenSets: ScryfallTokenSet[] = rawSets
+    .filter((s: any) => s.set_type === 'token' && (s.card_count || 0) > 0)
+    .map((s: any) => ({
+      code: String(s.code || '').toLowerCase(),
+      parentCode: String(s.parent_set_code || s.code || '').toUpperCase(),
+      name: String(s.name || '').replace(/\s+Tokens$/i, ''),
+      cardCount: Number(s.card_count || 0),
+      releasedAt: String(s.released_at || ''),
+      iconSvgUri: s.icon_svg_uri,
+    }))
+    .sort((a: ScryfallTokenSet, b: ScryfallTokenSet) =>
+      b.releasedAt.localeCompare(a.releasedAt)
+    );
+
+  cachedTokenSets = tokenSets;
+  return tokenSets;
+}
+
+/**
+ * Fetch all token printings belonging to a specific Scryfall token set (e.g. 'tblb', 'tltc')
+ */
+export async function fetchSetTokenPrintings(setCode: string): Promise<TokenArtPrinting[]> {
+  const key = `set:${setCode.toLowerCase()}`;
+  const cached = cachedPrintingsByQuery.get(key);
+  if (cached) return cached;
+
+  const cards = await fetchScryfallSearchAll(
+    `q=${encodeURIComponent(`set:${setCode.toLowerCase()}`)}&unique=prints&order=set`,
+    2
+  );
+
+  const printings = cards
+    .map(cardToArtPrinting)
+    .filter((p): p is TokenArtPrinting => p !== null);
+
+  cachedPrintingsByQuery.set(key, printings);
+  return printings;
+}
+
+function sameColors(a: string[], b: string[]): boolean {
+  const sa = [...new Set(a || [])].sort().join('');
+  const sb = [...new Set(b || [])].sort().join('');
+  return sa === sb;
+}
+
+function sameStats(a: { power?: string; toughness?: string }, b: { power?: string; toughness?: string }): boolean {
+  return (a.power || '') === (b.power || '') && (a.toughness || '') === (b.toughness || '');
+}
+
+/**
+ * Fetch all alternate Scryfall art printings for a single token, prioritizing exact
+ * stat & color matches first while keeping all art variants available.
+ */
+export async function fetchTokenArtPrintings(token: TokenDefinition): Promise<TokenArtPrinting[]> {
+  const baseName = token.name.split(' // ')[0].trim();
+  const cacheKey = `token:${baseName.toLowerCase()}|${token.power || ''}/${token.toughness || ''}|${[
+    ...(token.colors || []),
+  ]
+    .sort()
+    .join('')}`;
+
+  const cached = cachedPrintingsByQuery.get(cacheKey);
+  if (cached) return cached;
+
+  const q = `is:token !"${baseName.replace(/"/g, '')}"`;
+  const cards = await fetchScryfallSearchAll(
+    `q=${encodeURIComponent(q)}&unique=art&order=released&dir=desc`,
+    2
+  );
+
+  const printings = cards
+    .map(cardToArtPrinting)
+    .filter((p): p is TokenArtPrinting => p !== null)
+    .map((p) => ({
+      ...p,
+      exactMatch: sameStats(token, p) && sameColors(token.colors, p.colors),
+    }));
+
+  // Exact gameplay matches first (newest -> oldest), then other art variants of the same name
+  printings.sort((a, b) => {
+    const exactDiff = (b.exactMatch ? 1 : 0) - (a.exactMatch ? 1 : 0);
+    if (exactDiff !== 0) return exactDiff;
+    const statsDiff = (sameStats(token, b) ? 1 : 0) - (sameStats(token, a) ? 1 : 0);
+    if (statsDiff !== 0) return statsDiff;
+    return (b.releasedAt || '').localeCompare(a.releasedAt || '');
+  });
+
+  cachedPrintingsByQuery.set(cacheKey, printings);
+  return printings;
+}
+
+/**
+ * Match a set's token printings onto a deck's tokens without changing scryfallId keys
+ * (preserving live battlefield counts/combat states).
+ */
+export function applySetArtToDeckTokens(
+  deckTokens: TokenDefinition[],
+  setPrintings: TokenArtPrinting[]
+): { updatedTokens: TokenDefinition[]; matchedCount: number } {
+  let matchedCount = 0;
+
+  const updatedTokens = deckTokens.map((token) => {
+    const targetName = token.name.split(' // ')[0].trim().toLowerCase();
+    const candidates = setPrintings.filter(
+      (p) => p.name.split(' // ')[0].trim().toLowerCase() === targetName
+    );
+    if (candidates.length === 0) return token;
+
+    // 1. Exact name + stats + colors
+    let match = candidates.find(
+      (p) => sameStats(token, p) && sameColors(token.colors, p.colors)
+    );
+    // 2. Exact name + stats (e.g. slightly different color/hybrid)
+    if (!match) {
+      match = candidates.find((p) => sameStats(token, p));
+    }
+    // 3. For non-creatures (Treasure, Food, Clue, Blood, Map), match by name
+    if (!match && token.behavior !== 'creature') {
+      match = candidates[0];
+    }
+
+    if (!match) return token;
+
+    matchedCount += 1;
+    return {
+      ...token,
+      artUri: match.artUri,
+      fullCardUri: match.fullCardUri,
+      artist: match.artist,
+      setCode: match.setCode,
+      setName: match.setName,
+    };
+  });
+
+  return { updatedTokens, matchedCount };
 }

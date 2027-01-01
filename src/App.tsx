@@ -16,6 +16,7 @@ import {
   Sparkles,
   Sun,
   Moon,
+  Settings,
 } from 'lucide-react';
 import {
   Deck,
@@ -45,6 +46,7 @@ import { TokenPreviewModal } from './components/TokenPreviewModal';
 import { ImportDeckModal } from './components/ImportDeckModal';
 import { AboutModal } from './components/AboutModal';
 import { ScreenTimerModal } from './components/ScreenTimerModal';
+import { DeckSettingsModal } from './components/DeckSettingsModal';
 import { useScreenAwakeTimer } from './hooks/useScreenAwakeTimer';
 
 const SCREENS: Screen[] = ['decks', 'catalog', 'battlefield'];
@@ -85,6 +87,7 @@ export default function App() {
   const [fieldRailVisible, setFieldRailVisible] = useState(false);
   const [fieldCurrentLetter, setFieldCurrentLetter] = useState<string | null>(null);
   const [isScreenTimerModalOpen, setIsScreenTimerModalOpen] = useState(false);
+  const [settingsDeckId, setSettingsDeckId] = useState<string | null>(null);
   const screenTimer = useScreenAwakeTimer();
   const [sharedImport, setSharedImport] = useState<{
     text?: string;
@@ -1089,6 +1092,19 @@ export default function App() {
 
                           {/* Deck actions */}
                           <div className="flex items-center gap-1.5 flex-shrink-0">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                triggerHaptic('light');
+                                setSettingsDeckId(deck.id);
+                              }}
+                              className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all"
+                              aria-label={`Token art settings for ${deck.name}`}
+                              title="Customize token set art"
+                            >
+                              <Settings size={15} />
+                            </button>
                             {deck.rawDecklist && deck.rawDecklist !== 'Sample deck' && (
                               <button
                                 type="button"
@@ -1745,6 +1761,17 @@ export default function App() {
         onChange={screenTimer.setOption}
         isHoldingWakeLock={screenTimer.isHoldingWakeLock}
         remainingSeconds={screenTimer.remainingSeconds}
+      />
+
+      <DeckSettingsModal
+        isOpen={settingsDeckId !== null}
+        deck={decks.find((d) => d.id === settingsDeckId) || null}
+        onClose={() => setSettingsDeckId(null)}
+        onUpdateDeckTokens={(deckId, updatedTokens) => {
+          setDecks((prev) =>
+            prev.map((d) => (d.id === deckId ? { ...d, tokens: updatedTokens } : d))
+          );
+        }}
       />
     </div>
   );
