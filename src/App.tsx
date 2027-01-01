@@ -453,7 +453,7 @@ export default function App() {
         [activeDeckId]: {
           ...current,
           [token.scryfallId]: {
-            scryfallId: token.scryfallId,
+            ...existing,
             activeCount: existing.activeCount - 1,
             engagedCount: existing.engagedCount + 1,
           },
@@ -476,7 +476,7 @@ export default function App() {
         [activeDeckId]: {
           ...current,
           [token.scryfallId]: {
-            scryfallId: token.scryfallId,
+            ...existing,
             activeCount: 0,
             engagedCount: existing.engagedCount + existing.activeCount,
           },
@@ -487,6 +487,7 @@ export default function App() {
 
   const handleUnengageOne = (token: TokenDefinition) => {
     if (!activeDeckId) return;
+    triggerHaptic('light');
 
     setBoardStates((prev) => {
       const current = prev[activeDeckId] || {};
@@ -498,7 +499,7 @@ export default function App() {
         [activeDeckId]: {
           ...current,
           [token.scryfallId]: {
-            scryfallId: token.scryfallId,
+            ...existing,
             activeCount: existing.activeCount + 1,
             engagedCount: existing.engagedCount - 1,
           },
@@ -509,6 +510,7 @@ export default function App() {
 
   const handleKillEngaged = (token: TokenDefinition) => {
     if (!activeDeckId) return;
+    triggerHaptic('light');
 
     setBoardStates((prev) => {
       const current = prev[activeDeckId] || {};
@@ -520,8 +522,7 @@ export default function App() {
         [activeDeckId]: {
           ...current,
           [token.scryfallId]: {
-            scryfallId: token.scryfallId,
-            activeCount: existing.activeCount,
+            ...existing,
             engagedCount: existing.engagedCount - 1,
           },
         },
