@@ -116,7 +116,7 @@ export function BattlefieldTokenRow({
           </button>
 
           <div className="flex-1 min-w-0">
-            <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
+            <h3 className="font-display font-bold text-[17px] leading-snug text-[#F6EEDD] truncate tracking-wide">
               {token.name}
             </h3>
             {sickCount > 0 ? (
@@ -314,7 +314,7 @@ export function BattlefieldTokenRow({
         </button>
 
         <div className="flex-1 min-w-0">
-          <h3 className="font-display font-semibold text-[14px] text-app-ink truncate tracking-wide">
+          <h3 className="font-display font-bold text-[17px] leading-snug text-[#F6EEDD] truncate tracking-wide">
             {token.name}
           </h3>
         </div>
