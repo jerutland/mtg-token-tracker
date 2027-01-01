@@ -1,0 +1,81 @@
+import { TokenState, STORAGE_KEYS } from '../types';
+
+/**
+ * Store decks in localStorage
+ */
+export function saveDecks(decks: any[]): void {
+  try {
+    const serialized = JSON.stringify(decks);
+    localStorage.setItem(STORAGE_KEYS.DECKS, serialized);
+  } catch (error) {
+    console.error('Failed to save decks:', error);
+  }
+}
+
+/**
+ * Load decks from localStorage
+ */
+export function loadDecks(): any[] {
+  try {
+    const serialized = localStorage.getItem(STORAGE_KEYS.DECKS);
+    if (!serialized) return [];
+    return JSON.parse(serialized);
+  } catch (error) {
+    console.error('Failed to load decks:', error);
+    return [];
+  }
+}
+
+/**
+ * Delete a specific deck
+ */
+export function deleteDeck(deckId: string): void {
+  try {
+    const decks = loadDecks();
+    const filtered = decks.filter((d: any) => d.id !== deckId);
+    saveDecks(filtered);
+  } catch (error) {
+    console.error('Failed to delete deck:', error);
+  }
+}
+
+/**
+ * Save board state for a specific deck
+ */
+export function saveBoardState(deckId: string, boardState: Record<string, TokenState>): void {
+  try {
+    const existing = localStorage.getItem(STORAGE_KEYS.BOARDS) || '{}';
+    const boards: Record<string, Record<string, TokenState>> = JSON.parse(existing);
+    boards[deckId] = boardState;
+    localStorage.setItem(STORAGE_KEYS.BOARDS, JSON.stringify(boards));
+  } catch (error) {
+    console.error('Failed to save board state:', error);
+  }
+}
+
+/**
+ * Load board state for a specific deck
+ */
+export function loadBoardState(deckId: string): Record<string, TokenState> | null {
+  try {
+    const existing = localStorage.getItem(STORAGE_KEYS.BOARDS) || '{}';
+    const boards: Record<string, Record<string, TokenState>> = JSON.parse(existing);
+    
+    if (!boards[deckId]) {
+      // Initialize empty board state for this deck
+      return {};
+    }
+    
+    return boards[deckId];
+  } catch (error) {
+    console.error('Failed to load board state:', error);
+    return null;
+  }
+}
+
+/**
+ * Clear all board states for a deck
+ */
+export function clearBoardState(deckId: string): void {
+  saveBoardState(deckId, {});
+}

@@ -1,0 +1,1116 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  X,
+  RefreshCw,
+  Search,
+  Plus,
+  Layers,
+  LayoutGrid,
+  Swords,
+  RotateCcw,
+  Trash2,
+  Grid2x2,
+  List,
+  FlipVertical2,
+  Info,
+} from 'lucide-react';
+import { Deck, DeckSource, TokenState, TokenDefinition, Screen } from './types';
+import { loadDecks, saveDecks, saveBoardState, loadBoardState } from './lib/storage';
+import { importDeck, importDeckFromUrl, importParsedDeck, type ParsedDeckInput } from './lib';
+import { initNativeShell, triggerHaptic, subscribeNativeShare } from './lib/native';
+import { SAMPLE_TOKENS } from './data/sampleDecks';
+import { CatalogTokenRow } from './components/CatalogTokenRow';
+import { BattlefieldTokenRow } from './components/BattlefieldTokenRow';
+import { BoardSummaryGrid } from './components/BoardSummaryGrid';
+import { TokenPreviewModal } from './components/TokenPreviewModal';
+import { ImportDeckModal } from './components/ImportDeckModal';
+import { AboutModal } from './components/AboutModal';
+
+const SCREENS: Screen[] = ['decks', 'catalog', 'battlefield'];
+type CatalogFilter = 'all' | 'active' | 'creature' | 'artifact';
+type FieldViewMode = 'controls' | 'board';
+
+const SOURCE_LABELS: Partial<Record<DeckSource, string>> = {
+  manabox: 'ManaBox',
+  archidekt: 'Archidekt',
+  moxfield: 'Moxfield',
+  deckstats: 'Deckstats',
+  mtggoldfish: 'MTGGoldfish',
+};
+
+/**
+ * Main application component with native mobile horizontal swipe pager
+ */
+export default function App() {
+  const [decks, setDecks] = useState<Deck[]>([]);
+  const [activeDeckId, setActiveDeckId] = useState<string | null>(null);
+  const [boardStates, setBoardStates] = useState<Record<string, Record<string, TokenState>>>({});
+  const [currentScreen, setCurrentScreen] = useState<Screen>('decks');
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+  const [activeTokenForPreview, setActiveTokenForPreview] = useState<TokenDefinition | null>(null);
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('all');
+  const [refreshingDeckId, setRefreshingDeckId] = useState<string | null>(null);
+  const [fieldViewMode, setFieldViewMode] = useState<FieldViewMode>('controls');
+  const [boardColumnsOverride, setBoardColumnsOverride] = useState<2 | 3 | null>(null);
+  const [isBoardFlipped, setIsBoardFlipped] = useState(false);
+  const [sharedImport, setSharedImport] = useState<{
+    text?: string;
+    url?: string;
+    title?: string;
+  } | null>(null);
+
+  // Horizontal swipe pager refs
+  const pagerRef = useRef<HTMLDivElement>(null);
+  const scrollRafRef = useRef<number | null>(null);
+  const mouseDragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startScrollLeft: number;
+    moved: boolean;
+  }>({ active: false, startX: 0, startScrollLeft: 0, moved: false });
+
+  // Initialize native Android/iOS status bar & subscribe to Android native Share Sheet
+  useEffect(() => {
+    initNativeShell();
+
+    const params = new URLSearchParams(window.location.search);
+    const shareText = params.get('share_text') || undefined;
+    const shareUrl = params.get('share_url') || undefined;
+    const shareTitle = params.get('share_title') || undefined;
+    if (shareText || shareUrl) {
+      setSharedImport({ text: shareText, url: shareUrl, title: shareTitle });
+      setIsImportModalOpen(true);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    return subscribeNativeShare((payload) => {
+      setSharedImport(payload);
+      setIsImportModalOpen(true);
+    });
+  }, []);
+
+  // Load decks on mount
+  useEffect(() => {
+    const loadedDecks = loadDecks();
+    if (loadedDecks.length > 0) {
+      setDecks(loadedDecks);
+      setActiveDeckId(loadedDecks[0].id);
+    } else {
+      const initialDecks: Deck[] = [
+        {
+          id: 'sample-1',
+          name: 'Lord of the Nazgûl',
+          rawDecklist: 'Sample deck',
+          tokens: SAMPLE_TOKENS,
+          createdAt: Date.now(),
+        },
+        {
+          id: 'sample-2',
+          name: 'Najeela, the Blade-Blossom',
+          rawDecklist: 'Sample deck',
+          tokens: SAMPLE_TOKENS,
+          createdAt: Date.now(),
+        },
+      ];
+      setDecks(initialDecks);
+      setActiveDeckId('sample-1');
+    }
+  }, []);
+
+  // Load persisted board state for all decks on mount / deck switch
+  useEffect(() => {
+    if (!activeDeckId) return;
+    setBoardStates((prev) => {
+      if (prev[activeDeckId]) return prev;
+      const loaded = loadBoardState(activeDeckId);
+      return { ...prev, [activeDeckId]: loaded || {} };
+    });
+  }, [activeDeckId]);
+
+  // Save decks whenever they change
+  useEffect(() => {
+    if (decks.length > 0) {
+      saveDecks(decks);
+    }
+  }, [decks]);
+
+  // Persist active deck board state whenever it changes
+  useEffect(() => {
+    if (activeDeckId && boardStates[activeDeckId]) {
+      saveBoardState(activeDeckId, boardStates[activeDeckId]);
+    }
+  }, [activeDeckId, boardStates]);
+
+  // Programmatic smooth scroll to a screen
+  const navigateToScreen = useCallback((screen: Screen) => {
+    setCurrentScreen(screen);
+    const pager = pagerRef.current;
+    if (!pager) return;
+    const index = SCREENS.indexOf(screen);
+    if (index >= 0) {
+      pager.scrollTo({
+        left: index * pager.clientWidth,
+        behavior: 'smooth',
+      });
+    }
+  }, []);
+
+  // Sync active screen indicator when user swipes horizontally
+  const handlePagerScroll = useCallback(() => {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const pager = pagerRef.current;
+      if (!pager || pager.clientWidth === 0) return;
+      const idx = Math.round(pager.scrollLeft / pager.clientWidth);
+      const nextScreen = SCREENS[Math.max(0, Math.min(SCREENS.length - 1, idx))];
+      if (nextScreen) {
+        setCurrentScreen(nextScreen);
+      }
+    });
+  }, []);
+
+  // Desktop mouse-drag swipe support (touch uses native CSS scroll-snap automatically)
+  const handleMousePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button, input, textarea, a, select')) return;
+
+    const pager = pagerRef.current;
+    if (!pager) return;
+
+    mouseDragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: pager.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleMousePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = mouseDragRef.current;
+    if (!drag.active) return;
+    const pager = pagerRef.current;
+    if (!pager) return;
+
+    const deltaX = drag.startX - e.clientX;
+    if (Math.abs(deltaX) > 6) {
+      drag.moved = true;
+      pager.style.scrollSnapType = 'none';
+      pager.scrollLeft = drag.startScrollLeft + deltaX;
+    }
+  };
+
+  const finishMouseDrag = () => {
+    const drag = mouseDragRef.current;
+    if (!drag.active) return;
+    drag.active = false;
+
+    const pager = pagerRef.current;
+    if (!pager) return;
+
+    if (drag.moved) {
+      const width = pager.clientWidth || 1;
+      const delta = pager.scrollLeft - drag.startScrollLeft;
+      const startIndex = Math.round(drag.startScrollLeft / width);
+      let targetIndex = startIndex;
+      if (delta > 45) targetIndex = Math.min(SCREENS.length - 1, startIndex + 1);
+      else if (delta < -45) targetIndex = Math.max(0, startIndex - 1);
+
+      pager.style.scrollSnapType = '';
+      navigateToScreen(SCREENS[targetIndex]);
+    }
+  };
+
+  // Cleanup RAF on unmount
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
+  // Re-align scroll position on window resize
+  useEffect(() => {
+    const onResize = () => {
+      const pager = pagerRef.current;
+      if (!pager) return;
+      const index = SCREENS.indexOf(currentScreen);
+      pager.scrollTo({ left: index * pager.clientWidth, behavior: 'auto' });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [currentScreen]);
+
+  const handleImportDeck = async (parsed: ParsedDeckInput, deckNameOverride?: string) => {
+    const { deck } = await importParsedDeck(parsed, deckNameOverride);
+    if (!deck) {
+      throw new Error('No cards found in decklist. Paste one card per line (e.g., "1 Artifact Mutation").');
+    }
+
+    setDecks((prev) => {
+      const updated = [...prev, deck];
+      saveDecks(updated);
+      return updated;
+    });
+    setActiveDeckId(deck.id);
+    setCatalogSearch('');
+    setCatalogFilter('all');
+    setSharedImport(null);
+    setTimeout(() => navigateToScreen('catalog'), 50);
+  };
+
+  const handleRefreshDeck = async (deck: Deck) => {
+    const hasUrl = Boolean(deck.sourceUrl);
+    const hasRaw = Boolean(deck.rawDecklist && deck.rawDecklist !== 'Sample deck');
+    if (!hasUrl && !hasRaw) return;
+
+    setRefreshingDeckId(deck.id);
+    try {
+      const { deck: refreshed } = hasUrl
+        ? await importDeckFromUrl(deck.sourceUrl!, deck.name)
+        : await importDeck(deck.rawDecklist, deck.name, deck.source);
+
+      if (refreshed) {
+        setDecks((prev) => {
+          const updated = prev.map((d) =>
+            d.id === deck.id
+              ? {
+                  ...d,
+                  rawDecklist: refreshed.rawDecklist,
+                  tokens: refreshed.tokens,
+                }
+              : d
+          );
+          saveDecks(updated);
+          return updated;
+        });
+      }
+    } catch (error) {
+      console.error('Failed to refresh deck tokens:', error);
+    } finally {
+      setRefreshingDeckId(null);
+    }
+  };
+
+  const handleDeleteDeck = (deckId: string) => {
+    setDecks((prev) => {
+      const remaining = prev.filter((d) => d.id !== deckId);
+      if (activeDeckId === deckId) {
+        setActiveDeckId(remaining[0]?.id || null);
+      }
+      saveDecks(remaining);
+      return remaining;
+    });
+  };
+
+  const handleActivate = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+    triggerHaptic('light');
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId] || {
+        scryfallId: token.scryfallId,
+        activeCount: 0,
+        engagedCount: 0,
+      };
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            ...existing,
+            activeCount: existing.activeCount + 1,
+          },
+        },
+      };
+    });
+  };
+
+  const handleDeactivate = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+    triggerHaptic('light');
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      if (!existing) return prev;
+
+      const updated: TokenState =
+        existing.activeCount > 0
+          ? { ...existing, activeCount: existing.activeCount - 1 }
+          : { ...existing, engagedCount: Math.max(0, existing.engagedCount - 1) };
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: updated,
+        },
+      };
+    });
+  };
+
+  const handleEngageOne = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+    triggerHaptic('medium');
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      if (!existing || existing.activeCount <= 0) return prev;
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            scryfallId: token.scryfallId,
+            activeCount: existing.activeCount - 1,
+            engagedCount: existing.engagedCount + 1,
+          },
+        },
+      };
+    });
+  };
+
+  const handleEngageAll = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+    triggerHaptic('medium');
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      if (!existing || existing.activeCount <= 0) return prev;
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            scryfallId: token.scryfallId,
+            activeCount: 0,
+            engagedCount: existing.engagedCount + existing.activeCount,
+          },
+        },
+      };
+    });
+  };
+
+  const handleUnengageOne = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      if (!existing || existing.engagedCount <= 0) return prev;
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            scryfallId: token.scryfallId,
+            activeCount: existing.activeCount + 1,
+            engagedCount: existing.engagedCount - 1,
+          },
+        },
+      };
+    });
+  };
+
+  const handleKillEngaged = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      if (!existing || existing.engagedCount <= 0) return prev;
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            scryfallId: token.scryfallId,
+            activeCount: existing.activeCount,
+            engagedCount: existing.engagedCount - 1,
+          },
+        },
+      };
+    });
+  };
+
+  const handleSacrifice = (token: TokenDefinition) => {
+    if (!activeDeckId) return;
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const existing = current[token.scryfallId];
+      if (!existing || existing.activeCount <= 0) return prev;
+
+      return {
+        ...prev,
+        [activeDeckId]: {
+          ...current,
+          [token.scryfallId]: {
+            scryfallId: token.scryfallId,
+            activeCount: existing.activeCount - 1,
+            engagedCount: 0,
+          },
+        },
+      };
+    });
+  };
+
+  const handleEndTurn = () => {
+    if (!activeDeckId) return;
+    triggerHaptic('medium');
+
+    setBoardStates((prev) => {
+      const current = prev[activeDeckId] || {};
+      const newBoard: Record<string, TokenState> = {};
+
+      Object.entries(current).forEach(([scryfallId, state]) => {
+        newBoard[scryfallId] = {
+          ...state,
+          activeCount: state.activeCount + state.engagedCount,
+          engagedCount: 0,
+        };
+      });
+
+      return { ...prev, [activeDeckId]: newBoard };
+    });
+  };
+
+  const handleClearBoard = () => {
+    if (!activeDeckId) return;
+    setBoardStates((prev) => ({
+      ...prev,
+      [activeDeckId]: {},
+    }));
+  };
+
+  const handleTokenPreview = (token: TokenDefinition) => {
+    if (!token.fullCardUri) return;
+    setActiveTokenForPreview(token);
+    setIsPreviewModalOpen(true);
+  };
+
+  const activeDeck = decks.find((d) => d.id === activeDeckId) || null;
+  const activeBoard = activeDeckId ? boardStates[activeDeckId] || {} : {};
+
+  const activeBattlefieldEntries = Object.entries(activeBoard)
+    .filter(([_, state]) => state.activeCount > 0 || state.engagedCount > 0)
+    .map(([scryfallId, state]) => ({
+      state,
+      token: activeDeck?.tokens.find((t) => t.scryfallId === scryfallId),
+    }))
+    .filter((entry): entry is { state: TokenState; token: TokenDefinition } => Boolean(entry.token));
+
+  const totalTokensOnField = activeBattlefieldEntries.reduce(
+    (sum, e) => sum + e.state.activeCount + e.state.engagedCount,
+    0
+  );
+  const totalEngagedCount = activeBattlefieldEntries.reduce(
+    (sum, e) => sum + e.state.engagedCount,
+    0
+  );
+  const hasEngagedTokens = totalEngagedCount > 0;
+
+  // High-level combat stats for Screen 4 (Opponents' Board Summary)
+  const totalBoardPower = activeBattlefieldEntries.reduce((sum, { token, state }) => {
+    const numericPower = Number(token.power);
+    if (!Number.isFinite(numericPower)) return sum;
+    return sum + numericPower * (state.activeCount + state.engagedCount);
+  }, 0);
+  const attackingCreaturesCount = activeBattlefieldEntries.reduce(
+    (sum, { token, state }) => (token.behavior === 'creature' ? sum + state.engagedCount : sum),
+    0
+  );
+  const attackingDamage = activeBattlefieldEntries.reduce((sum, { token, state }) => {
+    if (token.behavior !== 'creature' || state.engagedCount <= 0) return sum;
+    const numericPower = Number(token.power);
+    if (!Number.isFinite(numericPower)) return sum;
+    return sum + numericPower * state.engagedCount;
+  }, 0);
+  const effectiveBoardColumns: 2 | 3 =
+    boardColumnsOverride ?? (activeBattlefieldEntries.length >= 7 ? 3 : 2);
+
+  const normalizedQuery = catalogSearch.trim().toLowerCase();
+  const filteredTokens = (activeDeck?.tokens || []).filter((token) => {
+    const state = activeBoard[token.scryfallId];
+    const count = (state?.activeCount || 0) + (state?.engagedCount || 0);
+
+    if (catalogFilter === 'active' && count === 0) return false;
+    if (catalogFilter === 'creature' && token.behavior !== 'creature') return false;
+    if (catalogFilter === 'artifact' && token.behavior === 'creature') return false;
+
+    if (!normalizedQuery) return true;
+    return (
+      token.name.toLowerCase().includes(normalizedQuery) ||
+      token.typeLine.toLowerCase().includes(normalizedQuery) ||
+      token.oracleText.toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  return (
+    <div className="h-[100dvh] w-full tabletop-bg text-app-ink flex justify-center overflow-hidden">
+      {/* Mobile-first app frame */}
+      <div className="relative flex flex-col w-full max-w-[440px] h-full sm:border-x sm:border-white/[0.06] bg-transparent">
+        {/* Horizontal swipe pager (all 3 screens mounted side-by-side) */}
+        <div
+          ref={pagerRef}
+          onScroll={handlePagerScroll}
+          onPointerDown={handleMousePointerDown}
+          onPointerMove={handleMousePointerMove}
+          onPointerUp={finishMouseDrag}
+          onPointerCancel={finishMouseDrag}
+          onPointerLeave={finishMouseDrag}
+          className="flex-1 flex overflow-x-auto overflow-y-hidden pager-track no-scrollbar select-none"
+        >
+          {/* SCREEN 1: DECKS */}
+          <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
+            <header className="px-4 pt-5 pb-3.5 border-b border-white/[0.07] flex items-center justify-between gap-3">
+              <div>
+                <h1 className="font-display text-xl font-bold tracking-wide text-app-ink">
+                  Decks
+                </h1>
+                <p className="text-xs text-app-muted mt-0.5">
+                  Select a commander deck or swipe to catalog
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsAboutModalOpen(true)}
+                  className="w-9 h-9 rounded-xl bg-app-surface border border-white/[0.08] text-app-muted hover:text-app-ink active:scale-95 transition-all flex items-center justify-center"
+                  aria-label="About and legal notices"
+                  title="About"
+                >
+                  <Info size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsImportModalOpen(true)}
+                  className="h-9 px-3.5 rounded-xl bg-[#C8A253] text-[#0A0C10] font-semibold text-xs flex items-center gap-1.5 hover:bg-[#D5B267] active:scale-95 transition-all shadow-brass"
+                >
+                  <Plus size={15} strokeWidth={2.5} />
+                  Import
+                </button>
+              </div>
+            </header>
+
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 no-scrollbar">
+              {decks.map((deck) => {
+                const isSelected = deck.id === activeDeckId;
+                const previewArts = deck.tokens.filter((t) => t.artUri).slice(0, 4);
+                const deckBoard = boardStates[deck.id] || {};
+                const deckOnField = Object.values(deckBoard).reduce(
+                  (sum, s) => sum + s.activeCount + s.engagedCount,
+                  0
+                );
+
+                return (
+                  <div
+                    key={deck.id}
+                    onClick={() => {
+                      setActiveDeckId(deck.id);
+                      setCatalogSearch('');
+                      setCatalogFilter('all');
+                      navigateToScreen('catalog');
+                    }}
+                    className={`p-3.5 rounded-2xl border cursor-pointer transition-all active:scale-[0.99] ${
+                      isSelected
+                        ? 'bg-[#151A26] border-[#C8A253]/45 shadow-brass'
+                        : 'bg-app-surface border-white/[0.07] shadow-card hover:bg-[#151A24]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      {/* 2x2 Scryfall token art mosaic */}
+                      <div className="w-14 h-14 rounded-xl overflow-hidden bg-app-elevated border border-white/10 flex-shrink-0 grid grid-cols-2 grid-rows-2 gap-[1px]">
+                        {previewArts.length > 0 ? (
+                          previewArts.map((t) => (
+                            <img
+                              key={t.scryfallId}
+                              src={t.artUri}
+                              alt=""
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          ))
+                        ) : (
+                          <div className="col-span-2 row-span-2 flex items-center justify-center text-app-muted/60">
+                            <Layers size={20} />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Deck info */}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-display font-semibold text-[15px] text-app-ink truncate">
+                          {deck.name}
+                        </h3>
+                        <div className="flex items-center flex-wrap gap-1.5 mt-1">
+                          <span className="text-xs text-app-muted tabular-nums">
+                            {deck.tokens.length} tokens
+                          </span>
+                          {deck.source && SOURCE_LABELS[deck.source] && (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.06] text-app-muted border border-white/[0.07]">
+                              {SOURCE_LABELS[deck.source]}
+                            </span>
+                          )}
+                          {deckOnField > 0 && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#C8A253]/15 text-[#E6CB88] border border-[#C8A253]/30 tabular-nums">
+                              {deckOnField} in play
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Deck actions */}
+                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                        {deck.rawDecklist && deck.rawDecklist !== 'Sample deck' && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRefreshDeck(deck);
+                            }}
+                            disabled={refreshingDeckId === deck.id}
+                            className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-[#E6CB88] hover:border-[#C8A253]/40 active:scale-95 transition-all disabled:opacity-40"
+                            aria-label={`Refresh tokens for ${deck.name}`}
+                            title="Re-fetch tokens from Scryfall"
+                          >
+                            <RefreshCw
+                              size={15}
+                              className={refreshingDeckId === deck.id ? 'animate-spin' : ''}
+                            />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteDeck(deck.id);
+                          }}
+                          className="w-9 h-9 rounded-lg flex items-center justify-center bg-app-elevated border border-white/[0.08] text-app-muted hover:text-[#F3A0A0] hover:border-[#D94848]/40 active:scale-95 transition-all"
+                          aria-label={`Delete ${deck.name}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => setIsImportModalOpen(true)}
+                className="w-full py-4 rounded-2xl border border-dashed border-white/[0.14] text-app-muted text-sm font-medium hover:border-[#C8A253]/50 hover:text-[#E6CB88] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+              >
+                <Plus size={16} />
+                Import decklist from Scryfall
+              </button>
+            </div>
+          </section>
+
+          {/* SCREEN 2: TOKEN CATALOG */}
+          <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
+            <header className="px-4 pt-5 pb-3 border-b border-white/[0.07] space-y-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <h1 className="font-display text-lg font-bold tracking-wide text-app-ink truncate">
+                  {activeDeck ? activeDeck.name : 'Token Catalog'}
+                </h1>
+                <span className="text-xs text-app-muted tabular-nums flex-shrink-0">
+                  {filteredTokens.length}
+                  {filteredTokens.length !== (activeDeck?.tokens.length || 0)
+                    ? ` / ${activeDeck?.tokens.length || 0}`
+                    : ''}{' '}
+                  tokens
+                </span>
+              </div>
+
+              {/* Search bar */}
+              <div className="relative">
+                <Search
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted pointer-events-none"
+                />
+                <input
+                  type="text"
+                  value={catalogSearch}
+                  onChange={(e) => setCatalogSearch(e.target.value)}
+                  placeholder="Search tokens, types, keywords..."
+                  className="w-full pl-9 pr-9 py-2 text-sm bg-app-surface border border-white/[0.09] rounded-xl text-app-ink placeholder-[#5E6778] focus:outline-none focus:border-[#C8A253]/55 transition-colors"
+                />
+                {catalogSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setCatalogSearch('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-app-muted hover:text-app-ink"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+
+              {/* Quick filter pills */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {(
+                  [
+                    { id: 'all', label: 'All' },
+                    { id: 'active', label: `On field (${activeBattlefieldEntries.length})` },
+                    { id: 'creature', label: 'Creatures' },
+                    { id: 'artifact', label: 'Artifacts & more' },
+                  ] as { id: CatalogFilter; label: string }[]
+                ).map((chip) => {
+                  const active = catalogFilter === chip.id;
+                  return (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      onClick={() => setCatalogFilter(chip.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+                        active
+                          ? 'bg-[#C8A253]/20 text-[#F0D99E] border border-[#C8A253]/40'
+                          : 'bg-app-surface text-app-muted border border-white/[0.06] hover:text-app-ink'
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </header>
+
+            <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2 no-scrollbar">
+              {!activeDeck ? (
+                <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
+                  <p className="text-sm text-app-muted">Select or import a deck to view its tokens.</p>
+                  <button
+                    type="button"
+                    onClick={() => navigateToScreen('decks')}
+                    className="mt-4 px-4 py-2 rounded-xl bg-app-surface border border-white/10 text-xs font-semibold text-app-ink"
+                  >
+                    Go to Decks
+                  </button>
+                </div>
+              ) : filteredTokens.length === 0 ? (
+                <div className="py-12 text-center">
+                  <p className="text-sm text-app-muted">
+                    {activeDeck.tokens.length
+                      ? 'No tokens match this filter.'
+                      : 'No tokens found for this deck.'}
+                  </p>
+                  {(catalogSearch || catalogFilter !== 'all') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCatalogSearch('');
+                        setCatalogFilter('all');
+                      }}
+                      className="mt-3 px-3.5 py-1.5 rounded-lg bg-app-surface border border-white/10 text-xs font-medium text-[#E6CB88]"
+                    >
+                      Reset filter
+                    </button>
+                  )}
+                </div>
+              ) : (
+                filteredTokens.map((token) => (
+                  <CatalogTokenRow
+                    key={token.scryfallId}
+                    token={token}
+                    activeCount={activeBoard[token.scryfallId]?.activeCount || 0}
+                    engagedCount={activeBoard[token.scryfallId]?.engagedCount || 0}
+                    onActivate={() => handleActivate(token)}
+                    onDeactivate={() => handleDeactivate(token)}
+                    onPreview={() => handleTokenPreview(token)}
+                  />
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* SCREEN 3: ACTIVE BATTLEFIELD (with Control / Board View toggle) */}
+          <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
+            <div
+              className={`flex-1 flex flex-col overflow-hidden transition-transform duration-300 ${
+                fieldViewMode === 'board' && isBoardFlipped ? 'rotate-180' : ''
+              }`}
+            >
+              <header className="px-4 pt-5 pb-3 border-b border-white/[0.07] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h1 className="font-display text-xl font-bold tracking-wide text-app-ink truncate">
+                      {fieldViewMode === 'board' ? 'Board View' : 'Battlefield'}
+                    </h1>
+                    <p className="text-xs text-app-muted mt-0.5 tabular-nums truncate">
+                      {totalTokensOnField === 0 ? (
+                        'Ready for play'
+                      ) : attackingCreaturesCount > 0 ? (
+                        <span className="text-[#F8B4B4] font-semibold">
+                          {attackingCreaturesCount} attacking · {attackingDamage} dmg
+                        </span>
+                      ) : totalBoardPower > 0 ? (
+                        `${totalTokensOnField} tokens · ${totalBoardPower} pwr`
+                      ) : (
+                        `${totalTokensOnField} token${totalTokensOnField === 1 ? '' : 's'} in play`
+                      )}
+                    </p>
+                  </div>
+
+                  {/* Segmented View Mode Toggle: List Controls <-> Avatar Board */}
+                  <div className="flex items-center p-1 rounded-xl bg-app-surface border border-white/[0.08] flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light');
+                        setFieldViewMode('controls');
+                        setIsBoardFlipped(false);
+                      }}
+                      aria-label="Control list view"
+                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                        fieldViewMode === 'controls'
+                          ? 'bg-[#C8A253]/20 text-[#F0D99E] border border-[#C8A253]/40'
+                          : 'text-app-muted hover:text-app-ink border border-transparent'
+                      }`}
+                    >
+                      <List size={14} />
+                      <span>List</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light');
+                        setFieldViewMode('board');
+                      }}
+                      aria-label="Opponent board avatar view"
+                      className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                        fieldViewMode === 'board'
+                          ? 'bg-[#C8A253]/20 text-[#F0D99E] border border-[#C8A253]/40'
+                          : 'text-app-muted hover:text-app-ink border border-transparent'
+                      }`}
+                    >
+                      <Grid2x2 size={14} />
+                      <span>Board</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Contextual action bar for active mode */}
+                {fieldViewMode === 'controls' ? (
+                  <div className="flex items-center justify-end gap-2">
+                    {totalTokensOnField > 0 && !hasEngagedTokens && (
+                      <button
+                        type="button"
+                        onClick={handleClearBoard}
+                        className="h-8 px-3 rounded-lg bg-app-surface border border-white/[0.08] text-xs font-medium text-app-muted hover:text-[#F3A0A0] hover:border-[#D94848]/35 active:scale-95 transition-all"
+                        title="Clear all tokens from battlefield"
+                      >
+                        Clear board
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleEndTurn}
+                      disabled={!hasEngagedTokens}
+                      className={`h-8 px-3.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-all ${
+                        hasEngagedTokens
+                          ? 'bg-[#C8A253] text-[#0A0C10] hover:bg-[#D5B267] active:scale-95 shadow-brass'
+                          : 'bg-app-surface border border-white/[0.06] text-app-muted/50 cursor-not-allowed'
+                      }`}
+                    >
+                      <RotateCcw size={13} />
+                      End turn
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-app-muted">
+                      Sorted by ability · tap tile to inspect
+                    </span>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      {activeBattlefieldEntries.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            setBoardColumnsOverride(effectiveBoardColumns === 2 ? 3 : 2);
+                          }}
+                          className="h-8 px-2.5 rounded-lg bg-app-surface border border-white/[0.08] text-xs font-semibold text-app-muted hover:text-app-ink active:scale-95 transition-all tabular-nums"
+                          title="Toggle tile size"
+                        >
+                          {effectiveBoardColumns}×
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light');
+                          setIsBoardFlipped((prev) => !prev);
+                        }}
+                        className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border active:scale-95 transition-all ${
+                          isBoardFlipped
+                            ? 'bg-[#C8A253]/20 border-[#C8A253]/45 text-[#F0D99E]'
+                            : 'bg-app-surface border-white/[0.08] text-app-muted hover:text-app-ink'
+                        }`}
+                        title="Flip 180° for opponents across the table"
+                      >
+                        <FlipVertical2 size={13} />
+                        Flip
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </header>
+
+              <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5 no-scrollbar">
+                {activeBattlefieldEntries.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
+                    <div className="w-12 h-12 rounded-2xl bg-app-surface border border-white/[0.08] flex items-center justify-center text-app-muted mb-3">
+                      {fieldViewMode === 'board' ? <Grid2x2 size={22} /> : <Swords size={22} />}
+                    </div>
+                    <h2 className="font-display text-base font-semibold text-app-ink">
+                      Battlefield is empty
+                    </h2>
+                    <p className="text-xs text-app-muted mt-1.5 max-w-[240px] leading-relaxed">
+                      Swipe right to the Catalog to add tokens onto the battlefield.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigateToScreen('catalog')}
+                      className="mt-4 px-4 py-2 rounded-xl bg-[#C8A253]/15 border border-[#C8A253]/35 text-xs font-semibold text-[#E6CB88] hover:bg-[#C8A253]/25 active:scale-95 transition-all"
+                    >
+                      Open Catalog
+                    </button>
+                  </div>
+                ) : fieldViewMode === 'board' ? (
+                  <BoardSummaryGrid
+                    entries={activeBattlefieldEntries}
+                    columns={effectiveBoardColumns}
+                    onPreview={handleTokenPreview}
+                  />
+                ) : (
+                  activeBattlefieldEntries.map(({ token, state }) => (
+                    <BattlefieldTokenRow
+                      key={token.scryfallId}
+                      token={token}
+                      activeCount={state.activeCount}
+                      engagedCount={state.engagedCount}
+                      onActivate={() => handleActivate(token)}
+                      onDeactivate={() => handleDeactivate(token)}
+                      onAttack={() => handleEngageOne(token)}
+                      onAttackAll={() => handleEngageAll(token)}
+                      onUnengage={() => handleUnengageOne(token)}
+                      onKillEngaged={() => handleKillEngaged(token)}
+                      onTap={() => handleEngageOne(token)}
+                      onTapAll={() => handleEngageAll(token)}
+                      onSacrifice={() => handleSacrifice(token)}
+                      onPreview={() => handleTokenPreview(token)}
+                    />
+                  ))
+                )}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Mobile-first 3-tab Bottom Navigation Dock */}
+        <nav
+          aria-label="Primary navigation"
+          className="dock-glass border-t border-white/[0.08] px-3 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] flex-shrink-0"
+        >
+          <div className="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              onClick={() => navigateToScreen('decks')}
+              className={`h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold transition-all active:scale-[0.97] ${
+                currentScreen === 'decks'
+                  ? 'bg-[#C8A253]/18 text-[#F0D99E] border border-[#C8A253]/35'
+                  : 'text-app-muted hover:text-app-ink border border-transparent'
+              }`}
+            >
+              <Layers size={16} />
+              <span>Decks</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateToScreen('catalog')}
+              className={`h-11 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold transition-all active:scale-[0.97] ${
+                currentScreen === 'catalog'
+                  ? 'bg-[#C8A253]/18 text-[#F0D99E] border border-[#C8A253]/35'
+                  : 'text-app-muted hover:text-app-ink border border-transparent'
+              }`}
+            >
+              <LayoutGrid size={16} />
+              <span>Catalog</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateToScreen('battlefield')}
+              className={`h-11 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-all active:scale-[0.97] ${
+                currentScreen === 'battlefield'
+                  ? hasEngagedTokens
+                    ? 'bg-[#D94848]/20 text-[#F8B4B4] border border-[#D94848]/40'
+                    : 'bg-[#C8A253]/18 text-[#F0D99E] border border-[#C8A253]/35'
+                  : 'text-app-muted hover:text-app-ink border border-transparent'
+              }`}
+            >
+              <Swords size={16} />
+              <span>Field</span>
+              {totalTokensOnField > 0 && (
+                <span
+                  className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none ${
+                    hasEngagedTokens
+                      ? 'bg-[#D94848] text-white'
+                      : 'bg-[#C8A253] text-[#0A0C10]'
+                  }`}
+                >
+                  {totalTokensOnField}
+                </span>
+              )}
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Modals */}
+      <ImportDeckModal
+        isOpen={isImportModalOpen}
+        onClose={() => {
+          setIsImportModalOpen(false);
+          setSharedImport(null);
+        }}
+        onImport={handleImportDeck}
+        initialSharedText={sharedImport?.text}
+        initialSharedUrl={sharedImport?.url}
+        initialSharedTitle={sharedImport?.title}
+      />
+
+      <TokenPreviewModal
+        isOpen={isPreviewModalOpen}
+        onClose={() => setIsPreviewModalOpen(false)}
+        fullCardUri={activeTokenForPreview?.fullCardUri || ''}
+        name={activeTokenForPreview?.name}
+        artist={activeTokenForPreview?.artist}
+      />
+
+      <AboutModal
+        isOpen={isAboutModalOpen}
+        onClose={() => setIsAboutModalOpen(false)}
+      />
+    </div>
+  );
+}

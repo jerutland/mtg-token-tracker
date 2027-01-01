@@ -1,0 +1,23 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+dev-dist/
+releases/
+*.log
+
+# Android build artifacts & local paths
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# NEVER commit release signing keys or passwords!
+*.jks
+*.keystore
+keystore.properties
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

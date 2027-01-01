@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MTG Token Tracker</string>
+    <string name="title_activity_main">MTG Token Tracker</string>
+    <string name="package_name">com.mtgtokentracker.app</string>
+    <string name="custom_url_scheme">com.mtgtokentracker.app</string>
+</resources>

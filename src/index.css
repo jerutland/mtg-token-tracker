@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    background-color: #0A0C10;
+    color: #ECE7DC;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overscroll-behavior: none;
+  }
+}
+
+/* Scrollbar hiding for clean mobile panes */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Tabular numbers for jitter-free token counters */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle tabletop vignette backdrop */
+.tabletop-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(200, 162, 83, 0.06) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(74, 144, 226, 0.04) 0%, transparent 60%),
+    #0A0C10;
+}
+
+/* Frosted dock & modal glass */
+.dock-glass {
+  background: rgba(14, 17, 24, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Card aspect ratio for full-card preview modal */
+.aspect-card {
+  aspect-ratio: 63 / 88;
+}
+
+/* Touch-friendly tap highlight removal */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Accessible keyboard focus */
+*:focus-visible {
+  outline: 2px solid #C8A253;
+  outline-offset: 2px;
+}
+
+/* Smooth horizontal swipe container */
+.pager-track {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.pager-pane {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
