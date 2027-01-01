@@ -1,0 +1,463 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor, within, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from '../../App';
+import { STORAGE_KEYS } from '../../types';
+
+function mockScryfallFetch() {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input);
+
+    if (url.endsWith('/cards/collection')) {
+      const bodyStr = '{}';
+      void bodyStr;
+      // Return deck cards on first call or token cards when ids start with tok-
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: [
+            {
+              id: 'card-baylen',
+              name: 'Baylen, the Haymaker',
+              all_parts: [
+                { object: 'related_card', id: 'tok-rabbit', component: 'token', name: 'Rabbit', type_line: 'Token Creature — Rabbit', uri: '' },
+                { object: 'related_card', id: 'tok-treasure', component: 'token', name: 'Treasure', type_line: 'Token Artifact — Treasure', uri: '' },
+                { object: 'related_card', id: 'tok-angel', component: 'token', name: 'Angel', type_line: 'Token Creature — Angel', uri: '' },
+              ],
+            },
+          ],
+          not_found: [],
+        }),
+      } as Response;
+    }
+
+    if (url.includes('/cards/search')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          has_more: false,
+          data: [
+            {
+              id: 'alt-rabbit-sld',
+              name: 'Rabbit',
+              set: 'tsld',
+              set_name: 'Secret Lair Tokens',
+              power: '1',
+              toughness: '1',
+              colors: ['W', 'G'],
+              artist: 'SLD Artist',
+              image_uris: { art_crop: 'https://img/rabbit-sld.jpg', large: 'https://img/rabbit-sld-full.jpg' },
+            },
+          ],
+        }),
+      } as Response;
+    }
+
+    return { ok: false, status: 404, json: async () => ({}) } as Response;
+  });
+}
+
+function setupSmartScryfallMock() {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = String(input);
+    if (url.endsWith('/cards/collection')) {
+      const parsedBody = init?.body ? JSON.parse(String(init.body)) : { identifiers: [] };
+      const ids: Array<{ id?: string; name?: string }> = parsedBody.identifiers || [];
+      const isTokenBatch = ids.some((x) => x.id?.startsWith('tok-'));
+
+      if (isTokenBatch) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            data: [
+              {
+                id: 'tok-angel',
+                name: 'Angel',
+                type_line: 'Token Creature — Angel',
+                oracle_text: 'Flying, vigilance',
+                colors: ['W'],
+                power: '4',
+                toughness: '4',
+                set: 'tfdn',
+                set_name: 'Foundations Tokens',
+                image_uris: { art_crop: 'https://img/angel.jpg', large: 'https://img/angel-full.jpg' },
+                artist: 'Angel Artist',
+              },
+              {
+                id: 'tok-rabbit',
+                name: 'Rabbit',
+                type_line: 'Token Creature — Rabbit',
+                oracle_text: '',
+                colors: ['W', 'G'],
+                power: '1',
+                toughness: '1',
+                set: 'tblb',
+                set_name: 'Bloomburrow Tokens',
+                image_uris: { art_crop: 'https://img/rabbit.jpg', large: 'https://img/rabbit-full.jpg' },
+                artist: 'Rabbit Artist',
+              },
+              {
+                id: 'tok-treasure',
+                name: 'Treasure',
+                type_line: 'Token Artifact — Treasure',
+                oracle_text: '{T}, Sacrifice this artifact: Add one mana of any color.',
+                colors: [],
+                set: 'totj',
+                set_name: 'OTJ Tokens',
+                image_uris: { art_crop: 'https://img/treasure.jpg', large: 'https://img/treasure-full.jpg' },
+                artist: 'Treasure Artist',
+              },
+            ],
+            not_found: [],
+          }),
+        } as Response;
+      }
+
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: [
+            {
+              id: 'card-baylen',
+              name: 'Baylen, the Haymaker',
+              all_parts: [
+                { object: 'related_card', id: 'tok-angel', component: 'token', name: 'Angel', type_line: 'Token Creature — Angel', uri: '' },
+                { object: 'related_card', id: 'tok-rabbit', component: 'token', name: 'Rabbit', type_line: 'Token Creature — Rabbit', uri: '' },
+                { object: 'related_card', id: 'tok-treasure', component: 'token', name: 'Treasure', type_line: 'Token Artifact — Treasure', uri: '' },
+              ],
+            },
+          ],
+          not_found: [],
+        }),
+      } as Response;
+    }
+
+    if (url.includes('/cards/search')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          has_more: false,
+          data: [
+            {
+              id: 'alt-rabbit-sld',
+              name: 'Rabbit',
+              set: 'tsld',
+              set_name: 'Secret Lair Tokens',
+              power: '1',
+              toughness: '1',
+              colors: ['W', 'G'],
+              artist: 'SLD Artist',
+              image_uris: { art_crop: 'https://img/rabbit-sld.jpg', large: 'https://img/rabbit-sld-full.jpg' },
+            },
+          ],
+        }),
+      } as Response;
+    }
+
+    return { ok: false, status: 404, json: async () => ({}) } as Response;
+  });
+}
+
+describe('App End-to-End Integration Flows', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('starts fresh with zero legacy sample decks, strips old sample-1/sample-2, and opens About & Screen Timer', async () => {
+    const user = userEvent.setup();
+    // Seed old placeholder deck from previous builds
+    localStorage.setItem(
+      STORAGE_KEYS.DECKS,
+      JSON.stringify([{ id: 'sample-1', name: 'Old Sample', rawDecklist: 'Sample deck', tokens: [], createdAt: 1 }])
+    );
+
+    render(<App />);
+    expect(screen.getByText(/no decks yet/i)).toBeInTheDocument();
+
+    // Open Screen Timer modal
+    await user.click(screen.getByLabelText('Screen awake timer'));
+    expect(screen.getByRole('dialog', { name: /screen timer/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '30m' }));
+    await user.click(screen.getByLabelText('Close screen timer'));
+
+    // Open About modal
+    await user.click(screen.getByLabelText(/about and legal notices/i));
+    expect(screen.getByText(/Wizards of the Coast Fan Content Policy/i)).toBeInTheDocument();
+    await user.click(screen.getByLabelText('Close about dialog'));
+  });
+
+  it('completes full Commander game flow: import deck -> spawn tokens -> attack + tap without losing tapped -> modifiers -> Board View + Flip -> card preview -> End turn -> art customization', async () => {
+    const user = userEvent.setup();
+    setupSmartScryfallMock();
+    void mockScryfallFetch;
+
+    render(<App />);
+
+    // 1. Import ManaBox decklist
+    await user.click(screen.getByRole('button', { name: /import your first deck/i }));
+    const textarea = screen.getByLabelText(/decklist text/i);
+    fireEvent.change(textarea, {
+      target: { value: '[COMMANDER]\n1 Baylen, the Haymaker (BLB) 205' },
+    });
+    await user.click(screen.getByRole('button', { name: /import & fetch tokens/i }));
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Baylen, the Haymaker').length).toBeGreaterThan(0);
+    });
+
+    // 2. Catalog: search & filter pills & spawn tokens
+    const catalogSearch = screen.getByPlaceholderText(/search tokens, types, keywords/i);
+    await user.type(catalogSearch, 'Rabbit');
+    expect(screen.getByLabelText('Add 1 Rabbit')).toBeInTheDocument();
+    await user.click(screen.getByLabelText('Clear search'));
+
+    // Spawn 4 Rabbits, 2 Angels, 3 Treasures (use [0] because Catalog and Field are both mounted in pager)
+    for (let i = 0; i < 4; i++) {
+      await user.click(screen.getAllByLabelText('Add 1 Rabbit')[0]);
+    }
+    for (let i = 0; i < 2; i++) {
+      await user.click(screen.getAllByLabelText('Add 1 Angel')[0]);
+    }
+    for (let i = 0; i < 3; i++) {
+      await user.click(screen.getAllByLabelText('Add 1 Treasure')[0]);
+    }
+
+    // Filter to Artifacts & more -> Catalog only shows Treasure (Field still has Rabbit mounted)
+    await user.click(screen.getByRole('button', { name: /artifacts & more/i }));
+    expect(screen.getAllByLabelText('Add 1 Rabbit')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Add 1 Treasure').length).toBeGreaterThanOrEqual(2);
+    await user.click(screen.getByRole('button', { name: /^all$/i }));
+
+    const primaryNav = screen.getByRole('navigation', { name: /primary navigation/i });
+
+    // 3. Switch to Field -> verify single-column combat + universal Baylen tapping preserves tappedCount!
+    await user.click(within(primaryNav).getByRole('button', { name: /field/i }));
+
+    // Find Rabbit's Add attackers button and engage 1, then Tap 1, then add another attacker!
+    const addAttackerButtons = screen.getAllByRole('button', { name: /add attackers/i });
+    await user.click(addAttackerButtons[1]); // Rabbit (Angel is index 0, Rabbit is index 1)
+
+    // Tap one of the remaining 3 ready Rabbits
+    await user.click(screen.getByRole('button', { name: /tap \(3\)/i }));
+
+    // Now add a second attacking Rabbit — tappedCount MUST remain 1 (regression test!)
+    await user.click(screen.getByLabelText('Add another attacking Rabbit'));
+    expect(screen.getByText('Tapped')).toBeInTheDocument();
+    expect(screen.getByText('Attacking')).toBeInTheDocument();
+
+    // Tap a Treasure without sacrificing (Baylen/Jaheira)
+    const tapTreasureBtns = screen.getAllByRole('button', { name: /^tap$/i });
+    await user.click(tapTreasureBtns[tapTreasureBtns.length - 1]);
+
+    // 4. Open Modifiers -> enable +2/+2, Trample, ×2 multiplier, EOT auto-clear, Summoning Sickness
+    const modButtons = screen.getAllByRole('button', { name: /modifiers/i });
+    await user.click(modButtons[modButtons.length - 1]);
+    const modDialog = screen.getByRole('dialog', { name: /board modifiers/i });
+    await user.click(within(modDialog).getByRole('button', { name: '×2' }));
+    await user.click(within(modDialog).getByRole('button', { name: '+2/+2' }));
+    await user.click(within(modDialog).getByRole('button', { name: 'Trample' }));
+    await user.click(within(modDialog).getByLabelText(/clear buffs automatically on end turn/i));
+    await user.click(within(modDialog).getByLabelText(/track summoning sickness/i));
+    await user.click(within(modDialog).getByLabelText('Close board modifiers'));
+
+    // Summoning sickness ON: adding Rabbit with ×2 adds 2 summoning-sick Rabbits!
+    await user.click(screen.getAllByLabelText('Add 2 Rabbit')[0]);
+    expect(screen.getByText(/2 sick/i)).toBeInTheDocument();
+
+    // Tapping another Rabbit prioritizes summoning-sick copy FIRST (Baylen smart priority!)
+    await user.click(screen.getByLabelText('Tap another Rabbit'));
+    expect(screen.getByText(/1 sick/i)).toBeInTheDocument();
+
+    // 5. Switch to Board View -> verify Flip 180° keeps top header controls upright!
+    await user.click(screen.getByLabelText('Opponent board avatar view'));
+    const flipBtn = screen.getByRole('button', { name: /flip/i });
+    await user.click(flipBtn);
+    // Top header containing Flip button must NOT have rotate-180
+    expect(flipBtn.closest('header')?.className).not.toContain('rotate-180');
+    // Toggle 3x -> 2x
+    await user.click(screen.getByTitle('Toggle tile size'));
+    expect(screen.getByText('2×')).toBeInTheDocument();
+
+    // Tap Rabbit tile in Board View -> opens TokenPreviewModal with side-by-side Modifiers!
+    const rabbitTile = screen.getAllByRole('button').find((b) => b.textContent?.includes('Rabbit'));
+    expect(rabbitTile).toBeDefined();
+    await user.click(rabbitTile!);
+    const previewDialog = screen.getByRole('dialog', { name: /rabbit card preview/i });
+    expect(within(previewDialog).getByText('+2/+2')).toBeInTheDocument();
+    expect(within(previewDialog).getByText('Trample')).toBeInTheDocument();
+    expect(within(previewDialog).getByText('3/3')).toBeInTheDocument();
+    await user.click(within(previewDialog).getByLabelText('Close card preview'));
+
+    // 6. Switch back to List view and click End turn -> untaps all, wakes sick, clears EOT buffs!
+    await user.click(screen.getByLabelText('Control list view'));
+    await user.click(screen.getByRole('button', { name: /end turn/i }));
+    expect(screen.queryByText('Attacking')).not.toBeInTheDocument();
+    expect(screen.queryByText('Tapped')).not.toBeInTheDocument();
+    expect(screen.queryByText(/sick/i)).not.toBeInTheDocument();
+
+    // 7. Deck List: verify combined badge ("3 tokens · 11 in play"), customize Rabbit art, preserve board count!
+    await user.click(screen.getByRole('button', { name: /deck list/i }));
+    expect(screen.getByText(/3 tokens · 11 in play/i)).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText(/token art settings for baylen/i));
+    const settingsDialog = screen.getByRole('dialog');
+    await user.click(within(settingsDialog).getByText('Rabbit'));
+    await waitFor(() => {
+      expect(within(settingsDialog).getByText('Secret Lair')).toBeInTheDocument();
+    });
+    await user.click(within(settingsDialog).getByText('Secret Lair'));
+    await user.click(within(settingsDialog).getByLabelText('Close token art settings'));
+
+    // Board count must still be intact after changing Rabbit art!
+    expect(screen.getByText(/3 tokens · 11 in play/i)).toBeInTheDocument();
+
+    // 8. Catalog 2-tap Clear all resets board to 0
+    await user.click(within(primaryNav).getByRole('button', { name: /catalog/i }));
+    await user.click(screen.getByRole('button', { name: /clear all/i }));
+    await user.click(screen.getByRole('button', { name: /confirm clear/i }));
+    expect(screen.queryByRole('button', { name: /clear all/i })).not.toBeInTheDocument();
+  });
+
+  it('exercises deactivate, attack all, kill/unengage, tap all/untap, sacrifice, refresh, delete, A-Z scroll rail, pager drag, and share target', async () => {
+    const user = userEvent.setup();
+    setupSmartScryfallMock();
+
+    // Seed a 14-token deck + second deck in localStorage so A-Z rails activate on Catalog & Field
+    const alphabetNames = [
+      'Angel', 'Beast', 'Cat', 'Dragon', 'Elf', 'Fairy',
+      'Goblin', 'Human', 'Insect', 'Knight', 'Myr', 'Powerstone', 'Rabbit', 'Treasure',
+    ];
+    const seededDeck = {
+      id: 'deck-big',
+      name: 'Mega Token Deck',
+      rawDecklist: '1 Baylen, the Haymaker',
+      source: 'text',
+      createdAt: 100,
+      tokens: alphabetNames.map((name, idx) => ({
+        scryfallId: `tok-seed-${idx}`,
+        name,
+        typeLine:
+          name === 'Treasure'
+            ? 'Token Artifact — Treasure'
+            : name === 'Powerstone'
+            ? 'Token Artifact — Powerstone'
+            : `Token Creature — ${name}`,
+        oracleText:
+          name === 'Treasure'
+            ? '{T}, Sacrifice this artifact: Add one mana.'
+            : name === 'Powerstone'
+            ? '{T}: Add {C}.'
+            : name === 'Angel'
+            ? 'Flying'
+            : '',
+        colors: ['W', 'G'],
+        power: name === 'Treasure' || name === 'Powerstone' ? undefined : '2',
+        toughness: name === 'Treasure' || name === 'Powerstone' ? undefined : '2',
+        artUri: `https://img/${name}.jpg`,
+        fullCardUri: `https://img/${name}-full.jpg`,
+        behavior:
+          name === 'Treasure'
+            ? 'consumable'
+            : name === 'Powerstone'
+            ? 'tappable'
+            : 'creature',
+      })),
+    };
+    const secondDeck = {
+      id: 'deck-2',
+      name: 'URL Deck',
+      rawDecklist: '1 Dragon Fodder',
+      source: 'archidekt',
+      sourceUrl: 'https://archidekt.com/decks/123',
+      createdAt: 90,
+      tokens: [],
+    };
+    localStorage.setItem(STORAGE_KEYS.DECKS, JSON.stringify([seededDeck, secondDeck]));
+    localStorage.setItem(
+      STORAGE_KEYS.BOARDS,
+      JSON.stringify({
+        'deck-big': Object.fromEntries(
+          seededDeck.tokens.map((t) => [
+            t.scryfallId,
+            { scryfallId: t.scryfallId, activeCount: 3, engagedCount: 0, tappedCount: 0, sickCount: 0 },
+          ])
+        ),
+      })
+    );
+
+    render(<App />);
+
+    // Both decks appear; test selecting deck, refresh, and delete
+    expect(screen.getAllByText('Mega Token Deck').length).toBeGreaterThan(0);
+
+    // Trigger A-Z scroll rail on Catalog & Field (14 tokens across 14 letters)
+    const rails = screen.getAllByRole('navigation', { name: /jump to token by first letter/i });
+    expect(rails.length).toBe(2);
+    for (const rail of rails) {
+      vi.spyOn(rail, 'getBoundingClientRect').mockReturnValue({
+        top: 0, bottom: 280, left: 0, right: 24, width: 24, height: 280, x: 0, y: 0, toJSON: () => {},
+      });
+      const listContainer = rail.parentElement?.previousElementSibling as HTMLElement;
+      fireEvent.scroll(listContainer);
+      fireEvent.pointerDown(rail, { pointerId: 1, clientY: 140 });
+      fireEvent.pointerUp(rail, { pointerId: 1, clientY: 140 });
+    }
+
+    // Exercise desktop mouse-drag & scroll on pager track
+    const pager = document.querySelector('.pager-track') as HTMLElement;
+    fireEvent.pointerDown(pager, { pointerType: 'mouse', button: 0, clientX: 300 });
+    fireEvent.pointerMove(pager, { pointerType: 'mouse', clientX: 250 });
+    fireEvent.pointerUp(pager, { pointerType: 'mouse' });
+    fireEvent.scroll(pager);
+
+    // Field actions: Attack All on Angel -> Kill 1 -> Unengage 1 -> Deactivate 1
+    const allAttackBtns = screen.getAllByRole('button', { name: /all \(3\)/i });
+    await user.click(allAttackBtns[0]);
+    await user.click(screen.getByLabelText('Remove dead attacking Angel'));
+    await user.click(screen.getByLabelText('Pull one Angel out of combat'));
+    await user.click(screen.getByLabelText('Decrease untapped Angel'));
+
+    // Tappable Powerstone: Tap all -> Untap one
+    await user.click(screen.getByRole('button', { name: /tap all/i }));
+    await user.click(screen.getByLabelText('Untap one Powerstone'));
+
+    // Consumable Treasure: Sacrifice one
+    await user.click(screen.getByRole('button', { name: /sacrifice/i }));
+
+    // Catalog search with 0 results -> Reset filter
+    const searchInput = screen.getByPlaceholderText(/search tokens, types, keywords/i);
+    await user.type(searchInput, 'NoSuchTokenXYZ');
+    await user.click(screen.getByRole('button', { name: /reset filter/i }));
+    expect(searchInput).toHaveValue('');
+
+    // Filter On field & Creatures
+    await user.click(screen.getByRole('button', { name: /on field/i }));
+    await user.click(screen.getByRole('button', { name: /^creatures$/i }));
+    await user.click(screen.getByRole('button', { name: /^all$/i }));
+
+    // Refresh plaintext deck & delete second deck
+    await user.click(screen.getByLabelText('Refresh tokens for Mega Token Deck'));
+    await waitFor(() => {
+      expect(screen.getByLabelText('Refresh tokens for Mega Token Deck')).not.toBeDisabled();
+    });
+
+    await user.click(screen.getByLabelText('Delete URL Deck'));
+    expect(screen.queryByText('URL Deck')).not.toBeInTheDocument();
+
+    // Live Android native Share Sheet event opens Import modal
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent('mtgtokens:share', { detail: { text: '1 Sol Ring', title: 'Shared Deck' } })
+      );
+    });
+    await waitFor(() => {
+      expect(screen.getByDisplayValue('Shared Deck')).toBeInTheDocument();
+    });
+  });
+});

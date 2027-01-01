@@ -7,6 +7,8 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
  */
 export async function initNativeShell(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
+  // On Android, MainActivity handles EdgeToEdge, dark system bars, and insets natively
+  if (Capacitor.getPlatform() === 'android') return;
 
   try {
     await StatusBar.setOverlaysWebView({ overlay: false });

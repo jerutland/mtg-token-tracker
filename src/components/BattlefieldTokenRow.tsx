@@ -169,16 +169,16 @@ export function BattlefieldTokenRow({
                 <button
                   type="button"
                   onClick={onAttack}
-                  className="flex-1 h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold mtg-btn-combat active:scale-[0.98] transition-all"
+                  className="flex-1 min-w-0 h-9 px-2 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap mtg-btn-combat active:scale-[0.98] transition-all"
                 >
-                  <Swords size={14} />
-                  Add attackers
+                  <Swords size={14} className="flex-shrink-0" />
+                  <span className="truncate">Add attackers</span>
                 </button>
                 {activeCount > 1 && (
                   <button
                     type="button"
                     onClick={onAttackAll}
-                    className="h-9 px-2.5 rounded-lg text-xs font-semibold mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-[0.98] transition-all tabular-nums"
+                    className="h-9 px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-[0.98] transition-all tabular-nums flex-shrink-0"
                   >
                     All ({activeCount})
                   </button>
@@ -187,7 +187,7 @@ export function BattlefieldTokenRow({
                   type="button"
                   onClick={onTap}
                   title="Tap for ability (Baylen, Convoke, Earthcraft, Crew...)"
-                  className="h-9 px-2.5 rounded-lg flex items-center justify-center gap-1 text-xs font-semibold mtg-btn-aether active:scale-[0.98] transition-all flex-shrink-0"
+                  className="h-9 px-2.5 rounded-lg flex items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap mtg-btn-aether active:scale-[0.98] transition-all flex-shrink-0"
                 >
                   <RotateCw size={13} />
                   Tap
@@ -195,7 +195,7 @@ export function BattlefieldTokenRow({
                 {sickCount > 0 && (
                   <span
                     title={`${sickCount} summoning sick (can still be tapped for Baylen/Convoke)`}
-                    className="h-9 px-2 rounded-lg inline-flex items-center gap-1 text-xs font-semibold mtg-well text-[#B5A896] tabular-nums flex-shrink-0"
+                    className="h-9 px-2 rounded-lg inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap mtg-well text-[#B5A896] tabular-nums flex-shrink-0"
                   >
                     <Moon size={12} />
                     {sickCount}

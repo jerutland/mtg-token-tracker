@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="MTG Token Tracker App Icon">
+  <defs>
+    <radialGradient id="bg-grad" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#221A13" />
+      <stop offset="55%" stop-color="#130F0C" />
+      <stop offset="100%" stop-color="#0D0B09" />
+    </radialGradient>
+
+    <radialGradient id="crest-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D4AF66" stop-opacity="0.34" />
+      <stop offset="60%" stop-color="#9B7940" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#0D0B09" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="gold-foil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF0D2" />
+      <stop offset="45%" stop-color="#DFBD76" />
+      <stop offset="100%" stop-color="#A67E38" />
+    </linearGradient>
+
+    <linearGradient id="card-face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#201A15" />
+      <stop offset="100%" stop-color="#14100C" />
+    </linearGradient>
+  </defs>
+
+  <!-- Warm obsidian leather background -->
+  <rect width="512" height="512" fill="url(#bg-grad)" />
+
+  <!-- Subtle arcane compass watermark -->
+  <g transform="translate(256, 256)" fill="none" stroke="#D4AF66" stroke-opacity="0.075" stroke-width="2">
+    <circle r="228" />
+    <circle r="196" stroke-dasharray="6 10" />
+    <path d="M0 -240 L0 240 M-240 0 L240 0" stroke-opacity="0.05" />
+  </g>
+
+  <!-- Sculpted README crest centered & crisp -->
+  <g transform="translate(256, 256) scale(2.82)">
+    <circle r="84" fill="url(#crest-glow)" />
+    <circle r="66" fill="#14100C" stroke="#D4AF66" stroke-opacity="0.58" stroke-width="1.8" />
+    <circle r="57" fill="none" stroke="#D4AF66" stroke-opacity="0.24" stroke-width="1" />
+
+    <!-- Stylized layered token cards in hammered gold -->
+    <g transform="rotate(-12)">
+      <rect x="-25" y="-32" width="44" height="60" rx="5" fill="#1F1812" stroke="#9B7940" stroke-width="1.6" />
+    </g>
+    <g transform="rotate(10)">
+      <rect x="-18" y="-30" width="44" height="60" rx="5" fill="#261D15" stroke="#D4AF66" stroke-opacity="0.72" stroke-width="1.6" />
+    </g>
+    <g>
+      <rect x="-22" y="-33" width="44" height="64" rx="6" fill="url(#card-face)" stroke="url(#gold-foil)" stroke-width="2.2" />
+      <rect x="-16" y="-27" width="32" height="28" rx="3" fill="#241D17" stroke="#D4AF66" stroke-opacity="0.4" stroke-width="1" />
+      <!-- Arcane diamond centerpiece -->
+      <path d="M0 -21.5 L8.5 -13 L0 -4.5 L-8.5 -13 Z" fill="url(#gold-foil)" />
+      <!-- Mini sculpted P/T pill -->
+      <rect x="0" y="13" width="17" height="11" rx="2.5" fill="#2A221B" stroke="#D4AF66" stroke-opacity="0.8" stroke-width="1.1" />
+      <line x1="-15" y1="8" x2="10" y2="8" stroke="#D4AF66" stroke-opacity="0.48" stroke-width="1.6" stroke-linecap="round" />
+      <line x1="-15" y1="15" x2="-4" y2="15" stroke="#9E9280" stroke-opacity="0.52" stroke-width="1.6" stroke-linecap="round" />
+    </g>
+
+    <!-- Five WUBRG mana jewels orbiting the crest rim -->
+    <circle cx="0" cy="-66" r="4.6" fill="#E8DEC4" stroke="#14100C" stroke-width="1.5" />
+    <circle cx="62.8" cy="-20.4" r="4.6" fill="#4A89C7" stroke="#14100C" stroke-width="1.5" />
+    <circle cx="38.8" cy="53.4" r="4.6" fill="#8A6BA8" stroke="#14100C" stroke-width="1.5" />
+    <circle cx="-38.8" cy="53.4" r="4.6" fill="#CF5343" stroke="#14100C" stroke-width="1.5" />
+    <circle cx="-62.8" cy="-20.4" r="4.6" fill="#4B9460" stroke="#14100C" stroke-width="1.5" />
+  </g>
+</svg>

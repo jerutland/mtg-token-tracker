@@ -168,7 +168,7 @@ export function BoardSummaryGrid({
   const sortedItems = sortEntriesByAbility(entries, modifiers);
 
   return (
-    <div className={`grid gap-2.5 ${isCompact ? 'grid-cols-3' : 'grid-cols-2'}`}>
+    <div className={`grid ${isCompact ? 'grid-cols-3 gap-2' : 'grid-cols-2 gap-2.5'}`}>
       {sortedItems.map(({ token, state, keywords }) => {
         const sick = state.sickCount || 0;
         const tapped = state.tappedCount || 0;
@@ -191,8 +191,8 @@ export function BoardSummaryGrid({
             : null;
 
         const badgeSizeClass = isCompact
-          ? 'h-6 px-1.5 rounded-lg text-[11px] font-extrabold tabular-nums inline-flex items-center justify-center gap-0.5 leading-none shadow-lg border backdrop-blur-md'
-          : 'h-7 px-2 rounded-lg text-xs font-extrabold tabular-nums inline-flex items-center justify-center gap-1 leading-none shadow-lg border backdrop-blur-md';
+          ? 'h-[22px] px-1 rounded-md text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center gap-0.5 leading-none shadow-lg border backdrop-blur-md whitespace-nowrap'
+          : 'h-7 px-2 rounded-lg text-xs font-extrabold tabular-nums inline-flex items-center justify-center gap-1 leading-none shadow-lg border backdrop-blur-md whitespace-nowrap';
 
         return (
           <button
@@ -239,12 +239,12 @@ export function BoardSummaryGrid({
             {/* TOP: Carved MTG title banner pinned flush to the very top */}
             <div
               className={`absolute inset-x-0 top-0 z-10 bg-[#120E0B]/80 backdrop-blur-md border-b border-[#D4AF66]/25 shadow-lg ${
-                isCompact ? 'px-2 py-1' : 'px-3 py-2'
+                isCompact ? 'px-1.5 py-1' : 'px-3 py-2'
               }`}
             >
               <p
                 className={`font-display font-bold text-[#F6EEDD] leading-tight truncate tracking-wide ${
-                  isCompact ? 'text-[12px]' : 'text-[16px]'
+                  isCompact ? 'text-[11px]' : 'text-[16px]'
                 }`}
               >
                 {token.name}
@@ -252,7 +252,7 @@ export function BoardSummaryGrid({
               {displayKeywords.length > 0 && (
                 <p
                   className={`font-rules italic text-[#E6CFA0] font-medium truncate mt-0.5 leading-tight ${
-                    isCompact ? 'text-[11px]' : 'text-[13px]'
+                    isCompact ? 'text-[10px]' : 'text-[13px]'
                   }`}
                 >
                   {displayKeywords.join(' · ')}
@@ -263,11 +263,11 @@ export function BoardSummaryGrid({
             {/* BOTTOM: Count / Attacking / Tapped in one row, P/T anchored bottom-right like an MTG card */}
             <div
               className={`absolute inset-x-0 bottom-0 z-10 flex flex-col ${
-                isCompact ? 'px-1.5 pb-2 gap-1' : 'px-2.5 pb-2.5 gap-1.5'
+                isCompact ? 'px-1.5 pb-1.5 gap-1' : 'px-2.5 pb-2.5 gap-1.5'
               }`}
             >
               {/* Status row: Count, Attacking, Tapped (+ Sick) */}
-              <div className={`flex flex-wrap items-center ${isCompact ? 'gap-1' : 'gap-1.5'}`}>
+              <div className={`flex flex-wrap items-center ${isCompact ? 'gap-[3px]' : 'gap-1.5'}`}>
                 <span
                   className={`${badgeSizeClass} ${
                     isAttacking

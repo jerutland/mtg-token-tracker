@@ -1,23 +1,94 @@
 package com.mtgtokentracker.app;
 
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
 
+    private static final int GRIMOIRE_BG = Color.parseColor("#0D0B09");
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+
+        EdgeToEdge.enable(
+            this,
+            SystemBarStyle.dark(GRIMOIRE_BG),
+            SystemBarStyle.dark(GRIMOIRE_BG)
+        );
+
+        // Paint the window & decor background in tome obsidian so system bar areas match seamlessly
+        getWindow().setBackgroundDrawable(new ColorDrawable(GRIMOIRE_BG));
+        getWindow().getDecorView().setBackgroundColor(GRIMOIRE_BG);
+        applyDarkSystemBars();
+
         if (getBridge() != null && getBridge().getWebView() != null) {
+            View webView = getBridge().getWebView();
+            webView.setBackgroundColor(GRIMOIRE_BG);
+
+            // Offset the WebView strictly below the status bar / display cutout and above the nav bar / IME
+            ViewCompat.setOnApplyWindowInsetsListener(webView, (view, windowInsets) -> {
+                Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                        | WindowInsetsCompat.Type.displayCutout()
+                        | WindowInsetsCompat.Type.ime()
+                );
+                ViewGroup.LayoutParams lp = view.getLayoutParams();
+                if (lp instanceof ViewGroup.MarginLayoutParams) {
+                    ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lp;
+                    if (mlp.leftMargin != bars.left || mlp.topMargin != bars.top
+                        || mlp.rightMargin != bars.right || mlp.bottomMargin != bars.bottom) {
+                        mlp.setMargins(bars.left, bars.top, bars.right, bars.bottom);
+                        view.setLayoutParams(mlp);
+                    }
+                } else {
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                }
+                return WindowInsetsCompat.CONSUMED;
+            });
+            ViewCompat.requestApplyInsets(webView);
+
             getBridge().getWebView().addJavascriptInterface(new ScreenAwakeBridge(), "MtgScreenAwake");
         }
         handleIncomingShareIntent(getIntent());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        applyDarkSystemBars();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            applyDarkSystemBars();
+        }
+    }
+
+    private void applyDarkSystemBars() {
+        WindowInsetsControllerCompat controller =
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(false);
+            controller.setAppearanceLightNavigationBars(false);
+        }
     }
 
     private final class ScreenAwakeBridge {

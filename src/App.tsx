@@ -942,13 +942,13 @@ export default function App() {
         >
           {/* SCREEN 1: DECKS */}
           <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
-            <header className="px-4 pt-5 pb-3.5 flex items-center justify-between gap-3">
-              <div>
-                <h1 className="font-display text-xl font-bold tracking-wider text-[#F6EEDD]">
+            <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 flex items-center justify-between gap-2.5">
+              <div className="min-w-0">
+                <h1 className="font-display text-xl font-bold tracking-wider text-[#F6EEDD] truncate">
                   Deck List
                 </h1>
-                <p className="font-rules italic text-[13px] text-app-muted mt-0.5">
-                  Select a deck or swipe to token catalog
+                <p className="font-rules italic text-[13px] text-app-muted mt-0.5 truncate">
+                  Choose a deck or swipe right
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
@@ -1091,7 +1091,7 @@ export default function App() {
                           </div>
 
                           {/* Deck actions */}
-                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                          <div className="flex items-center gap-1 flex-shrink-0">
                             <button
                               type="button"
                               onClick={(e) => {
@@ -1099,11 +1099,11 @@ export default function App() {
                                 triggerHaptic('light');
                                 setSettingsDeckId(deck.id);
                               }}
-                              className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all"
+                              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all"
                               aria-label={`Token art settings for ${deck.name}`}
                               title="Customize token set art"
                             >
-                              <Settings size={15} />
+                              <Settings size={14} />
                             </button>
                             {deck.rawDecklist && deck.rawDecklist !== 'Sample deck' && (
                               <button
@@ -1113,12 +1113,12 @@ export default function App() {
                                   handleRefreshDeck(deck);
                                 }}
                                 disabled={refreshingDeckId === deck.id}
-                                className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all disabled:opacity-40"
+                                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all disabled:opacity-40"
                                 aria-label={`Refresh tokens for ${deck.name}`}
                                 title="Re-fetch tokens from Scryfall"
                               >
                                 <RefreshCw
-                                  size={15}
+                                  size={14}
                                   className={refreshingDeckId === deck.id ? 'animate-spin' : ''}
                                 />
                               </button>
@@ -1129,10 +1129,10 @@ export default function App() {
                                 e.stopPropagation();
                                 handleDeleteDeck(deck.id);
                               }}
-                              className="w-9 h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#FFD2CE] hover:border-[#C83E37]/50 active:scale-95 transition-all"
+                              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center mtg-btn text-app-muted hover:text-[#FFD2CE] hover:border-[#C83E37]/50 active:scale-95 transition-all"
                               aria-label={`Delete ${deck.name}`}
                             >
-                              <Trash2 size={15} />
+                              <Trash2 size={14} />
                             </button>
                           </div>
                         </div>
@@ -1155,7 +1155,7 @@ export default function App() {
 
           {/* SCREEN 2: TOKEN CATALOG */}
           <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
-            <header className="px-4 pt-5 pb-3 space-y-2.5">
+            <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h1 className="font-display text-lg font-bold tracking-wider text-[#F6EEDD] truncate">
                   {activeDeck ? activeDeck.name : 'Token Catalog'}
@@ -1364,7 +1364,7 @@ export default function App() {
           {/* SCREEN 3: ACTIVE BATTLEFIELD (with Control / Board View toggle) */}
           <section className="w-full h-full flex-shrink-0 pager-pane flex flex-col overflow-hidden">
             <div className="flex-1 flex flex-col overflow-hidden">
-              <header className="px-4 pt-5 pb-3 space-y-2.5">
+              <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <h1 className="font-display text-xl font-bold tracking-wider text-[#F6EEDD] truncate">
@@ -1431,11 +1431,11 @@ export default function App() {
                 {/* Contextual action bar for active mode */}
                 {fieldViewMode === 'controls' ? (
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => setIsModifiersModalOpen(true)}
-                        className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold tracking-wider text-app-ink flex items-center gap-1.5 active:scale-95 transition-all flex-shrink-0"
+                        className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold tracking-wider text-app-ink flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all flex-shrink-0"
                         title="Token multipliers, anthems, and summoning sickness"
                       >
                         <Sparkles size={13} className="text-[#D4AF66]" />
@@ -1446,7 +1446,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setIsModifiersModalOpen(true)}
-                          className="h-8 px-2.5 rounded-lg mtg-btn-active text-[11px] font-bold truncate active:scale-95 transition-all tabular-nums"
+                          className="h-8 px-2 rounded-lg mtg-btn-active text-[11px] font-bold truncate max-w-full active:scale-95 transition-all tabular-nums"
                           title={`Active modifiers: ${activeModifierSummary}`}
                         >
                           {activeModifierSummary}
@@ -1459,7 +1459,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={handleClearBoard}
-                          className={`h-8 px-2.5 rounded-lg text-xs font-semibold active:scale-95 transition-all ${
+                          className={`h-8 px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
                             confirmClearBoard
                               ? 'mtg-btn-combat'
                               : 'mtg-btn text-app-muted hover:text-[#FFD2CE]'
@@ -1474,7 +1474,7 @@ export default function App() {
                         type="button"
                         onClick={handleEndTurn}
                         disabled={!canEndTurn}
-                        className={`h-8 px-3 rounded-lg font-display font-bold text-[11px] tracking-wider flex items-center gap-1.5 transition-all ${
+                        className={`h-8 px-2.5 rounded-lg font-display font-bold text-[11px] tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-all ${
                           canEndTurn
                             ? 'mtg-btn-gold active:scale-95'
                             : 'mtg-well text-app-muted/45 cursor-not-allowed'
@@ -1487,11 +1487,11 @@ export default function App() {
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => setIsModifiersModalOpen(true)}
-                        className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold tracking-wider text-app-ink flex items-center gap-1.5 active:scale-95 transition-all flex-shrink-0"
+                        className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold tracking-wider text-app-ink flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all flex-shrink-0"
                       >
                         <Sparkles size={13} className="text-[#D4AF66]" />
                         <span>Modifiers</span>
@@ -1501,7 +1501,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setIsModifiersModalOpen(true)}
-                          className="h-8 px-2.5 rounded-lg mtg-btn-active text-[11px] font-bold truncate active:scale-95 transition-all tabular-nums"
+                          className="h-8 px-2 rounded-lg mtg-btn-active text-[11px] font-bold truncate max-w-full active:scale-95 transition-all tabular-nums"
                           title={`Active modifiers: ${activeModifierSummary}`}
                         >
                           {activeModifierSummary}
@@ -1516,7 +1516,7 @@ export default function App() {
                             triggerHaptic('light');
                             setBoardColumnsOverride(effectiveBoardColumns === 2 ? 3 : 2);
                           }}
-                          className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold text-app-ink hover:text-[#F7E5B4] active:scale-95 transition-all tabular-nums"
+                          className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold text-app-ink hover:text-[#F7E5B4] whitespace-nowrap active:scale-95 transition-all tabular-nums"
                           title="Toggle tile size"
                         >
                           {effectiveBoardColumns}×
@@ -1528,7 +1528,7 @@ export default function App() {
                           triggerHaptic('light');
                           setIsBoardFlipped((prev) => !prev);
                         }}
-                        className={`h-8 px-2.5 rounded-lg font-display text-[11px] font-bold tracking-wider flex items-center gap-1.5 active:scale-95 transition-all ${
+                        className={`h-8 px-2.5 rounded-lg font-display text-[11px] font-bold tracking-wider whitespace-nowrap flex items-center gap-1.5 active:scale-95 transition-all ${
                           isBoardFlipped
                             ? 'mtg-btn-active'
                             : 'mtg-btn text-app-ink hover:text-[#F7E5B4]'

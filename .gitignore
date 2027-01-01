@@ -21,3 +21,5 @@ keystore.properties
 Thumbs.db
 .vscode/
 .idea/
+
+coverage
