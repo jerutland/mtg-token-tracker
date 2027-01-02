@@ -98,7 +98,6 @@ export function TokenPreviewModal({
   const untappedCount = activeCount + sickCount;
   const totalCount = untappedCount + engagedCount + tappedCount;
   const tokenMultiplier = modifiers?.tokenMultiplier || 1;
-  const isEngagedOrTapped = engagedCount > 0 || tappedCount > 0;
 
   const hasAnyActiveModifier =
     hasStatBuff || grantedKeywords.length > 0 || hasMultiplier || hasSicknessTracking;
@@ -222,249 +221,189 @@ export function TokenPreviewModal({
         <div className="wubrg-divider" />
       </div>
 
-      {totalCount === 0 ? (
-        <div className="flex flex-col gap-2 my-auto text-center">
-          <span className="font-rules italic text-[12px] sm:text-[13px] text-app-muted leading-snug">
-            None in play
-          </span>
-          <button
-            type="button"
-            onClick={actions.onActivate}
-            className="w-full h-9 px-2 rounded-lg mtg-btn-active font-display text-[11px] sm:text-xs font-bold tracking-wide flex items-center justify-center gap-1 active:scale-95 transition-all"
-            aria-label={`Add ${tokenMultiplier} ${token.name}`}
-          >
-            <Plus size={13} />
-            <span>{tokenMultiplier > 1 ? `Add +${tokenMultiplier}` : 'Add'}</span>
-          </button>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-1.5 sm:gap-2 flex-1">
-          {/* READY / UNTAPPED quantity block */}
-          <div className="p-1.5 sm:p-2 rounded-xl mtg-well space-y-1.5">
-            <div className="flex items-center justify-between gap-1">
-              <span className="font-display text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-app-muted">
-                Ready
+      {/* Always-visible static steppers — zero layout shift, 1-click add/subtract */}
+      <div className="flex flex-col gap-1.5 sm:gap-2 flex-1">
+        {/* READY / UNTAPPED quantity stepper */}
+        <div className="p-1.5 sm:p-2 rounded-xl mtg-well space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className="font-display text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-app-muted">
+              Ready
+            </span>
+            {sickCount > 0 && (
+              <span
+                className="inline-flex items-center gap-0.5 px-1 py-[1px] rounded bg-[#221C17] border border-[#D4AF66]/25 text-[9px] font-semibold text-[#C8BCA8] tabular-nums leading-none"
+                title={`${sickCount} summoning sick`}
+              >
+                <Moon size={8} className="text-[#D4AF66]/80" />
+                {sickCount}
               </span>
-              {sickCount > 0 && (
-                <span
-                  className="inline-flex items-center gap-0.5 px-1 py-[1px] rounded bg-[#221C17] border border-[#D4AF66]/25 text-[9px] font-semibold text-[#C8BCA8] tabular-nums leading-none"
-                  title={`${sickCount} summoning sick`}
-                >
-                  <Moon size={8} className="text-[#D4AF66]/80" />
-                  {sickCount}
-                </span>
-              )}
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-1">
+            <button
+              type="button"
+              onClick={actions.onDeactivate}
+              disabled={untappedCount === 0}
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn flex items-center justify-center text-app-ink active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+              aria-label={`Decrease ready ${token.name}`}
+            >
+              <Minus size={13} />
+            </button>
+            <span className="min-w-[20px] text-center font-bold text-xs sm:text-sm text-[#F6EEDD] tabular-nums">
+              {untappedCount}
+            </span>
+            <button
+              type="button"
+              onClick={actions.onActivate}
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center active:scale-95 transition-all ${
+                tokenMultiplier > 1
+                  ? 'mtg-btn-active text-[11px] font-bold tabular-nums'
+                  : 'mtg-btn text-app-ink'
+              }`}
+              aria-label={`Increase ready ${token.name}`}
+            >
+              {tokenMultiplier > 1 ? `+${tokenMultiplier}` : <Plus size={13} />}
+            </button>
+          </div>
+        </div>
+
+        {/* ATTACKING stepper (always visible for creatures — zero shift!) */}
+        {isCreature && (
+          <div
+            className={`p-1.5 sm:p-2 rounded-xl space-y-1.5 transition-colors ${
+              engagedCount > 0
+                ? 'bg-[#C83E37]/[0.14] border border-[#C83E37]/40'
+                : 'mtg-well'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span
+                className={`font-display text-[9px] sm:text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 truncate ${
+                  engagedCount > 0 ? 'text-[#FFD2CE]' : 'text-app-muted'
+                }`}
+              >
+                <Swords size={10} className="flex-shrink-0" />
+                <span>Attack</span>
+              </span>
+              <button
+                type="button"
+                onClick={actions.onKillEngaged}
+                disabled={engagedCount === 0}
+                className="w-6 h-6 rounded-md mtg-btn flex items-center justify-center text-[#FFD2CE] hover:border-[#C83E37]/60 active:scale-95 transition-all flex-shrink-0 disabled:opacity-25 disabled:cursor-not-allowed"
+                aria-label={`Kill attacking ${token.name}`}
+                title="Remove dead attacker"
+              >
+                <Skull size={11} />
+              </button>
             </div>
             <div className="flex items-center justify-between gap-1">
               <button
                 type="button"
-                onClick={actions.onDeactivate}
-                disabled={untappedCount === 0}
+                onClick={actions.onUnengage}
+                disabled={engagedCount === 0}
                 className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn flex items-center justify-center text-app-ink active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
-                aria-label={`Decrease ready ${token.name}`}
+                aria-label={`Pull back attacking ${token.name}`}
               >
                 <Minus size={13} />
               </button>
-              <span className="min-w-[20px] text-center font-bold text-xs sm:text-sm text-[#F6EEDD] tabular-nums">
-                {untappedCount}
+              <span
+                className={`min-w-[20px] text-center font-bold text-xs sm:text-sm tabular-nums ${
+                  engagedCount > 0 ? 'text-[#FFD8D4]' : 'text-app-muted'
+                }`}
+              >
+                {engagedCount}
               </span>
               <button
                 type="button"
-                onClick={actions.onActivate}
-                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center active:scale-95 transition-all ${
-                  tokenMultiplier > 1
-                    ? 'mtg-btn-active text-[11px] font-bold tabular-nums'
-                    : 'mtg-btn text-app-ink'
-                }`}
-                aria-label={`Increase ready ${token.name}`}
+                onClick={actions.onAttack}
+                disabled={activeCount === 0}
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn-combat flex items-center justify-center active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+                aria-label={`Add attacking ${token.name}`}
               >
-                {tokenMultiplier > 1 ? `+${tokenMultiplier}` : <Plus size={13} />}
+                <Plus size={13} />
               </button>
             </div>
           </div>
+        )}
 
-          {/* ATTACKING block (creatures when engaged > 0) */}
-          {isCreature && engagedCount > 0 && (
-            <div className="p-1.5 sm:p-2 rounded-xl bg-[#C83E37]/[0.14] border border-[#C83E37]/40 space-y-1.5">
-              <div className="flex items-center justify-between gap-1">
-                <span className="font-display text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#FFD2CE] flex items-center gap-1 truncate">
-                  <Swords size={10} className="flex-shrink-0" />
-                  <span>Attack</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={actions.onKillEngaged}
-                  className="w-6 h-6 rounded-md mtg-btn flex items-center justify-center text-[#FFD2CE] hover:border-[#C83E37]/60 active:scale-95 transition-all flex-shrink-0"
-                  aria-label={`Kill attacking ${token.name}`}
-                  title="Remove dead attacker"
-                >
-                  <Skull size={11} />
-                </button>
-              </div>
-              <div className="flex items-center justify-between gap-1">
-                <button
-                  type="button"
-                  onClick={actions.onUnengage}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn flex items-center justify-center text-app-ink active:scale-95 transition-all"
-                  aria-label={`Pull back attacking ${token.name}`}
-                >
-                  <Minus size={13} />
-                </button>
-                <span className="min-w-[20px] text-center font-bold text-xs sm:text-sm text-[#FFD8D4] tabular-nums">
-                  {engagedCount}
-                </span>
-                <button
-                  type="button"
-                  onClick={actions.onAttack}
-                  disabled={activeCount === 0}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn-combat flex items-center justify-center active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
-                  aria-label={`Add attacking ${token.name}`}
-                >
-                  <Plus size={13} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* TAPPED block (when tapped > 0) */}
-          {tappedCount > 0 && (
-            <div className="p-1.5 sm:p-2 rounded-xl bg-[#4B83B8]/[0.14] border border-[#4B83B8]/40 space-y-1.5">
-              <span className="font-display text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#C4E0FA] flex items-center gap-1">
-                <RotateCw size={10} className="flex-shrink-0" />
-                <span>Tapped</span>
-              </span>
-              <div className="flex items-center justify-between gap-1">
-                <button
-                  type="button"
-                  onClick={actions.onUntap}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn flex items-center justify-center text-app-ink active:scale-95 transition-all"
-                  aria-label={`Untap ${token.name}`}
-                >
-                  <Minus size={13} />
-                </button>
-                <span className="min-w-[20px] text-center font-bold text-xs sm:text-sm text-[#C4E0FA] tabular-nums">
-                  {tappedCount}
-                </span>
-                <button
-                  type="button"
-                  onClick={actions.onTap}
-                  disabled={untappedCount === 0}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn-aether flex items-center justify-center active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
-                  aria-label={`Tap another ${token.name}`}
-                >
-                  <Plus size={13} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Stacked quick-action buttons */}
-          <div className="flex flex-col gap-1.5 mt-auto pt-0.5">
-            {isCreature ? (
-              !isEngagedOrTapped ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={actions.onAttack}
-                    disabled={activeCount === 0}
-                    className="w-full h-8 sm:h-9 px-2 rounded-lg mtg-btn-combat font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <Swords size={12} />
-                    <span>Attack</span>
-                  </button>
-                  {activeCount > 1 && (
-                    <button
-                      type="button"
-                      onClick={actions.onAttackAll}
-                      className="w-full h-7 sm:h-8 px-2 rounded-lg mtg-btn text-[10px] sm:text-xs font-semibold text-app-ink hover:text-[#FFD2CE] active:scale-95 transition-all tabular-nums"
-                    >
-                      All ({activeCount})
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={actions.onTap}
-                    disabled={untappedCount === 0}
-                    className="w-full h-8 sm:h-9 px-2 rounded-lg mtg-btn-aether text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <RotateCw size={11} />
-                    <span>Tap</span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  {engagedCount === 0 && activeCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={actions.onAttack}
-                      className="w-full h-8 px-2 rounded-lg mtg-btn-combat text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all"
-                    >
-                      <Swords size={11} />
-                      <span>Attack</span>
-                    </button>
-                  )}
-                  {tappedCount === 0 && untappedCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={actions.onTap}
-                      className="w-full h-8 px-2 rounded-lg mtg-btn-aether text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all tabular-nums"
-                    >
-                      <RotateCw size={11} />
-                      <span>Tap ({untappedCount})</span>
-                    </button>
-                  )}
-                </>
-              )
-            ) : isConsumable ? (
-              <>
-                <button
-                  type="button"
-                  onClick={actions.onSacrifice}
-                  disabled={activeCount === 0}
-                  className="w-full h-8 sm:h-9 px-2 rounded-lg mtg-btn-active font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-                >
-                  <Flame size={12} />
-                  <span>Sacrifice</span>
-                </button>
-                {tappedCount === 0 && (
-                  <button
-                    type="button"
-                    onClick={actions.onTap}
-                    disabled={activeCount === 0}
-                    className="w-full h-8 sm:h-9 px-2 rounded-lg mtg-btn-aether text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <RotateCw size={11} />
-                    <span>Tap</span>
-                  </button>
-                )}
-              </>
-            ) : (
-              tappedCount === 0 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={actions.onTap}
-                    disabled={activeCount === 0}
-                    className="w-full h-8 sm:h-9 px-2 rounded-lg mtg-btn-aether font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    <RotateCw size={12} />
-                    <span>Tap</span>
-                  </button>
-                  {activeCount > 1 && (
-                    <button
-                      type="button"
-                      onClick={actions.onTapAll}
-                      className="w-full h-7 sm:h-8 px-2 rounded-lg mtg-btn text-[10px] sm:text-xs font-semibold text-app-ink active:scale-95 transition-all tabular-nums"
-                    >
-                      Tap all ({activeCount})
-                    </button>
-                  )}
-                </>
-              )
-            )}
+        {/* TAPPED stepper (always visible for all tokens — zero shift!) */}
+        <div
+          className={`p-1.5 sm:p-2 rounded-xl space-y-1.5 transition-colors ${
+            tappedCount > 0
+              ? 'bg-[#4B83B8]/[0.14] border border-[#4B83B8]/40'
+              : 'mtg-well'
+          }`}
+        >
+          <span
+            className={`font-display text-[9px] sm:text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${
+              tappedCount > 0 ? 'text-[#C4E0FA]' : 'text-app-muted'
+            }`}
+          >
+            <RotateCw size={10} className="flex-shrink-0" />
+            <span>Tapped</span>
+          </span>
+          <div className="flex items-center justify-between gap-1">
+            <button
+              type="button"
+              onClick={actions.onUntap}
+              disabled={tappedCount === 0}
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn flex items-center justify-center text-app-ink active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+              aria-label={`Untap ${token.name}`}
+            >
+              <Minus size={13} />
+            </button>
+            <span
+              className={`min-w-[20px] text-center font-bold text-xs sm:text-sm tabular-nums ${
+                tappedCount > 0 ? 'text-[#C4E0FA]' : 'text-app-muted'
+              }`}
+            >
+              {tappedCount}
+            </span>
+            <button
+              type="button"
+              onClick={actions.onTap}
+              disabled={untappedCount === 0}
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg mtg-btn-aether flex items-center justify-center active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+              aria-label={`Tap another ${token.name}`}
+            >
+              <Plus size={13} />
+            </button>
           </div>
         </div>
-      )}
+
+        {/* Single fixed footer shortcut (never changes layout height) */}
+        {isCreature ? (
+          <button
+            type="button"
+            onClick={actions.onAttackAll}
+            disabled={activeCount === 0}
+            className="w-full h-8 px-2 rounded-lg mtg-btn-combat text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all tabular-nums disabled:opacity-25 disabled:cursor-not-allowed"
+          >
+            <Swords size={11} />
+            <span>Attack all</span>
+          </button>
+        ) : isConsumable ? (
+          <button
+            type="button"
+            onClick={actions.onSacrifice}
+            disabled={activeCount === 0}
+            className="w-full h-8 px-2 rounded-lg mtg-btn-active font-semibold text-[11px] sm:text-xs flex items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed"
+          >
+            <Flame size={12} />
+            <span>Sacrifice</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={actions.onTapAll}
+            disabled={activeCount === 0}
+            className="w-full h-8 px-2 rounded-lg mtg-btn-aether text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition-all tabular-nums disabled:opacity-25 disabled:cursor-not-allowed"
+          >
+            <RotateCw size={11} />
+            <span>Tap all</span>
+          </button>
+        )}
+      </div>
     </aside>
   );
 
