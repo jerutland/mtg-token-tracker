@@ -88,7 +88,7 @@ export function AlphabetIndexRail({
 
   return (
     <div
-      className={`absolute inset-y-2 right-1.5 z-20 flex items-center justify-end pointer-events-none transition-all duration-300 ease-out ${
+      className={`absolute inset-y-2 right-1.5 z-20 flex items-center justify-end pointer-events-none transition-all duration-200 ease-out ${
         shown ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
       }`}
       data-no-pager="true"

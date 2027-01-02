@@ -51,7 +51,7 @@ export function DeckSettingsModal({
         setRailVisible(false);
       }
       hideTimerRef.current = null;
-    }, 1400);
+    }, 525);
   }, []);
 
   useEffect(() => {

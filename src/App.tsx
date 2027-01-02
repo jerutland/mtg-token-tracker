@@ -1016,7 +1016,7 @@ export default function App() {
       if (!scrubbingRef.current) {
         setVisible(false);
       }
-    }, 1050);
+    }, 525);
   }, []);
 
   const handleListScroll = useCallback(
