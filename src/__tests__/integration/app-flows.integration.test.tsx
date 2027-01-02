@@ -628,4 +628,26 @@ describe('App End-to-End Integration Flows', () => {
     fireEvent.scroll(listContainer);
     expect(within(catalogRail).getByText('C').className).toContain('scale-125');
   });
+
+  it('never blocks horizontal swipe chaining on any of the 3 pager screens (Deck List, Catalog, Field)', () => {
+    render(<App />);
+
+    const panes = Array.from(document.querySelectorAll<HTMLElement>('.pager-pane'));
+    expect(panes.length).toBe(3);
+
+    // Every vertical scroll container inside a pager pane must NOT set overscroll-contain / overscroll-x-contain / overscroll-x-none,
+    // which prevents Android WebView / Chromium from chaining horizontal swipes to the parent .pager-track.
+    for (const pane of panes) {
+      const verticalScrollers = Array.from(pane.querySelectorAll<HTMLElement>('.overflow-y-auto'));
+      expect(verticalScrollers.length).toBeGreaterThan(0);
+      for (const scroller of verticalScrollers) {
+        const classes = scroller.className.split(/\s+/);
+        expect(classes).not.toContain('overscroll-contain');
+        expect(classes).not.toContain('overscroll-none');
+        expect(classes).not.toContain('overscroll-x-contain');
+        expect(classes).not.toContain('overscroll-x-none');
+        expect(classes).not.toContain('touch-none');
+      }
+    }
+  });
 });

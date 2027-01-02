@@ -1424,7 +1424,7 @@ export default function App() {
                 onScroll={() =>
                   handleListScroll(catalogListRef.current, 'catalog', showCatalogAlphabetRail)
                 }
-                className="relative h-full overflow-y-auto overscroll-contain px-3 py-3 space-y-2 no-scrollbar"
+                className="relative h-full overflow-y-auto overscroll-y-contain px-3 py-3 space-y-2 no-scrollbar"
               >
                 {!activeDeck ? (
                   <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
@@ -1714,7 +1714,7 @@ export default function App() {
                   onScroll={() =>
                     handleListScroll(fieldListRef.current, 'field', showFieldAlphabetRail)
                   }
-                  className="relative h-full overflow-y-auto overscroll-contain px-3 py-3 space-y-2.5 no-scrollbar"
+                  className="relative h-full overflow-y-auto overscroll-y-contain px-3 py-3 space-y-2.5 no-scrollbar"
                 >
                   {activeBattlefieldEntries.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center text-center px-6 py-12">
