@@ -337,11 +337,10 @@ export function UserGuideModal({ isOpen, onClose }: UserGuideModalProps) {
             </div>
 
             <ul className="list-disc list-inside space-y-1.5 text-xs text-app-muted">
-              <li><strong className="text-app-ink">Switch views:</strong> Tap <strong className="text-app-ink">Board</strong> in the Field header to show a visual grid of every active token.</li>
+              <li><strong className="text-app-ink">Switch views:</strong> Tap <strong className="text-app-ink">Board</strong> in the Field header to show a 2-per-row artwork grid of every active token (expanding up to 6 columns on foldables and tablets).</li>
               <li><strong className="text-app-ink">Automatic ability sorting:</strong> Tokens group by combat priority (<em>Flying</em>, <em>Haste</em>, <em>Vigilance</em>, <em>Lifelink</em>, <em>Deathtouch</em>, <em>Trample</em>, and more), followed by artifacts.</li>
-              <li><strong className="text-app-ink">Flip 180°:</strong> Tap <strong className="text-app-ink">Flip</strong> to rotate the grid for opponents across the table. All header buttons stay upright at the top.</li>
-              <li><strong className="text-app-ink">Tile size:</strong> Tap <strong className="text-app-ink">3×</strong> / <strong className="text-app-ink">2×</strong> to switch between compact and larger artwork tiles.</li>
-              <li><strong className="text-app-ink">Manage tokens directly from Board View:</strong> Tap any token tile to open the full Scryfall card. Use the <strong className="text-app-ink">Controls</strong> panel on the left to change quantity, attack, tap, kill, or sacrifice without switching back to List view. Active <strong className="text-app-ink">Modifiers</strong> appear on the right.</li>
+              <li><strong className="text-app-ink">Flip 180°, Clear, and End turn:</strong> Tap <strong className="text-app-ink">Flip</strong> to rotate the grid for opponents while all header buttons stay upright. Use <strong className="text-app-ink">Clear</strong> and <strong className="text-app-ink">End turn</strong> directly from the Board View header.</li>
+              <li><strong className="text-app-ink">Manage tokens directly from Board View:</strong> Tap any token tile to open three matching panels: always-visible <strong className="text-app-ink">Controls</strong> on the left (<strong className="text-app-ink">Ready</strong>, <strong className="text-app-ink">Attack</strong>, <strong className="text-app-ink">Tapped</strong>, <strong className="text-app-ink">Attack all</strong>, or <strong className="text-app-ink">Sacrifice</strong>), the full Scryfall card in the center, and active <strong className="text-app-ink">Modifiers</strong> on the right.</li>
             </ul>
           </section>
 
@@ -387,7 +386,7 @@ export function UserGuideModal({ isOpen, onClose }: UserGuideModalProps) {
             <ul className="list-disc list-inside space-y-1.5 text-xs text-app-muted">
               <li><strong className="text-app-ink">Custom Set Art:</strong> Tap the gear icon on any deck card in Deck List. Select any token to browse and pick any Scryfall printing. Your active battlefield counts stay intact.</li>
               <li><strong className="text-app-ink">Screen Timer:</strong> Tap the sun/moon icon in the Deck List header (or inside Modifiers). Select <strong className="text-app-ink">Off</strong>, <strong className="text-app-ink">15m</strong>, <strong className="text-app-ink">30m</strong>, <strong className="text-app-ink">60m</strong>, or <strong className="text-app-ink">Always</strong> to keep the screen awake during games. Timed modes reset automatically when you tap the screen.</li>
-              <li><strong className="text-app-ink">Landscape, Foldables, and Tablets:</strong> Rotate your device or unfold a foldable screen at any time. Lists expand cleanly to 2–4 columns and Board View expands up to 7 columns while keeping your current tab locked in place.</li>
+              <li><strong className="text-app-ink">Landscape, Foldables, and Tablets:</strong> Rotate your device or unfold a foldable screen at any time. Lists expand cleanly to 2–4 columns and Board View expands up to 6 columns while keeping your current tab locked in place.</li>
             </ul>
 
             {/* Quick icon legend */}

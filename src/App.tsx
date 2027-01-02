@@ -83,7 +83,6 @@ export default function App() {
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('all');
   const [refreshingDeckId, setRefreshingDeckId] = useState<string | null>(null);
   const [fieldViewMode, setFieldViewMode] = useState<FieldViewMode>('controls');
-  const [boardColumnsOverride, setBoardColumnsOverride] = useState<2 | 3 | null>(null);
   const [isBoardFlipped, setIsBoardFlipped] = useState(false);
   const [confirmClearBoard, setConfirmClearBoard] = useState(false);
   const [catalogRailVisible, setCatalogRailVisible] = useState(false);
@@ -939,7 +938,6 @@ export default function App() {
     const effectivePower = Math.max(0, numericPower + activeModifiers.powerMod);
     return sum + effectivePower * state.engagedCount;
   }, 0);
-  const effectiveBoardColumns: 2 | 3 = boardColumnsOverride ?? 3;
 
   const normalizedQuery = catalogSearch.trim().toLowerCase();
   const filteredTokens = (activeDeck?.tokens || []).filter((token) => {
@@ -1699,19 +1697,6 @@ export default function App() {
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto">
-                      {activeBattlefieldEntries.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            triggerHaptic('light');
-                            setBoardColumnsOverride(effectiveBoardColumns === 2 ? 3 : 2);
-                          }}
-                          className="h-8 px-2 rounded-lg mtg-btn font-display text-[11px] font-bold text-app-ink hover:text-[#F7E5B4] whitespace-nowrap active:scale-95 transition-all tabular-nums"
-                          title="Toggle tile size"
-                        >
-                          {effectiveBoardColumns}×
-                        </button>
-                      )}
                       <button
                         type="button"
                         onClick={() => {
@@ -1796,7 +1781,6 @@ export default function App() {
                     >
                       <BoardSummaryGrid
                         entries={activeBattlefieldEntries}
-                        columns={effectiveBoardColumns}
                         modifiers={activeModifiers}
                         onPreview={(token) => handleTokenPreview(token, true)}
                       />

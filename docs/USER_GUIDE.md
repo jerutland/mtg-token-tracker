@@ -109,12 +109,12 @@ The **Field** screen shows only tokens currently in play.
 
 Switch **`List | Board`** in the top-right corner of the **Field** screen to open **Board View**.
 
+- **Clean 2-per-row artwork grid:** Board View defaults to 2 large tiles per row on phones and expands automatically up to 6 columns on landscape screens, foldables, and tablets.
 - **Automatic ability sorting:** Tokens sort automatically by combat priority (*Flying*, *Haste*, *Vigilance*, *Lifelink*, *Deathtouch*, *First strike*, *Double strike*, *Trample*, *Menace*, *Reach*, *Defender*, *Hexproof*, *Indestructible*), followed by creatures with other abilities, vanilla creatures, and artifacts.
 - **Clean card badges:** Total count (`×N`), attacking (`⚔ N`), tapped (`↻ N`), and summoning-sick (`🌙`) badges sit directly below the token title bar. Power/Toughness stays in the bottom-right corner like a printed Magic card.
-- **Flip 180°:** Tap **Flip** to rotate the board for opponents across the table. All header controls stay upright at the top.
-- **Tile size:** Tap **`3×`** / **`2×`** to switch between compact and larger artwork tiles.
-- **Manage tokens directly from Board View:** Tap any token tile to open the full Scryfall card:
-  - **Left panel (`Controls`):** Adjust **Ready** quantity, **Attack**, **All**, **Kill**, **Tap**, **Untap**, or **Sacrifice** without leaving Board View.
+- **Flip 180°, Clear, and End turn:** Tap **Flip** to rotate the board for opponents across the table while keeping all header buttons upright. Tap **Clear** (twice to confirm) or **End turn** directly from the Board View header without switching back to List view.
+- **Manage tokens directly from Board View:** Tap any token tile to open three uniform-height panels with zero layout shift:
+  - **Left panel (`Controls`):** Always-visible **Ready**, **Attack** (with skull kill button), and **Tapped** steppers (`−` / `+`) plus **Attack all**, **Sacrifice**, or **Tap all** so every change is one tap.
   - **Center:** Unobstructed Scryfall card artwork.
   - **Right panel (`Modifiers`):** Shows active `+P/+T` buffs, granted keywords, token multipliers, and summoning sickness when enabled.
 
@@ -149,7 +149,7 @@ Tap **Modifiers** on either **Catalog** or **Field** to open optional tabletop t
 ## 8. Screen Timer and Multi-Screen Layouts
 
 - **Screen Timer:** Tap the **Sun/Moon icon** in the **Deck List** header (or inside **Modifiers**). Select **Off**, **15m**, **30m**, **60m**, or **Always** to keep your screen awake during Commander games. Timed modes reset automatically whenever you tap the screen, then allow sleep if left idle after a game.
-- **Landscape, Foldables, and Tablets:** Rotate your phone or unfold a foldable screen at any time. Deck List, Catalog, and Field List expand cleanly up to 2–4 columns, Board View expands up to 7 columns, and the active tab stays locked in place during rotation or folding.
+- **Landscape, Foldables, and Tablets:** Rotate your phone or unfold a foldable screen at any time. Deck List, Catalog, and Field List expand cleanly up to 2–4 columns, Board View expands up to 6 columns, and the active tab stays locked in place during rotation or folding.
 
 ---
 

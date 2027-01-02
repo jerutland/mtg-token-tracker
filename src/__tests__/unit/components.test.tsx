@@ -268,7 +268,6 @@ describe('UI Components Unit Tests', () => {
       render(
         <BoardSummaryGrid
           entries={entries}
-          columns={3}
           modifiers={{
             ...DEFAULT_BOARD_MODIFIERS,
             powerMod: 1,
@@ -317,7 +316,6 @@ describe('UI Components Unit Tests', () => {
       render(
         <BoardSummaryGrid
           entries={entries}
-          columns={2}
           modifiers={{ ...DEFAULT_BOARD_MODIFIERS, powerMod: 2, toughnessMod: -1 }}
           onPreview={vi.fn()}
         />

@@ -9,7 +9,6 @@ export interface BoardSummaryEntry {
 
 interface BoardSummaryGridProps {
   entries: BoardSummaryEntry[];
-  columns: 2 | 3;
   modifiers?: BoardModifiers;
   onPreview: (token: TokenDefinition) => void;
 }
@@ -160,21 +159,13 @@ function sortEntriesByAbility(
  */
 export function BoardSummaryGrid({
   entries,
-  columns,
   modifiers = DEFAULT_BOARD_MODIFIERS,
   onPreview,
 }: BoardSummaryGridProps) {
-  const isCompact = columns === 3;
   const sortedItems = sortEntriesByAbility(entries, modifiers);
 
   return (
-    <div
-      className={`grid ${
-        isCompact
-          ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2'
-          : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5'
-      }`}
-    >
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5">
       {sortedItems.map(({ token, state, keywords }) => {
         const sick = state.sickCount || 0;
         const tapped = state.tappedCount || 0;
@@ -196,18 +187,15 @@ export function BoardSummaryGrid({
               )}`
             : null;
 
-        const badgeSizeClass = isCompact
-          ? 'h-[22px] px-1 rounded-md text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center gap-0.5 leading-none shadow-lg border backdrop-blur-md whitespace-nowrap'
-          : 'h-7 px-2 rounded-lg text-xs font-extrabold tabular-nums inline-flex items-center justify-center gap-1 leading-none shadow-lg border backdrop-blur-md whitespace-nowrap';
+        const badgeSizeClass =
+          'h-7 px-2 rounded-lg text-xs font-extrabold tabular-nums inline-flex items-center justify-center gap-1 leading-none shadow-lg border backdrop-blur-md whitespace-nowrap';
 
         return (
           <button
             key={token.scryfallId}
             type="button"
             onClick={() => onPreview(token)}
-            className={`group relative rounded-xl overflow-hidden text-left transition-all active:scale-[0.97] border ${
-              isCompact ? 'aspect-[4/5] sm:aspect-square' : 'aspect-square'
-            } ${
+            className={`group relative rounded-xl overflow-hidden text-left transition-all active:scale-[0.97] border aspect-square ${
               isAttacking
                 ? 'border-[#C83E37] shadow-combat'
                 : isTapped
@@ -235,7 +223,7 @@ export function BoardSummaryGrid({
                   backgroundImage: `radial-gradient(circle at 50% 45%, ${accentColor}28, #0D0B09 75%)`,
                 }}
               >
-                <Sparkles size={isCompact ? 26 : 36} className="text-[#D4AF66]/25" />
+                <Sparkles size={36} className="text-[#D4AF66]/25" />
               </div>
             )}
 
@@ -244,35 +232,19 @@ export function BoardSummaryGrid({
 
             {/* TOP STACK: Carved MTG title banner flush to top + status badges directly beneath it */}
             <div className="absolute inset-x-0 top-0 z-10 flex flex-col">
-              <div
-                className={`bg-[#120E0B]/80 backdrop-blur-md border-b border-[#D4AF66]/25 shadow-lg ${
-                  isCompact ? 'px-1.5 py-1' : 'px-3 py-2'
-                }`}
-              >
-                <p
-                  className={`font-display font-bold text-[#F6EEDD] leading-tight truncate tracking-wide ${
-                    isCompact ? 'text-[11px]' : 'text-[16px]'
-                  }`}
-                >
+              <div className="bg-[#120E0B]/80 backdrop-blur-md border-b border-[#D4AF66]/25 shadow-lg px-3 py-2">
+                <p className="font-display font-bold text-[#F6EEDD] leading-tight truncate tracking-wide text-[16px]">
                   {token.name}
                 </p>
                 {displayKeywords.length > 0 && (
-                  <p
-                    className={`font-rules italic text-[#E6CFA0] font-medium truncate mt-0.5 leading-tight ${
-                      isCompact ? 'text-[10px]' : 'text-[13px]'
-                    }`}
-                  >
+                  <p className="font-rules italic text-[#E6CFA0] font-medium truncate mt-0.5 leading-tight text-[13px]">
                     {displayKeywords.join(' · ')}
                   </p>
                 )}
               </div>
 
               {/* Status row directly under the token name header: Count, Attacking, Tapped (+ Sick) */}
-              <div
-                className={`flex flex-wrap items-center ${
-                  isCompact ? 'px-1.5 pt-1 gap-[3px]' : 'px-2.5 pt-1.5 gap-1.5'
-                }`}
-              >
+              <div className="flex flex-wrap items-center px-2.5 pt-1.5 gap-1.5">
                 <span
                   className={`${badgeSizeClass} ${
                     isAttacking
@@ -287,7 +259,7 @@ export function BoardSummaryGrid({
                   <span
                     className={`${badgeSizeClass} bg-[#C83E37]/95 border-[#F4ABA6]/45 text-white`}
                   >
-                    <Swords size={isCompact ? 10 : 12} />
+                    <Swords size={12} />
                     {state.engagedCount}
                   </span>
                 )}
@@ -296,7 +268,7 @@ export function BoardSummaryGrid({
                   <span
                     className={`${badgeSizeClass} bg-[#4B83B8]/95 border-[#A8CDF0]/45 text-white`}
                   >
-                    <RotateCw size={isCompact ? 10 : 12} />
+                    <RotateCw size={12} />
                     {tapped}
                   </span>
                 )}
@@ -306,7 +278,7 @@ export function BoardSummaryGrid({
                     title="Summoning sick"
                     className={`${badgeSizeClass} bg-[#221C17]/92 border-[#D4AF66]/25 text-[#B5A896]`}
                   >
-                    <Moon size={isCompact ? 10 : 12} />
+                    <Moon size={12} />
                   </span>
                 )}
               </div>
@@ -315,9 +287,7 @@ export function BoardSummaryGrid({
             {/* BOTTOM-RIGHT: Carved MTG Power / Toughness box */}
             {ptDisplay && (
               <span
-                className={`absolute z-10 ${
-                  isCompact ? 'right-1.5 bottom-2' : 'right-2.5 bottom-2.5'
-                } ${badgeSizeClass} ${
+                className={`absolute z-10 right-2.5 bottom-2.5 ${badgeSizeClass} ${
                   isBuffed
                     ? 'mtg-pt-box-buffed text-[#F7E5B4]'
                     : 'mtg-pt-box text-[#F6EEDD]'

@@ -85,7 +85,7 @@
     <td width="50%" valign="top">
       <h3>Board View and Modifiers</h3>
       <p>
-        Switch <strong><code>List | Board</code></strong> to show a 3×3 or 2× token grid sorted by combat keyword (<em>Flying</em>, <em>Haste</em>, <em>Vigilance</em>, <em>Lifelink</em>, and more). Tap <strong>Flip</strong> to turn the grid 180° for opponents while all controls stay upright at the top. Open <strong>Modifiers</strong> to set <code>×2</code>–<code>×4</code> token multipliers, global <code>+P/+T</code> buffs, granted keywords, or summoning sickness tracking.
+        Switch <strong><code>List | Board</code></strong> to show a 2-per-row artwork grid (expanding up to 6 columns on foldables and tablets) sorted by combat keyword (<em>Flying</em>, <em>Haste</em>, <em>Vigilance</em>, <em>Lifelink</em>, and more). Tap any tile to adjust quantity, attackers, taps, or sacrifices directly beside the card, or tap <strong>Flip</strong>, <strong>Clear</strong>, and <strong>End turn</strong> right from the Board View header. Open <strong>Modifiers</strong> for <code>×2</code>–<code>×4</code> token multipliers, global <code>+P/+T</code> buffs, granted keywords, or summoning sickness tracking.
       </p>
     </td>
   </tr>

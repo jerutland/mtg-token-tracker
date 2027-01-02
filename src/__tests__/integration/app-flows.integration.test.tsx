@@ -288,11 +288,9 @@ describe('App End-to-End Integration Flows', () => {
     await user.click(screen.getByLabelText('Opponent board avatar view'));
     const flipBtn = screen.getByRole('button', { name: /flip/i });
     await user.click(flipBtn);
-    // Top header containing Flip button must NOT have rotate-180
+    // Top header containing Flip button must NOT have rotate-180, and 2x/3x toggle is removed
     expect(flipBtn.closest('header')?.className).not.toContain('rotate-180');
-    // Toggle 3x -> 2x
-    await user.click(screen.getByTitle('Toggle tile size'));
-    expect(screen.getByText('2×')).toBeInTheDocument();
+    expect(screen.queryByTitle('Toggle tile size')).not.toBeInTheDocument();
 
     // Tap Rabbit tile in Board View -> opens TokenPreviewModal with left Controls & right Modifiers!
     const rabbitTile = screen.getAllByRole('button').find((b) => b.textContent?.includes('Rabbit'));
