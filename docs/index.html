@@ -549,6 +549,45 @@
         font-size: 13px;
       }
     }
+
+    /* Real screenshot showcase */
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 720px) {
+      .screenshot-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shot-card {
+      padding: 12px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shot-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 102, 0.25);
+      display: block;
+    }
+
+    .shot-caption {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--brass-light);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -559,6 +598,7 @@
         <span class="brand-name">MTG Token Tracker</span>
       </a>
       <div class="nav-links">
+        <a href="#screenshots">Screenshots</a>
         <a href="#features">Features</a>
         <a href="#install">Install</a>
         <a href="https://github.com/jerutland/mtg-token-tracker">GitHub</a>
@@ -656,6 +696,33 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wubrg-divider"></div>
+
+    <section id="screenshots" class="block">
+      <div class="container">
+        <h2 class="section-heading">Inside the app</h2>
+        <p class="section-intro">
+          Captured live on Android — clean Catalog management, aligned Ready / Attacking / Tapped
+          combat rows, and an ability-sorted opponent Board View.
+        </p>
+
+        <div class="screenshot-grid">
+          <figure class="shot-card mtg-panel">
+            <img src="./screenshots/portrait-catalog.png" alt="Token Catalog screen" loading="lazy" />
+            <figcaption class="shot-caption">Token Catalog</figcaption>
+          </figure>
+          <figure class="shot-card mtg-panel">
+            <img src="./screenshots/portrait-field.png" alt="Battlefield combat and tapping controls" loading="lazy" />
+            <figcaption class="shot-caption">Battlefield Controls</figcaption>
+          </figure>
+          <figure class="shot-card mtg-panel">
+            <img src="./screenshots/portrait-board.png" alt="Opponent-facing Board View" loading="lazy" />
+            <figcaption class="shot-caption">Board View</figcaption>
+          </figure>
         </div>
       </div>
     </section>
