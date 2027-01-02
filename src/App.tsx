@@ -75,6 +75,7 @@ export default function App() {
   const [isModifiersModalOpen, setIsModifiersModalOpen] = useState(false);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [activeTokenForPreview, setActiveTokenForPreview] = useState<TokenDefinition | null>(null);
+  const [previewWithControls, setPreviewWithControls] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('all');
   const [refreshingDeckId, setRefreshingDeckId] = useState<string | null>(null);
@@ -829,9 +830,10 @@ export default function App() {
     }));
   };
 
-  const handleTokenPreview = (token: TokenDefinition) => {
-    if (!token.fullCardUri) return;
+  const handleTokenPreview = (token: TokenDefinition, withControls = false) => {
+    if (!token.fullCardUri && !(withControls && token.artUri)) return;
     setActiveTokenForPreview(token);
+    setPreviewWithControls(withControls);
     setIsPreviewModalOpen(true);
   };
 
@@ -1745,7 +1747,7 @@ export default function App() {
                         entries={activeBattlefieldEntries}
                         columns={effectiveBoardColumns}
                         modifiers={activeModifiers}
-                        onPreview={handleTokenPreview}
+                        onPreview={(token) => handleTokenPreview(token, true)}
                       />
                     </div>
                   ) : (
@@ -1912,6 +1914,22 @@ export default function App() {
           activeTokenForPreview ? activeBoard[activeTokenForPreview.scryfallId] : undefined
         }
         modifiers={activeModifiers}
+        actions={
+          previewWithControls && activeTokenForPreview
+            ? {
+                onActivate: () => handleActivate(activeTokenForPreview),
+                onDeactivate: () => handleDeactivate(activeTokenForPreview),
+                onAttack: () => handleEngageOne(activeTokenForPreview),
+                onAttackAll: () => handleEngageAll(activeTokenForPreview),
+                onUnengage: () => handleUnengageOne(activeTokenForPreview),
+                onKillEngaged: () => handleKillEngaged(activeTokenForPreview),
+                onTap: () => handleTapOne(activeTokenForPreview),
+                onTapAll: () => handleTapAll(activeTokenForPreview),
+                onUntap: () => handleUntapOne(activeTokenForPreview),
+                onSacrifice: () => handleSacrifice(activeTokenForPreview),
+              }
+            : undefined
+        }
       />
 
       <AboutModal

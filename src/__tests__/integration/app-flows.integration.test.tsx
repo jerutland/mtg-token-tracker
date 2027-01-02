@@ -284,7 +284,7 @@ describe('App End-to-End Integration Flows', () => {
     await user.click(screen.getByTitle('Toggle tile size'));
     expect(screen.getByText('2×')).toBeInTheDocument();
 
-    // Tap Rabbit tile in Board View -> opens TokenPreviewModal with side-by-side Modifiers!
+    // Tap Rabbit tile in Board View -> opens TokenPreviewModal with left Controls & right Modifiers!
     const rabbitTile = screen.getAllByRole('button').find((b) => b.textContent?.includes('Rabbit'));
     expect(rabbitTile).toBeDefined();
     await user.click(rabbitTile!);
@@ -292,6 +292,16 @@ describe('App End-to-End Integration Flows', () => {
     expect(within(previewDialog).getByText('+2/+2')).toBeInTheDocument();
     expect(within(previewDialog).getByText('Trample')).toBeInTheDocument();
     expect(within(previewDialog).getByText('3/3')).toBeInTheDocument();
+    expect(within(previewDialog).getByLabelText('Board controls for Rabbit')).toBeInTheDocument();
+
+    // Manage Rabbit directly from Board View preview (increase +2, decrease twice, attack/pull back, tap/untap)
+    await user.click(within(previewDialog).getByLabelText('Increase ready Rabbit'));
+    await user.click(within(previewDialog).getByLabelText('Decrease ready Rabbit'));
+    await user.click(within(previewDialog).getByLabelText('Decrease ready Rabbit'));
+    await user.click(within(previewDialog).getByLabelText('Add attacking Rabbit'));
+    await user.click(within(previewDialog).getByLabelText('Pull back attacking Rabbit'));
+    await user.click(within(previewDialog).getByLabelText('Tap another Rabbit'));
+    await user.click(within(previewDialog).getByLabelText('Untap Rabbit'));
     await user.click(within(previewDialog).getByLabelText('Close card preview'));
 
     // 6. Switch back to List view and click End turn -> untaps all, wakes sick, clears EOT buffs!

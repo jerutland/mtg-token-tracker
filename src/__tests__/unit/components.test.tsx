@@ -503,6 +503,151 @@ describe('UI Components Unit Tests', () => {
       fireEvent.keyDown(window, { key: 'Escape' });
       expect(onClose).toHaveBeenCalled();
     });
+
+    it('TokenPreviewModal renders left-side Board View controls for creatures, consumables, tappables, and 0-count recovery', async () => {
+      const user = userEvent.setup();
+      const actions = {
+        onActivate: vi.fn(),
+        onDeactivate: vi.fn(),
+        onAttack: vi.fn(),
+        onAttackAll: vi.fn(),
+        onUnengage: vi.fn(),
+        onKillEngaged: vi.fn(),
+        onTap: vi.fn(),
+        onTapAll: vi.fn(),
+        onUntap: vi.fn(),
+        onSacrifice: vi.fn(),
+      };
+
+      // 1. Idle creature with modifiers on right + controls on left
+      const { rerender } = render(
+        <TokenPreviewModal
+          isOpen={true}
+          onClose={vi.fn()}
+          fullCardUri={RABBIT.fullCardUri}
+          name={RABBIT.name}
+          token={RABBIT}
+          tokenState={{ scryfallId: RABBIT.scryfallId, activeCount: 3, engagedCount: 0, tappedCount: 0, sickCount: 1 }}
+          modifiers={{ ...DEFAULT_BOARD_MODIFIERS, tokenMultiplier: 2, powerMod: 1, toughnessMod: 1 }}
+          actions={actions}
+        />
+      );
+
+      expect(screen.getByLabelText('Board controls for Rabbit')).toBeInTheDocument();
+      expect(screen.getByText('Modifiers')).toBeInTheDocument();
+      await user.click(screen.getByLabelText('Increase ready Rabbit'));
+      await user.click(screen.getByLabelText('Decrease ready Rabbit'));
+      await user.click(screen.getByRole('button', { name: /^attack$/i }));
+      await user.click(screen.getByRole('button', { name: /all \(3\)/i }));
+      await user.click(screen.getByRole('button', { name: /^tap$/i }));
+      expect(actions.onActivate).toHaveBeenCalledTimes(1);
+      expect(actions.onDeactivate).toHaveBeenCalledTimes(1);
+      expect(actions.onAttack).toHaveBeenCalledTimes(1);
+      expect(actions.onAttackAll).toHaveBeenCalledTimes(1);
+      expect(actions.onTap).toHaveBeenCalledTimes(1);
+
+      // 2. Engaged + tapped creature controls (kill, pull back, add attacker, untap, tap another)
+      rerender(
+        <TokenPreviewModal
+          isOpen={true}
+          onClose={vi.fn()}
+          fullCardUri={RABBIT.fullCardUri}
+          name={RABBIT.name}
+          token={RABBIT}
+          tokenState={{ scryfallId: RABBIT.scryfallId, activeCount: 2, engagedCount: 2, tappedCount: 1 }}
+          modifiers={DEFAULT_BOARD_MODIFIERS}
+          actions={actions}
+        />
+      );
+
+      await user.click(screen.getByLabelText('Kill attacking Rabbit'));
+      await user.click(screen.getByLabelText('Pull back attacking Rabbit'));
+      await user.click(screen.getByLabelText('Add attacking Rabbit'));
+      await user.click(screen.getByLabelText('Untap Rabbit'));
+      await user.click(screen.getByLabelText('Tap another Rabbit'));
+      expect(actions.onKillEngaged).toHaveBeenCalledTimes(1);
+      expect(actions.onUnengage).toHaveBeenCalledTimes(1);
+      expect(actions.onUntap).toHaveBeenCalledTimes(1);
+
+      // 3. Engaged-only creature shows Tap (N) shortcut; tapped-only creature shows Attack shortcut
+      rerender(
+        <TokenPreviewModal
+          isOpen={true}
+          onClose={vi.fn()}
+          fullCardUri={RABBIT.fullCardUri}
+          name={RABBIT.name}
+          token={RABBIT}
+          tokenState={{ scryfallId: RABBIT.scryfallId, activeCount: 2, engagedCount: 1, tappedCount: 0 }}
+          modifiers={DEFAULT_BOARD_MODIFIERS}
+          actions={actions}
+        />
+      );
+      await user.click(screen.getByRole('button', { name: /tap \(2\)/i }));
+
+      rerender(
+        <TokenPreviewModal
+          isOpen={true}
+          onClose={vi.fn()}
+          fullCardUri={RABBIT.fullCardUri}
+          name={RABBIT.name}
+          token={RABBIT}
+          tokenState={{ scryfallId: RABBIT.scryfallId, activeCount: 2, engagedCount: 0, tappedCount: 1 }}
+          modifiers={DEFAULT_BOARD_MODIFIERS}
+          actions={actions}
+        />
+      );
+      await user.click(screen.getByRole('button', { name: /^attack$/i }));
+
+      // 4. Consumable (Treasure): Sacrifice + Tap
+      rerender(
+        <TokenPreviewModal
+          isOpen={true}
+          onClose={vi.fn()}
+          fullCardUri={TREASURE.fullCardUri}
+          name={TREASURE.name}
+          token={TREASURE}
+          tokenState={{ scryfallId: TREASURE.scryfallId, activeCount: 2, engagedCount: 0, tappedCount: 0 }}
+          modifiers={DEFAULT_BOARD_MODIFIERS}
+          actions={actions}
+        />
+      );
+      await user.click(screen.getByRole('button', { name: /sacrifice/i }));
+      await user.click(screen.getByRole('button', { name: /^tap$/i }));
+      expect(actions.onSacrifice).toHaveBeenCalledTimes(1);
+
+      // 5. Tappable (Powerstone): Tap + Tap all
+      rerender(
+        <TokenPreviewModal
+          isOpen={true}
+          onClose={vi.fn()}
+          fullCardUri=""
+          name={POWERSTONE.name}
+          token={{ ...POWERSTONE, artUri: '' }}
+          tokenState={{ scryfallId: POWERSTONE.scryfallId, activeCount: 3, engagedCount: 0, tappedCount: 0 }}
+          modifiers={DEFAULT_BOARD_MODIFIERS}
+          actions={actions}
+        />
+      );
+      await user.click(screen.getByRole('button', { name: /tap all \(3\)/i }));
+      expect(actions.onTapAll).toHaveBeenCalledTimes(1);
+
+      // 6. Zero count recovery ("None in play" + Add)
+      rerender(
+        <TokenPreviewModal
+          isOpen={true}
+          onClose={vi.fn()}
+          fullCardUri={RABBIT.fullCardUri}
+          name={RABBIT.name}
+          token={RABBIT}
+          tokenState={{ scryfallId: RABBIT.scryfallId, activeCount: 0, engagedCount: 0, tappedCount: 0 }}
+          modifiers={DEFAULT_BOARD_MODIFIERS}
+          actions={actions}
+        />
+      );
+      expect(screen.getByText('None in play')).toBeInTheDocument();
+      await user.click(screen.getByLabelText('Add 1 Rabbit'));
+      expect(actions.onActivate).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('DeckSettingsModal', () => {
