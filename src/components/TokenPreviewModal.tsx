@@ -116,9 +116,9 @@ export function TokenPreviewModal({
     <aside
       className={`${
         hasBothSides
-          ? 'w-[104px] sm:w-[164px] p-2 sm:p-3'
-          : 'w-[126px] sm:w-[178px] p-2.5 sm:p-3.5'
-      } flex-shrink-0 mtg-panel border border-[#D4AF66]/35 rounded-2xl flex flex-col gap-2 overflow-y-auto max-h-[76dvh] no-scrollbar shadow-2xl`}
+          ? 'w-[112px] sm:w-[178px] p-2 sm:p-3'
+          : 'w-[132px] sm:w-[184px] p-2.5 sm:p-3.5'
+      } h-full flex-shrink-0 mtg-panel border border-[#D4AF66]/35 rounded-2xl flex flex-col gap-2 overflow-y-auto no-scrollbar shadow-2xl`}
     >
       <div className="space-y-1">
         <div className="flex items-center gap-1">
@@ -203,9 +203,9 @@ export function TokenPreviewModal({
     <aside
       className={`${
         hasBothSides
-          ? 'w-[116px] sm:w-[192px] p-2 sm:p-3'
-          : 'w-[144px] sm:w-[204px] p-2.5 sm:p-3.5'
-      } flex-shrink-0 mtg-panel border border-[#D4AF66]/35 rounded-2xl flex flex-col gap-2 overflow-y-auto max-h-[76dvh] no-scrollbar shadow-2xl`}
+          ? 'w-[112px] sm:w-[178px] p-2 sm:p-3'
+          : 'w-[140px] sm:w-[196px] p-2.5 sm:p-3.5'
+      } h-full flex-shrink-0 mtg-panel border border-[#D4AF66]/35 rounded-2xl flex flex-col gap-2 overflow-y-auto no-scrollbar shadow-2xl`}
       aria-label={`Board controls for ${token.name}`}
     >
       {/* Header + total count */}
@@ -431,12 +431,24 @@ export function TokenPreviewModal({
         aria-modal="true"
         aria-label={name ? `${name} card preview` : 'Card preview'}
       >
-        <div className="w-full flex items-center justify-center gap-1.5 sm:gap-3 max-h-[78dvh]">
+        <div
+          className={`w-full flex items-stretch justify-center gap-1.5 sm:gap-3 ${
+            showControls
+              ? 'h-[min(350px,76dvh)] sm:h-[min(430px,78dvh)]'
+              : 'h-[min(465px,76dvh)]'
+          }`}
+        >
           {/* LEFT: Board View token controls */}
           {controlsPanel}
 
-          {/* CENTER: Unobstructed Scryfall card frame hugging exact 63:88 card aspect ratio */}
-          <div className="relative flex-1 min-w-0 max-w-[min(340px,calc(76dvh*63/88))] aspect-card rounded-[14px] sm:rounded-[18px] overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass">
+          {/* CENTER: Unobstructed Scryfall card frame matching the exact height of Controls & Modifiers */}
+          <div
+            className={`relative h-full min-w-0 rounded-2xl overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass flex items-center justify-center ${
+              showControls
+                ? 'flex-1 mtg-panel p-1.5 sm:p-2'
+                : 'aspect-card flex-shrink max-w-[340px]'
+            }`}
+          >
             <button
               type="button"
               onClick={onClose}
@@ -450,7 +462,9 @@ export function TokenPreviewModal({
               <img
                 src={imageUri}
                 alt={name || 'Full card preview'}
-                className="w-full h-full object-contain bg-[#0D0B09]"
+                className={`w-full h-full object-contain ${
+                  showControls ? 'rounded-[10px] sm:rounded-[12px]' : 'bg-[#0D0B09]'
+                }`}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-app-brass/40">
