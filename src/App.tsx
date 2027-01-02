@@ -190,46 +190,75 @@ export default function App() {
     currentScreenRef.current = currentScreen;
   }, [currentScreen]);
 
-  // Programmatic smooth scroll to a screen
-  const navigateToScreen = useCallback((screen: Screen) => {
-    currentScreenRef.current = screen;
-    setCurrentScreen(screen);
-    const pager = pagerRef.current;
-    if (!pager) return;
-    lastPagerWidthRef.current = pager.clientWidth;
-    const index = SCREENS.indexOf(screen);
-    if (index >= 0) {
-      const targetLeft = index * pager.clientWidth;
-      if (programmaticTimerRef.current !== null) {
-        window.clearTimeout(programmaticTimerRef.current);
-        programmaticTimerRef.current = null;
-      }
-
-      // Lock out intermediate onScroll updates while smooth scrolling so the tab pill never flickers back
-      if (Math.abs(pager.scrollLeft - targetLeft) > 2) {
-        programmaticTargetRef.current = screen;
-        programmaticTimerRef.current = window.setTimeout(() => {
-          programmaticTargetRef.current = null;
-          programmaticTimerRef.current = null;
-        }, 500);
-      } else {
-        programmaticTargetRef.current = null;
-      }
-
-      pager.scrollTo({
-        left: targetLeft,
-        behavior: 'smooth',
-      });
+  // Clear programmatic tab-scroll lock cleanly
+  const clearProgrammaticLock = useCallback(() => {
+    programmaticTargetRef.current = null;
+    if (programmaticTimerRef.current !== null) {
+      window.clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = null;
     }
   }, []);
 
+  // Programmatic smooth scroll to a screen
+  const navigateToScreen = useCallback(
+    (screen: Screen) => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+
+      currentScreenRef.current = screen;
+      setCurrentScreen(screen);
+      const pager = pagerRef.current;
+      if (!pager) return;
+      lastPagerWidthRef.current = pager.clientWidth;
+      const index = SCREENS.indexOf(screen);
+      if (index >= 0) {
+        const targetLeft = index * pager.clientWidth;
+        clearProgrammaticLock();
+
+        // Lock out onScroll tab updates for the ENTIRE smooth scroll duration (debounced per scroll frame + scrollend)
+        if (Math.abs(pager.scrollLeft - targetLeft) > 2) {
+          programmaticTargetRef.current = screen;
+          programmaticTimerRef.current = window.setTimeout(clearProgrammaticLock, 1200);
+        }
+
+        pager.scrollTo({
+          left: targetLeft,
+          behavior: 'smooth',
+        });
+      }
+    },
+    [clearProgrammaticLock]
+  );
+
   // Sync active screen indicator when user swipes horizontally
   const handlePagerScroll = useCallback(() => {
+    // While a tab-click smooth scroll is in flight, keep extending the settle debounce on every scroll frame
+    // so slow mobile smooth scrolls (>500ms) or snap settles can NEVER bounce the active tab back.
+    if (programmaticTargetRef.current !== null) {
+      const pager = pagerRef.current;
+      if (pager && pager.clientWidth > 0) {
+        const targetIdx = SCREENS.indexOf(programmaticTargetRef.current);
+        const targetLeft = targetIdx * pager.clientWidth;
+        const arrived = Math.abs(pager.scrollLeft - targetLeft) <= 2;
+        if (programmaticTimerRef.current !== null) {
+          window.clearTimeout(programmaticTimerRef.current);
+        }
+        programmaticTimerRef.current = window.setTimeout(
+          clearProgrammaticLock,
+          arrived ? 120 : 280
+        );
+      }
+      return;
+    }
+
     if (scrollRafRef.current !== null) return;
     scrollRafRef.current = window.requestAnimationFrame(() => {
       scrollRafRef.current = null;
       const pager = pagerRef.current;
       if (!pager || pager.clientWidth === 0) return;
+      if (programmaticTargetRef.current !== null) return;
 
       // Ignore synthetic scroll shifts triggered by rotation or foldable screen resize
       if (lastPagerWidthRef.current > 0 && pager.clientWidth !== lastPagerWidthRef.current) {
@@ -241,38 +270,33 @@ export default function App() {
 
       lastPagerWidthRef.current = pager.clientWidth;
 
-      // Ignore intermediate scroll frames while a tab-click smooth scroll is in flight
-      if (programmaticTargetRef.current !== null) {
-        const targetIdx = SCREENS.indexOf(programmaticTargetRef.current);
-        const targetLeft = targetIdx * pager.clientWidth;
-        if (Math.abs(pager.scrollLeft - targetLeft) <= 2) {
-          programmaticTargetRef.current = null;
-          if (programmaticTimerRef.current !== null) {
-            window.clearTimeout(programmaticTimerRef.current);
-            programmaticTimerRef.current = null;
-          }
-        }
-        return;
-      }
-
       const idx = Math.round(pager.scrollLeft / pager.clientWidth);
       const nextScreen = SCREENS[Math.max(0, Math.min(SCREENS.length - 1, idx))];
-      if (nextScreen) {
+      if (nextScreen && nextScreen !== currentScreenRef.current) {
         currentScreenRef.current = nextScreen;
         setCurrentScreen(nextScreen);
       }
     });
-  }, []);
+  }, [clearProgrammaticLock]);
+
+  // Release programmatic lock cleanly when native scrollend fires on Chromium / WebView
+  useEffect(() => {
+    const pager = pagerRef.current;
+    if (!pager) return;
+    const onScrollEnd = () => {
+      if (programmaticTargetRef.current !== null) {
+        clearProgrammaticLock();
+      }
+    };
+    pager.addEventListener('scrollend', onScrollEnd);
+    return () => pager.removeEventListener('scrollend', onScrollEnd);
+  }, [clearProgrammaticLock]);
 
   // Desktop mouse-drag swipe support (touch uses native CSS scroll-snap automatically)
   const handleMousePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     // Any manual touch/drag immediately hands control back to swipe scroll tracking
     if (programmaticTargetRef.current !== null) {
-      programmaticTargetRef.current = null;
-      if (programmaticTimerRef.current !== null) {
-        window.clearTimeout(programmaticTimerRef.current);
-        programmaticTimerRef.current = null;
-      }
+      clearProgrammaticLock();
     }
 
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -1052,6 +1076,12 @@ export default function App() {
         <div
           ref={pagerRef}
           onScroll={handlePagerScroll}
+          onTouchStart={() => {
+            if (programmaticTargetRef.current !== null) clearProgrammaticLock();
+          }}
+          onWheel={() => {
+            if (programmaticTargetRef.current !== null) clearProgrammaticLock();
+          }}
           onPointerDown={handleMousePointerDown}
           onPointerMove={handleMousePointerMove}
           onPointerUp={finishMouseDrag}

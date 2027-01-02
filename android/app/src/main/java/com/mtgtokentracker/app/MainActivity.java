@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import java.io.File;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.core.graphics.Insets;
@@ -25,6 +26,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Purge any legacy PWA Service Worker cache before WebView boots so APK updates always load immediately
+        // (leaves Local Storage / user decks completely untouched)
+        purgeLegacyServiceWorkerCache();
         super.onCreate(savedInstanceState);
 
         EdgeToEdge.enable(
@@ -93,6 +97,29 @@ public class MainActivity extends BridgeActivity {
                 ViewCompat.requestApplyInsets(getBridge().getWebView());
             });
         }
+    }
+
+    private void purgeLegacyServiceWorkerCache() {
+        try {
+            File swDir = new File(getApplicationInfo().dataDir, "app_webview/Default/Service Worker");
+            if (swDir.exists()) {
+                deleteRecursively(swDir);
+            }
+        } catch (Exception ignored) {
+            // Never block app startup if cache directory is unavailable
+        }
+    }
+
+    private static void deleteRecursively(File target) {
+        if (target == null || !target.exists()) return;
+        File[] children = target.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                deleteRecursively(child);
+            }
+        }
+        //noinspection ResultOfMethodCallIgnored
+        target.delete();
     }
 
     private void applyDarkSystemBars() {

@@ -514,9 +514,12 @@ describe('App End-to-End Integration Flows', () => {
       expect(fieldTab.className).toContain('mtg-btn-active');
       expect(catalogTab.className).not.toContain('mtg-btn-active');
 
-      // Arriving at Field (822px) releases the programmatic scroll lock
+      // Arriving at Field (822px) + scrollend releases the programmatic scroll lock
       pager.scrollLeft = 822;
       fireEvent.scroll(pager);
+      act(() => {
+        pager.dispatchEvent(new Event('scrollend'));
+      });
       await act(async () => {
         await new Promise((r) => setTimeout(r, 25));
       });
