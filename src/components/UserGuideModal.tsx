@@ -15,6 +15,12 @@ import {
   Flame,
   FlipVertical2,
 } from 'lucide-react';
+import decksShot from '../assets/guide/portrait-decks.jpg';
+import catalogShot from '../assets/guide/portrait-catalog.jpg';
+import fieldShot from '../assets/guide/portrait-field.jpg';
+import boardShot from '../assets/guide/portrait-board.jpg';
+import previewControlsShot from '../assets/guide/portrait-preview-controls.jpg';
+import modifiersShot from '../assets/guide/portrait-modifiers.jpg';
 
 interface UserGuideModalProps {
   isOpen: boolean;
@@ -191,7 +197,7 @@ export function UserGuideModal({ isOpen, onClose }: UserGuideModalProps) {
 
             <figure className="p-2.5 rounded-xl mtg-well flex flex-col items-center gap-2">
               <img
-                src="/guide/portrait-decks.jpg"
+                src={decksShot}
                 alt="Deck List screen controls"
                 loading="lazy"
                 className="w-full max-w-[240px] rounded-xl border border-[#D4AF66]/25 shadow-lg"
@@ -246,7 +252,7 @@ export function UserGuideModal({ isOpen, onClose }: UserGuideModalProps) {
 
             <figure className="p-2.5 rounded-xl mtg-well flex flex-col items-center gap-2">
               <img
-                src="/guide/portrait-catalog.jpg"
+                src={catalogShot}
                 alt="Token Catalog screen controls"
                 loading="lazy"
                 className="w-full max-w-[240px] rounded-xl border border-[#D4AF66]/25 shadow-lg"
@@ -276,7 +282,7 @@ export function UserGuideModal({ isOpen, onClose }: UserGuideModalProps) {
 
             <figure className="p-2.5 rounded-xl mtg-well flex flex-col items-center gap-2">
               <img
-                src="/guide/portrait-field.jpg"
+                src={fieldShot}
                 alt="Battlefield List screen controls"
                 loading="lazy"
                 className="w-full max-w-[240px] rounded-xl border border-[#D4AF66]/25 shadow-lg"
@@ -307,7 +313,7 @@ export function UserGuideModal({ isOpen, onClose }: UserGuideModalProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <figure className="p-2.5 rounded-xl mtg-well flex flex-col items-center gap-2">
                 <img
-                  src="/guide/portrait-board.jpg"
+                  src={boardShot}
                   alt="Opponent-facing Board View grid"
                   loading="lazy"
                   className="w-full max-w-[210px] rounded-xl border border-[#D4AF66]/25 shadow-lg"
@@ -319,7 +325,7 @@ export function UserGuideModal({ isOpen, onClose }: UserGuideModalProps) {
 
               <figure className="p-2.5 rounded-xl mtg-well flex flex-col items-center gap-2">
                 <img
-                  src="/guide/portrait-preview-controls.jpg"
+                  src={previewControlsShot}
                   alt="Board View card preview with left controls and right modifiers"
                   loading="lazy"
                   className="w-full max-w-[210px] rounded-xl border border-[#D4AF66]/25 shadow-lg"
@@ -350,7 +356,7 @@ export function UserGuideModal({ isOpen, onClose }: UserGuideModalProps) {
 
             <figure className="p-2.5 rounded-xl mtg-well flex flex-col items-center gap-2">
               <img
-                src="/guide/portrait-modifiers.jpg"
+                src={modifiersShot}
                 alt="Board Modifiers modal controls"
                 loading="lazy"
                 className="w-full max-w-[240px] rounded-xl border border-[#D4AF66]/25 shadow-lg"
