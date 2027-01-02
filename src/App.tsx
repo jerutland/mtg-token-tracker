@@ -1675,12 +1675,13 @@ export default function App() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5 min-w-0">
                       <button
                         type="button"
                         onClick={() => setIsModifiersModalOpen(true)}
                         className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold tracking-wider text-app-ink flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all flex-shrink-0"
+                        title="Token multipliers, anthems, and summoning sickness"
                       >
                         <Sparkles size={13} className="text-[#D4AF66]" />
                         <span>Modifiers</span>
@@ -1690,14 +1691,14 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setIsModifiersModalOpen(true)}
-                          className="h-8 px-2 rounded-lg mtg-btn-active text-[11px] font-bold truncate max-w-full active:scale-95 transition-all tabular-nums"
+                          className="h-8 px-2 rounded-lg mtg-btn-active text-[11px] font-bold truncate max-w-[140px] sm:max-w-[220px] active:scale-95 transition-all tabular-nums"
                           title={`Active modifiers: ${activeModifierSummary}`}
                         >
                           {activeModifierSummary}
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                    <div className="flex items-center gap-1.5 flex-wrap justify-end ml-auto">
                       {activeBattlefieldEntries.length > 0 && (
                         <button
                           type="button"
@@ -1705,7 +1706,7 @@ export default function App() {
                             triggerHaptic('light');
                             setBoardColumnsOverride(effectiveBoardColumns === 2 ? 3 : 2);
                           }}
-                          className="h-8 px-2.5 rounded-lg mtg-btn font-display text-[11px] font-bold text-app-ink hover:text-[#F7E5B4] whitespace-nowrap active:scale-95 transition-all tabular-nums"
+                          className="h-8 px-2 rounded-lg mtg-btn font-display text-[11px] font-bold text-app-ink hover:text-[#F7E5B4] whitespace-nowrap active:scale-95 transition-all tabular-nums"
                           title="Toggle tile size"
                         >
                           {effectiveBoardColumns}×
@@ -1717,7 +1718,7 @@ export default function App() {
                           triggerHaptic('light');
                           setIsBoardFlipped((prev) => !prev);
                         }}
-                        className={`h-8 px-2.5 rounded-lg font-display text-[11px] font-bold tracking-wider whitespace-nowrap flex items-center gap-1.5 active:scale-95 transition-all ${
+                        className={`h-8 px-2 rounded-lg font-display text-[11px] font-bold tracking-wider whitespace-nowrap flex items-center gap-1 active:scale-95 transition-all ${
                           isBoardFlipped
                             ? 'mtg-btn-active'
                             : 'mtg-btn text-app-ink hover:text-[#F7E5B4]'
@@ -1726,6 +1727,33 @@ export default function App() {
                       >
                         <FlipVertical2 size={13} className={isBoardFlipped ? 'text-[#F7E5B4]' : 'text-[#D4AF66]'} />
                         Flip
+                      </button>
+                      {totalTokensOnField > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleClearBoard}
+                          className={`h-8 px-2 rounded-lg text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
+                            confirmClearBoard
+                              ? 'mtg-btn-combat'
+                              : 'mtg-btn text-app-muted hover:text-[#FFD2CE]'
+                          }`}
+                          title="Clear all tokens from battlefield"
+                        >
+                          {confirmClearBoard ? 'Confirm' : 'Clear'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleEndTurn}
+                        disabled={!canEndTurn}
+                        className={`h-8 px-2.5 rounded-lg font-display font-bold text-[11px] tracking-wider whitespace-nowrap flex items-center gap-1 transition-all ${
+                          canEndTurn
+                            ? 'mtg-btn-gold active:scale-95'
+                            : 'mtg-well text-app-muted/45 cursor-not-allowed'
+                        }`}
+                      >
+                        <RotateCcw size={12} />
+                        End turn
                       </button>
                     </div>
                   </div>

@@ -314,9 +314,13 @@ describe('App End-to-End Integration Flows', () => {
     await user.click(within(previewDialog).getByLabelText('Untap Rabbit'));
     await user.click(within(previewDialog).getByLabelText('Close card preview'));
 
-    // 6. Switch back to List view and click End turn -> untaps all, wakes sick, clears EOT buffs!
-    await user.click(screen.getByLabelText('Control list view'));
+    // Board View header also exposes Clear and End turn directly so players never need to switch back to List view!
+    expect(screen.getByRole('button', { name: /^clear$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /end turn/i })).toBeEnabled();
+
+    // 6. Click End turn directly from Board View (then switch back to List view to verify cleanup)!
     await user.click(screen.getByRole('button', { name: /end turn/i }));
+    await user.click(screen.getByLabelText('Control list view'));
     expect(screen.queryByText('Attacking')).not.toBeInTheDocument();
     expect(screen.queryByText('Tapped')).not.toBeInTheDocument();
     expect(screen.queryByText(/sick/i)).not.toBeInTheDocument();
