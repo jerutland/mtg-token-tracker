@@ -117,14 +117,14 @@ export function TokenPreviewModal({
     <aside
       className={`${
         hasBothSides
-          ? 'w-[96px] sm:w-[164px] p-2 sm:p-3'
+          ? 'w-[104px] sm:w-[164px] p-2 sm:p-3'
           : 'w-[126px] sm:w-[178px] p-2.5 sm:p-3.5'
       } flex-shrink-0 mtg-panel border border-[#D4AF66]/35 rounded-2xl flex flex-col gap-2 overflow-y-auto max-h-[76dvh] no-scrollbar shadow-2xl`}
     >
       <div className="space-y-1">
         <div className="flex items-center gap-1">
-          <Sparkles size={12} className="text-[#F4DFA6] flex-shrink-0" />
-          <h3 className="font-display text-[10px] sm:text-xs font-bold tracking-wider uppercase text-[#F7E5B4] leading-tight truncate">
+          <Sparkles size={11} className="text-[#F4DFA6] flex-shrink-0" />
+          <h3 className="font-display text-[10px] sm:text-xs font-bold tracking-normal sm:tracking-wider uppercase text-[#F7E5B4] leading-tight truncate">
             Modifiers
           </h3>
         </div>
@@ -492,18 +492,12 @@ export function TokenPreviewModal({
         aria-modal="true"
         aria-label={name ? `${name} card preview` : 'Card preview'}
       >
-        <div className="w-full flex items-stretch justify-center gap-1.5 sm:gap-3 max-h-[78dvh]">
+        <div className="w-full flex items-center justify-center gap-1.5 sm:gap-3 max-h-[78dvh]">
           {/* LEFT: Board View token controls */}
           {controlsPanel}
 
-          {/* CENTER: Unobstructed Scryfall card frame */}
-          <div
-            className={`relative flex-shrink min-w-0 aspect-card rounded-[14px] sm:rounded-[18px] overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass ${
-              hasBothSides
-                ? 'h-[min(360px,62dvh)] sm:h-[min(475px,76dvh)] max-w-[340px]'
-                : 'h-[min(475px,76dvh)] max-w-[340px]'
-            }`}
-          >
+          {/* CENTER: Unobstructed Scryfall card frame hugging exact 63:88 card aspect ratio */}
+          <div className="relative flex-1 min-w-0 max-w-[min(340px,calc(76dvh*63/88))] aspect-card rounded-[14px] sm:rounded-[18px] overflow-hidden bg-[#0D0B09] border border-[#D4AF66]/45 shadow-brass">
             <button
               type="button"
               onClick={onClose}

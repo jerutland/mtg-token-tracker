@@ -190,6 +190,16 @@ describe('App End-to-End Integration Flows', () => {
     await user.click(screen.getByLabelText(/about and legal notices/i));
     expect(screen.getByText(/Wizards of the Coast Fan Content Policy/i)).toBeInTheDocument();
     await user.click(screen.getByLabelText('Close about dialog'));
+
+    // Open integrated User Guide from Deck List header and empty state
+    await user.click(screen.getByLabelText('User guide'));
+    const guideDialog = screen.getByRole('dialog', { name: /user guide/i });
+    expect(within(guideDialog).getByText(/1\. Quick Start and Navigation/i)).toBeInTheDocument();
+    await user.click(within(guideDialog).getByLabelText('Close user guide'));
+
+    await user.click(screen.getByRole('button', { name: /read user guide/i }));
+    expect(screen.getByRole('dialog', { name: /user guide/i })).toBeInTheDocument();
+    await user.click(screen.getByLabelText('Close user guide'));
   });
 
   it('completes full Commander game flow: import deck -> spawn tokens -> attack + tap without losing tapped -> modifiers -> Board View + Flip -> card preview -> End turn -> art customization', async () => {

@@ -17,6 +17,7 @@ import {
   Sun,
   Moon,
   Settings,
+  BookOpen,
 } from 'lucide-react';
 import {
   Deck,
@@ -47,6 +48,7 @@ import { ImportDeckModal } from './components/ImportDeckModal';
 import { AboutModal } from './components/AboutModal';
 import { ScreenTimerModal } from './components/ScreenTimerModal';
 import { DeckSettingsModal } from './components/DeckSettingsModal';
+import { UserGuideModal } from './components/UserGuideModal';
 import { useScreenAwakeTimer } from './hooks/useScreenAwakeTimer';
 
 const SCREENS: Screen[] = ['decks', 'catalog', 'battlefield'];
@@ -72,6 +74,7 @@ export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('decks');
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [isModifiersModalOpen, setIsModifiersModalOpen] = useState(false);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [activeTokenForPreview, setActiveTokenForPreview] = useState<TokenDefinition | null>(null);
@@ -1130,6 +1133,18 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setIsGuideModalOpen(true);
+                  }}
+                  className="w-9 h-9 rounded-xl mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all flex items-center justify-center"
+                  aria-label="User guide"
+                  title="User Guide"
+                >
+                  <BookOpen size={15} />
+                </button>
+                <button
+                  type="button"
                   onClick={() => setIsAboutModalOpen(true)}
                   className="w-9 h-9 rounded-xl mtg-btn text-app-muted hover:text-[#F4DFA6] active:scale-95 transition-all flex items-center justify-center"
                   aria-label="About and legal notices"
@@ -1168,6 +1183,14 @@ export default function App() {
                   >
                     <Plus size={16} strokeWidth={2.5} />
                     Import your first deck
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsGuideModalOpen(true)}
+                    className="mt-2.5 h-9 px-4 rounded-xl mtg-btn font-display text-xs font-semibold tracking-wide text-app-muted hover:text-[#F4DFA6] flex items-center gap-1.5 active:scale-95 transition-all"
+                  >
+                    <BookOpen size={14} />
+                    Read User Guide
                   </button>
                 </div>
               ) : (
@@ -1935,6 +1958,11 @@ export default function App() {
       <AboutModal
         isOpen={isAboutModalOpen}
         onClose={() => setIsAboutModalOpen(false)}
+      />
+
+      <UserGuideModal
+        isOpen={isGuideModalOpen}
+        onClose={() => setIsGuideModalOpen(false)}
       />
 
       <BoardModifiersModal

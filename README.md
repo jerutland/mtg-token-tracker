@@ -12,6 +12,10 @@
       <img src="https://img.shields.io/badge/View_Releases-GitHub-F0E6D2?style=for-the-badge&logo=github&logoColor=D4AF66&labelColor=171310" alt="GitHub Releases" />
     </a>
     &nbsp;
+    <a href="docs/USER_GUIDE.md">
+      <img src="https://img.shields.io/badge/User_Guide-Read_Docs-E6CFA0?style=for-the-badge&logo=readthedocs&logoColor=140F0A&labelColor=171310" alt="Read User Guide" />
+    </a>
+    &nbsp;
     <a href="https://scryfall.com/">
       <img src="https://img.shields.io/badge/Powered_By-Scryfall_API-4B83B8?style=for-the-badge&labelColor=171310" alt="Powered by Scryfall API" />
     </a>
@@ -47,6 +51,8 @@
 5. Start **MTG Token Tracker** from your home screen.
 
 > **Free and Offline-Ready:** You do not need an account. After you import a deck on Wi-Fi, the app saves all token data and Scryfall artwork on your phone for offline play.
+>
+> **Full Documentation:** Read the complete **[User Guide (ASD-STE100)](docs/USER_GUIDE.md)** with control screenshots and step-by-step instructions—or tap the **Book icon** on the **Deck List** screen inside the app.
 
 <p align="center">
   <img src="docs/wubrg-divider.svg" alt="" width="100%" />

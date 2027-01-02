@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ManaPips, getManaIdentityBackground } from '../../components/ManaPips';
 import { CatalogTokenRow } from '../../components/CatalogTokenRow';
@@ -9,6 +9,7 @@ import { AlphabetIndexRail, getTokenIndexLetter } from '../../components/Alphabe
 import { BoardModifiersModal } from '../../components/BoardModifiersModal';
 import { ScreenTimerModal, formatRemainingTime } from '../../components/ScreenTimerModal';
 import { AboutModal } from '../../components/AboutModal';
+import { UserGuideModal } from '../../components/UserGuideModal';
 import { TokenPreviewModal } from '../../components/TokenPreviewModal';
 import { DeckSettingsModal } from '../../components/DeckSettingsModal';
 import { ImportDeckModal } from '../../components/ImportDeckModal';
@@ -466,6 +467,26 @@ describe('UI Components Unit Tests', () => {
       expect(screen.getByText(/Wizards of the Coast Fan Content Policy/i)).toBeInTheDocument();
       fireEvent.keyDown(window, { key: 'Escape' });
       expect(onClose).toHaveBeenCalled();
+    });
+
+    it('UserGuideModal renders all 7 guide sections, jumps on section pill click, and closes on Escape', async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      const { rerender } = render(<UserGuideModal isOpen={false} onClose={onClose} />);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      rerender(<UserGuideModal isOpen={true} onClose={onClose} />);
+      const dialog = screen.getByRole('dialog', { name: /user guide/i });
+      expect(within(dialog).getByText(/1\. Quick Start and Navigation/i)).toBeInTheDocument();
+      expect(within(dialog).getByText(/5\. Board View and Direct Controls/i)).toBeInTheDocument();
+      expect(within(dialog).getByText(/Control Icon Legend/i)).toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Board View' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Modifiers' }));
+      expect(within(dialog).getByRole('button', { name: 'Modifiers' }).className).toContain('mtg-btn-active');
+
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledTimes(1);
     });
 
     it('TokenPreviewModal displays card and side Modifiers panel for active buffs', () => {
